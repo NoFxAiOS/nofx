@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -15,7 +16,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// handleLogout Add current token to blacklist
+// handleLogout durably revokes the current session before acknowledging logout.
 func (s *Server) handleLogout(c *gin.Context) {
 	authHeader := c.GetHeader("Authorization")
 	if authHeader == "" {
@@ -33,13 +34,10 @@ func (s *Server) handleLogout(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid token"})
 		return
 	}
-	var exp time.Time
-	if claims.ExpiresAt != nil {
-		exp = claims.ExpiresAt.Time
-	} else {
-		exp = time.Now().Add(24 * time.Hour)
+	if err := s.store.User().RevokeSession(claims.UserID, claims.ID, claims.ExpiresAt.Time); err != nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Unable to revoke session; please retry logout"})
+		return
 	}
-	auth.BlacklistToken(tokenString, exp)
 	c.JSON(http.StatusOK, gin.H{"message": "Logged out"})
 }
 
@@ -96,7 +94,11 @@ func (s *Server) handleRegister(c *gin.Context) {
 		PasswordHash: passwordHash,
 	}
 
-	err = s.store.User().Create(user)
+	err = s.store.User().CreateFirst(user)
+	if errors.Is(err, store.ErrAlreadyInitialized) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "System already initialized"})
+		return
+	}
 	if err != nil {
 		SafeInternalError(c, "Failed to create user", err)
 		return
@@ -109,7 +111,7 @@ func (s *Server) handleRegister(c *gin.Context) {
 	// explicitly via export/import, never via implicit adoption on registration.
 
 	// Generate JWT token
-	token, err := auth.GenerateJWT(user.ID, user.Email)
+	token, err := auth.GenerateJWT(user.ID, user.Email, user.AuthVersion)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
 		return
@@ -165,7 +167,7 @@ func (s *Server) handleLogin(c *gin.Context) {
 	}
 
 	// Issue token directly after password verification.
-	token, err := auth.GenerateJWT(user.ID, user.Email)
+	token, err := auth.GenerateJWT(user.ID, user.Email, user.AuthVersion)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
 		return
@@ -229,13 +231,13 @@ func (s *Server) createDefaultStrategies(userID string, lang string) error {
 	}
 	locales := map[string]strategyLocale{
 		"zh": {
-			defaultStrategy: strategyI18n{"NOFX Claw402 Auto Strategy", "The only built-in strategy: read the Claw402.ai board each cycle, fetch Signal Lab and cost/liquidation heatmap per candidate, then decide with raw candles."},
+			defaultStrategy: strategyI18n{"NOFX Claw402 Auto Strategy", "The only built-in strategy: read the Claw402.ai direction board each cycle, load direction history and cost/liquidation heatmaps, then manage positions by the live board."},
 		},
 		"en": {
-			defaultStrategy: strategyI18n{"NOFX Claw402 Auto Strategy", "The only built-in strategy: read the Claw402.ai board each cycle, fetch Signal Lab and cost/liquidation heatmap per candidate, then decide with raw candles."},
+			defaultStrategy: strategyI18n{"NOFX Claw402 Auto Strategy", "The only built-in strategy: read the Claw402.ai direction board each cycle, load direction history and cost/liquidation heatmaps, then manage positions by the live board."},
 		},
 		"id": {
-			defaultStrategy: strategyI18n{"Strategi Otomatis NOFX Claw402", "Satu strategi bawaan: membaca papan Claw402.ai, mengambil Signal Lab dan heatmap biaya/likuidasi per kandidat, lalu memutuskan dengan candle mentah."},
+			defaultStrategy: strategyI18n{"Strategi Otomatis NOFX Claw402", "Satu strategi bawaan: membaca papan arah Claw402.ai setiap siklus, memuat riwayat arah dan heatmap biaya/likuidasi, lalu mengelola posisi mengikuti papan langsung."},
 		},
 	}
 	locale, ok := locales[lang]
@@ -262,14 +264,13 @@ func (s *Server) createDefaultStrategies(userID string, lang string) error {
 		c.CoinSource.VergexLimit = 10
 		c.CoinSource.VergexMarketType = "all"
 		c.CoinSource.VergexChain = "hyperliquid"
-		c.RiskControl.MaxPositions = 2
+		c.RiskControl.MaxPositions = store.AutopilotDefaultMaxPositions
 		c.RiskControl.BTCETHMaxLeverage = 10
 		c.RiskControl.AltcoinMaxLeverage = 10
-		// Few, concentrated positions held for big moves. 10x leverage keeps a
-		// wide (-5%) stop survivable (~-50% margin, ~10% liquidation cushion);
-		// 2 positions × 5x = 10x total notional (full margin, doubled exposure).
-		c.RiskControl.BTCETHMaxPositionValueRatio = 5.0
-		c.RiskControl.AltcoinMaxPositionValueRatio = 5.0
+		// Position-value ratios are hard per-position caps. Actual Autopilot
+		// allocation is calculated separately from leverage and slot count.
+		c.RiskControl.BTCETHMaxPositionValueRatio = store.AutopilotMaxPositionValueRatio
+		c.RiskControl.AltcoinMaxPositionValueRatio = store.AutopilotMaxPositionValueRatio
 		c.RiskControl.MaxMarginUsage = 1.0
 		c.RiskControl.MinConfidence = 78
 		c.RiskControl.MinRiskRewardRatio = 3.0
@@ -347,12 +348,29 @@ func (s *Server) createDefaultStrategies(userID string, lang string) error {
 		}
 
 		for _, strategy := range strategies {
-			var existing int64
-			if err := tx.Model(&store.Strategy{}).Where("user_id = ? AND name = ?", userID, strategy.Name).Count(&existing).Error; err != nil {
-				return fmt.Errorf("failed to check strategy %q: %w", strategy.Name, err)
-			}
-			if existing > 0 {
+			var existing store.Strategy
+			query := tx.Where("user_id = ? AND name = ?", userID, strategy.Name).First(&existing)
+			if query.Error == nil {
+				config, err := existing.ParseConfig()
+				if err != nil {
+					return fmt.Errorf("failed to parse existing strategy %q: %w", strategy.Name, err)
+				}
+				if store.MigrateLegacyAutopilotRiskDefaults(config) {
+					config.ClampLimits()
+					if err := existing.SetConfig(config); err != nil {
+						return fmt.Errorf("failed to serialize migrated strategy %q: %w", strategy.Name, err)
+					}
+					if err := tx.Model(&store.Strategy{}).
+						Where("id = ? AND user_id = ?", existing.ID, userID).
+						Updates(map[string]interface{}{"config": existing.Config, "updated_at": time.Now().UTC()}).Error; err != nil {
+						return fmt.Errorf("failed to migrate strategy %q: %w", strategy.Name, err)
+					}
+					logger.Infof("  ✓ Migrated default strategy to eight-position Autopilot: %s", strategy.Name)
+				}
 				continue
+			}
+			if query.Error != gorm.ErrRecordNotFound {
+				return fmt.Errorf("failed to check strategy %q: %w", strategy.Name, query.Error)
 			}
 			if activeCount > 0 {
 				strategy.IsActive = false

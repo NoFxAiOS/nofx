@@ -3,6 +3,7 @@ import useSWR from 'swr'
 import { api } from '../../lib/api'
 import type { VergexHeatmapBin } from '../../lib/api/data'
 import { demoSeedPrice, demoTick } from '../../lib/demo/demoUniverse'
+import { formatRequestError } from '../../lib/requestErrors'
 
 const lmRnd = (a: number, b: number) => a + Math.random() * (b - a)
 
@@ -52,18 +53,13 @@ interface LiquidationMapProps {
 }
 
 export function LiquidationMap({ symbol, marketType = 'hip3_perp', height = 460, demo = false }: LiquidationMapProps) {
-  // Synthetic markets live under marketType "hip3_perp"; crypto majors under
-  // "perp". We try the caller's guess first and fall back to the other so the
-  // heatmap resolves for ANY symbol that has one.
+  // Use the selected market's metadata. Speculative alternate-market requests
+  // can spend the wallet twice and return an unrelated instrument.
   const fetcher = (mt: string) =>
     api.getVergexCostLiquidationHeatmap({ marketType: mt, symbol, chain: 'mainnet', liqBand: '15' })
-  const opts = { refreshInterval: 300000, revalidateOnFocus: false, keepPreviousData: true }
+  const opts = { refreshInterval: 300000, revalidateOnFocus: false, revalidateOnReconnect: false, shouldRetryOnError: false, keepPreviousData: false }
 
   const primary = useSWR(symbol && !demo ? ['heatmap', marketType, symbol] : null, () => fetcher(marketType), opts)
-  const primaryHasBins = !!primary.data?.data?.bins?.length
-  const altMt = marketType === 'perp' ? 'hip3_perp' : 'perp'
-  const needAlt = !demo && !primaryHasBins && !primary.isLoading && primary.data !== undefined
-  const alt = useSWR(needAlt && symbol ? ['heatmap', altMt, symbol] : null, () => fetcher(altMt), opts)
 
   // showcase mode: drive a slow ticker so the synthetic ladder gently breathes
   const [demoFrame, setDemoFrame] = useState(0)
@@ -118,9 +114,9 @@ export function LiquidationMap({ symbol, marketType = 'hip3_perp', height = 460,
     }
   }, [demoBase, demoFrame])
 
-  const data = demo ? demoData : primaryHasBins ? primary.data : alt.data
-  const isLoading = demo ? false : primary.isLoading || (needAlt && alt.isLoading)
-  const error = demo ? undefined : primaryHasBins ? undefined : alt.error || primary.error
+  const data = demo ? demoData : primary.data
+  const isLoading = !demo && primary.isLoading
+  const error = demo ? undefined : primary.error
 
   const [hover, setHover] = useState<number | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -201,7 +197,7 @@ export function LiquidationMap({ symbol, marketType = 'hip3_perp', height = 460,
         <span className="tm-px" style={{ fontSize: 11 }}>Cost / Liq map</span>
         <span className="tm-sc">{view.dispSymbol}</span>
         <span className="tm-sc" style={{ marginLeft: 'auto', color: view.rows.length ? 'var(--tm-up)' : 'var(--tm-muted)' }}>
-          {view.rows.length ? '● live' : isLoading ? '○ sync' : '○ —'}
+          {error ? '○ unavailable' : view.rows.length ? '● live' : isLoading ? '○ sync' : '○ —'}
         </span>
       </div>
 
@@ -225,10 +221,10 @@ export function LiquidationMap({ symbol, marketType = 'hip3_perp', height = 460,
         )}
       </div>
 
-      {error && !view.rows.length ? (
-        <div className="tm-sc" style={{ padding: '16px 0' }}>No cost/liq heatmap for {view.dispSymbol} (crypto / main-dex markets have none).</div>
+      {error ? (
+        <div role="alert" className="tm-error" style={{ padding: '16px 0' }}>Heatmap unavailable for {view.dispSymbol}. {formatRequestError(error)} No automatic paid retry.</div>
       ) : !view.rows.length ? (
-        <div className="tm-sc" style={{ padding: '16px 0' }}>Loading cost/liquidation map…</div>
+        <div className="tm-sc" style={{ padding: '16px 0' }}>{isLoading ? 'Loading cost/liquidation map…' : 'No heatmap data in the selected range.'}</div>
       ) : (
         <div>
           <div ref={scrollRef} style={{ maxHeight: height, overflowY: 'auto' }}>
@@ -250,7 +246,7 @@ export function LiquidationMap({ symbol, marketType = 'hip3_perp', height = 460,
                   gridTemplateColumns: '52px 1fr 1fr',
                   alignItems: 'center',
                   height: rowH,
-                  background: hover === i ? 'rgba(26,24,19,0.05)' : 'transparent',
+                  background: hover === i ? 'rgba(25,36,52,0.05)' : 'transparent',
                   borderTop: isMark ? '1px solid var(--tm-red)' : 'none',
                 }}
               >

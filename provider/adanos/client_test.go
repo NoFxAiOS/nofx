@@ -59,8 +59,8 @@ func TestCompareFetchesCryptoSentiment(t *testing.T) {
 	if sentiment == nil {
 		t.Fatal("expected BTCUSDT sentiment mapped back from BTC response")
 	}
-	if sentiment.Source != "reddit" {
-		t.Fatalf("source = %q, want reddit", sentiment.Source)
+	if sentiment.Source != SourceRedditCrypto {
+		t.Fatalf("source = %q, want reddit_crypto", sentiment.Source)
 	}
 	if sentiment.BuzzScore == nil || *sentiment.BuzzScore != 82.5 {
 		t.Fatalf("buzz score = %v, want 82.5", sentiment.BuzzScore)

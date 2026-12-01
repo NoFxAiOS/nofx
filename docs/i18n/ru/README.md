@@ -1,22 +1,18 @@
-<h1 align="center">NOFX</h1>
-
 <p align="center">
-  <strong>Ваш персональный AI торговый ассистент.</strong><br/>
-  <strong>Любой рынок. Любая модель. Оплата USDC, без API ключей.</strong>
+  <img src="../../assets/nofx-banner.svg" alt="nofx — Интеллект в действии. Открытая торговая система на вашем компьютере." width="100%"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/NoFxAiOS/nofx/stargazers"><img src="https://img.shields.io/github/stars/NoFxAiOS/nofx?style=for-the-badge" alt="Stars"></a>
-  <a href="https://github.com/NoFxAiOS/nofx/releases"><img src="https://img.shields.io/github/v/release/NoFxAiOS/nofx?style=for-the-badge" alt="Release"></a>
-  <a href="https://github.com/NoFxAiOS/nofx/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue.svg?style=for-the-badge" alt="License"></a>
-  <a href="https://t.me/nofx_dev_community"><img src="https://img.shields.io/badge/Telegram-Community-blue?style=for-the-badge&logo=telegram" alt="Telegram"></a>
+  <a href="#frontier">Frontier</a> ·
+  <a href="#run-locally">Начать</a> ·
+  <a href="#documentation">Документация</a> ·
+  <a href="#community">Сообщество</a>
 </p>
 
 <p align="center">
-  <a href="https://golang.org/"><img src="https://img.shields.io/badge/Go-1.21+-00ADD8?style=flat&logo=go" alt="Go"></a>
-  <a href="https://reactjs.org/"><img src="https://img.shields.io/badge/React-18+-61DAFB?style=flat&logo=react" alt="React"></a>
-  <a href="https://x402.org"><img src="https://img.shields.io/badge/x402-USDC%20Payments-2775CA?style=flat" alt="x402"></a>
-  <a href="https://claw402.ai"><img src="https://img.shields.io/badge/Claw402-AI%20Gateway-FF6B35?style=flat" alt="Claw402"></a>
+  <a href="https://github.com/NoFxAiOS/nofx/stargazers"><img src="https://img.shields.io/github/stars/NoFxAiOS/nofx?style=flat&labelColor=192434&color=295BE8" alt="GitHub stars"></a>
+  <a href="../../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-295BE8?style=flat&labelColor=192434" alt="License: AGPL-3.0"></a>
+  <a href="https://t.me/nofx_dev_community"><img src="https://img.shields.io/badge/telegram-community-295BE8?style=flat&labelColor=192434&logo=telegram&logoColor=white" alt="Telegram community"></a>
 </p>
 
 <p align="center">
@@ -29,146 +25,274 @@
   <a href="../vi/README.md">Tiếng Việt</a>
 </p>
 
----
+NOFX — торговая система с открытым исходным кодом, которую вы запускаете на своём компьютере. В **Frontier** можно обсудить сделку с ИИ, сравнить варианты входа на графике и самостоятельно одобрить ордер. **Autopilot** предназначен для непрерывной работы стратегии. Оба режима используют настроенные вами модели и биржевые аккаунты.
 
-NOFX — это **автономный** AI торговый ассистент с открытым исходным кодом. В отличие от традиционных AI инструментов, где нужно вручную настраивать модели, управлять API ключами и подключать источники данных — AI в NOFX **сам анализирует рынки, выбирает модели и получает данные**. Нулевое вмешательство человека. Вы задаёте стратегию, AI делает всё остальное.
+Разрабатывается совместно с [Vergex](https://vergex.trade). Доступ к ИИ и данным — через [Claw402](https://claw402.ai).
 
-**Полная автономность**: AI сам решает, какую модель использовать, какие рыночные данные получить, когда торговать. Без ручной настройки моделей. Без жонглирования API ключами разных сервисов. Просто пополните USDC кошелёк и запустите.
+<a id="run-locally"></a>
 
-Ключевое отличие: **встроенные [x402](https://x402.org) микроплатежи**. Без API ключей. Пополните USDC кошелёк и платите за каждый запрос. Кошелёк — это ваша идентификация.
+## Локальный запуск
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/NoFxAiOS/nofx/main/install.sh | bash
-```
+**Установка одной командой — Linux / macOS**
 
-Откройте **http://127.0.0.1:3000**. Готово.
-
----
-
-## Как работает x402
-
-Традиционный процесс: регистрация → покупка кредитов → получение API ключа → управление квотой → ротация ключей.
-
-x402 процесс:
-
-```
-Запрос → 402 (вот цена) → кошелёк подписывает USDC → повтор → готово
-```
-
-Без аккаунтов. Без API ключей. Без предоплаты. Один кошелёк, все модели.
-
-### Встроенные x402 провайдеры
-
-| Провайдер | Сеть | Модели |
-|:---------|:------|:-------|
-| <img src="../../../web/public/icons/claw402.png" width="20" height="20" style="vertical-align: middle;"/> **[Claw402](https://claw402.ai)** | Base | GPT-5.4, Claude Opus, DeepSeek, Qwen, Grok, Gemini, Kimi — 15+ моделей |
-
----
-
-## Возможности
-
-| Функция | Описание |
-|:--------|:------------|
-| **Мульти-AI** | DeepSeek, Qwen, GPT, Claude, Gemini, Grok, Kimi, MiniMax — переключение в любой момент |
-| **Мульти-биржа** | Binance, Bybit, OKX, Bitget, KuCoin, Gate, Hyperliquid, Aster, Lighter |
-| **Студия стратегий** | Визуальный конструктор — источники монет, индикаторы, контроль рисков |
-| **AI Арена дебатов** | Несколько AI обсуждают сделки (Бык vs Медведь vs Аналитик), голосуют, исполняют |
-| **AI Соревнование** | AI соревнуются в реальном времени, рейтинг в таблице лидеров |
-| **Telegram Агент** | Чат с торговым ассистентом — стриминг, вызов инструментов, память |
-| **Лаборатория бэктеста** | Историческая симуляция с кривой капитала и метриками |
-| **Панель управления** | Позиции в реальном времени, P/L, логи AI решений с Chain of Thought |
-
-### Рынки
-
-Криптовалюта · Акции США · Форекс · Металлы
-
-### Биржи (CEX)
-
-| Биржа | Статус | Регистрация (скидка) |
-|:---------|:------:|:------------------------|
-| <img src="../../../web/public/exchange-icons/binance.jpg" width="20" height="20" style="vertical-align: middle;"/> **Binance** | ✅ | [Регистрация](https://www.binance.com/join?ref=NOFXENG) |
-| <img src="../../../web/public/exchange-icons/bybit.png" width="20" height="20" style="vertical-align: middle;"/> **Bybit** | ✅ | [Регистрация](https://partner.bybit.com/b/83856) |
-| <img src="../../../web/public/exchange-icons/okx.svg" width="20" height="20" style="vertical-align: middle;"/> **OKX** | ✅ | [Регистрация](https://www.okx.com/join/1865360) |
-| <img src="../../../web/public/exchange-icons/bitget.svg" width="20" height="20" style="vertical-align: middle;"/> **Bitget** | ✅ | [Регистрация](https://www.bitget.com/referral/register?from=referral&clacCode=c8a43172) |
-| <img src="../../../web/public/exchange-icons/kucoin.svg" width="20" height="20" style="vertical-align: middle;"/> **KuCoin** | ✅ | [Регистрация](https://www.kucoin.com/r/broker/CXEV7XKK) |
-| <img src="../../../web/public/exchange-icons/gate.svg" width="20" height="20" style="vertical-align: middle;"/> **Gate** | ✅ | [Регистрация](https://www.gatenode.xyz/share/VQBGUAxY) |
-
-### Биржи (Perp-DEX)
-
-| Биржа | Статус | Регистрация (скидка) |
-|:---------|:------:|:------------------------|
-| <img src="../../../web/public/exchange-icons/hyperliquid.png" width="20" height="20" style="vertical-align: middle;"/> **Hyperliquid** | ✅ | [Регистрация](https://app.hyperliquid.xyz/join/AITRADING) |
-| <img src="../../../web/public/exchange-icons/aster.svg" width="20" height="20" style="vertical-align: middle;"/> **Aster DEX** | ✅ | [Регистрация](https://www.asterdex.com/en/referral/fdfc0e) |
-| <img src="../../../web/public/exchange-icons/lighter.png" width="20" height="20" style="vertical-align: middle;"/> **Lighter** | ✅ | [Регистрация](https://app.lighter.xyz/?referral=68151432) |
-
-### AI Модели (Режим API ключей)
-
-| AI Модель | Статус | Получить API ключ |
-|:---------|:------:|:------------|
-| <img src="../../../web/public/icons/deepseek.svg" width="20" height="20" style="vertical-align: middle;"/> **DeepSeek** | ✅ | [Получить](https://platform.deepseek.com) |
-| <img src="../../../web/public/icons/qwen.svg" width="20" height="20" style="vertical-align: middle;"/> **Qwen** | ✅ | [Получить](https://dashscope.console.aliyun.com) |
-| <img src="../../../web/public/icons/openai.svg" width="20" height="20" style="vertical-align: middle;"/> **OpenAI (GPT)** | ✅ | [Получить](https://platform.openai.com) |
-| <img src="../../../web/public/icons/claude.svg" width="20" height="20" style="vertical-align: middle;"/> **Claude** | ✅ | [Получить](https://console.anthropic.com) |
-| <img src="../../../web/public/icons/gemini.svg" width="20" height="20" style="vertical-align: middle;"/> **Gemini** | ✅ | [Получить](https://aistudio.google.com) |
-| <img src="../../../web/public/icons/grok.svg" width="20" height="20" style="vertical-align: middle;"/> **Grok** | ✅ | [Получить](https://console.x.ai) |
-| <img src="../../../web/public/icons/kimi.svg" width="20" height="20" style="vertical-align: middle;"/> **Kimi** | ✅ | [Получить](https://platform.moonshot.cn) |
-| <img src="../../../web/public/icons/minimax.svg" width="20" height="20" style="vertical-align: middle;"/> **MiniMax** | ✅ | [Получить](https://platform.minimaxi.com) |
-
-### AI Модели (Режим x402 — без API ключей)
-
-15+ моделей через [Claw402](https://claw402.ai) — только USDC кошелёк
-
----
-
-## Установка
-
-### Linux / macOS
+Установите и запустите Docker с Compose, затем выполните:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NoFxAiOS/nofx/main/install.sh | bash
 ```
 
-### Railway (Облако)
+Откройте **http://127.0.0.1:3000** в браузере на компьютере.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/nofx?referralCode=nofx)
+Установщик создаст недостающие ключи окружения и запустит NOFX из опубликованных Docker-образов. Устанавливать Go или Node.js не требуется. Перейдите к [первой настройке](#your-first-session) или посмотрите [сборку из исходников и другие варианты](#source-builds-and-other-options).
 
-### Docker
+## Frontier
+
+График, диалог и план сделки, который можно проверить до отправки ордера.
+
+1. **Выберите рынок.** Просматривайте инструменты с наибольшим объёмом, ищите по биржевым тикерам или используйте список Binance AI500. Инструменты, привязанные к акциям, доступны на поддерживающих их площадках.
+2. **Сравните варианты входа.** Запросите рыночный, лимитный, ступенчатый план с распределением объёма или TWAP. Цены входа, стоп-лосс, цели, плечо, стоимость позиции и расчётная маржа показаны вместе.
+3. **Проверьте и подтвердите сделку.** Выберите план, чтобы сфокусировать на нём график. Проверьте текущий аккаунт и параметры ордера, затем явно одобрите исполнение.
+4. **Управляйте позицией.** Под графиком доступны текущие позиции и биржевые ордера, а также ручное открытие и закрытие позиций.
+
+Frontier поддерживает **бессрочные USDT-контракты Binance, Hyperliquid, OKX и Bitget**. Публичные рыночные данные можно просматривать до подключения торгового аккаунта; для торговли нужен аккаунт соответствующей биржи. Создание плана не отправляет ордер.
+
+| Вход | Как работает |
+| :--- | :--- |
+| **Рыночный** | Вход по доступной рыночной цене после одобрения; показанная цена — оценка. |
+| **Лимитный** | Ордер на вход по выбранной цене. |
+| **Ступенчатый** | Объём позиции распределяется между ценовыми уровнями в заданных пропорциях. |
+| **TWAP** | Ограниченное число ордеров отправляется по времени в пределах одобренных цен. |
+
+Лимитные ордера и запланированные части TWAP могут остаться неисполненными. [Подробности исполнения и восстановления](../../features/trade-planning.md).
+
+## Autopilot
+
+Для непрерывной работы стратегии настройте трейдера, выбрав модель, биржевой аккаунт и стратегию. Autopilot анализирует рынок, принимает решения и отправляет ордера через биржевой модуль NOFX. Dashboard показывает позиции, результаты и историю решений.
+
+**Frontier требует одобрения каждой сделки. Autopilot может размещать ордера во время работы.** Запуск и остановка Autopilot выполняются отдельно.
+
+| Раздел | Назначение |
+| :--- | :--- |
+| **Config** | Подключение моделей, пополнение AI-кошелька и управление торговыми аккаунтами. |
+| **Frontier** | Изучение рынков, сравнение планов входа и размещение проверенных ордеров. |
+| **Dashboard** | Работающие трейдеры, позиции и история решений. |
+| **Strategy** | Выбор рынков, индикаторов, размера позиции и торговых инструкций. |
+| **Leaderboard** | Сравнение опубликованных результатов трейдеров. |
+
+<a id="your-first-session"></a>
+
+## Первая настройка
+
+1. **Создайте локальную учётную запись.** Войдите в запущенный экземпляр NOFX.
+2. **Настройте ИИ в Config.** Выберите модель. Для Claw402 создайте или импортируйте кошелёк для оплаты ИИ, сохраните его приватный ключ и пополните адрес **USDC в сети Base**. Этот баланс оплачивает запросы к моделям и платным данным.
+3. **Добавьте торговый аккаунт.** Подключите нужную биржу и проверьте капитал и доступный баланс аккаунта. Торговые средства отделены от кошелька для оплаты ИИ.
+4. **Откройте Frontier.** Выберите биржу, аккаунт и инструмент. Создайте планы, сравните их на графике и, когда будете готовы, проверьте ордер.
+
+Для непрерывной торговли отдельно настройте и запустите Autopilot.
+
+### Обновление установки, созданной установщиком
+
+Остановите активных трейдеров Autopilot и проверьте выполняющиеся сделки Frontier. Затем в каталоге установки (по умолчанию `~/nofx`) выполните:
 
 ```bash
-curl -O https://raw.githubusercontent.com/NoFxAiOS/nofx/main/docker-compose.prod.yml
-docker compose -f docker-compose.prod.yml up -d
+docker compose pull
+docker compose up -d
 ```
 
-### Из исходников
+При обновлении сохраните `.env` и каталог `data/`: в них находятся настройки, материалы для шифрования и сохранённое состояние приложения.
+
+После перезапуска проверьте позиции и ордера на бирже и разберите все исполнения, требующие внимания, прежде чем открывать следующую сделку. Остановка процесса не закрывает позиции.
+
+<a id="source-builds-and-other-options"></a>
+
+## Сборка из исходников и другие варианты
+
+<details>
+<summary>Для разработчиков: сборка и обновление из исходников</summary>
+
+Этот вариант подходит для разработки NOFX или проверки изменений до обновления опубликованных образов. Установите Git и Docker с Compose, затем запустите Docker:
 
 ```bash
-# Требования: Go 1.21+, Node.js 18+, TA-Lib
-# macOS: brew install ta-lib
-# Ubuntu: sudo apt-get install libta-lib0-dev
-
-git clone https://github.com/NoFxAiOS/nofx.git && cd nofx
-go build -o nofx && ./nofx          # бэкенд
-cd web && npm install && npm run dev  # фронтенд (новый терминал)
+git clone --recurse-submodules https://github.com/NoFxAiOS/nofx.git
+cd nofx
+./start.sh start --build
 ```
 
----
+Скрипт запуска при необходимости создаёт `.env` и недостающие ключи шифрования. Если репозиторий клонирован без подмодулей, перед сборкой выполните `git submodule update --init web/vendor/charting`. На ресурсы графиков TradingView распространяется соответствующая лицензия; см. [примечания об интеграции графиков](../../features/trade-planning.md#harness-chart-and-plugins).
 
-## Ссылки
+Чтобы обновить установку из исходников, остановите активных трейдеров Autopilot, проверьте выполняющиеся сделки Frontier и выполните:
 
-| | |
-|:--|:--|
-| Сайт | [nofxai.com](https://nofxai.com) |
-| Панель | [nofxos.ai/dashboard](https://nofxos.ai/dashboard) |
-| API Документация | [nofxos.ai/api-docs](https://nofxos.ai/api-docs) |
-| Telegram | [nofx_dev_community](https://t.me/nofx_dev_community) |
-| Twitter | [@nofx_official](https://x.com/nofx_official) |
+```bash
+git pull --ff-only
+git submodule update --init web/vendor/charting
+./start.sh start --build
+```
 
-> **Предупреждение**: AI автоторговля несёт значительные риски. Рекомендуется только для обучения/исследований или тестирования малых сумм.
+</details>
 
----
+<details>
+<summary>Windows, Railway и удалённое развёртывание</summary>
+
+**Windows**
+
+Используйте Docker Desktop и среду Bash, например WSL2, затем выполните команду установки выше.
+
+**Railway**
+
+[![Развернуть на Railway](https://railway.com/button.svg)](https://railway.com/deploy/nofx?referralCode=nofx)
+
+**Удалённое развёртывание**
+
+Установщик использует производственную конфигурацию Compose, которая по умолчанию публикует порты на всех сетевых интерфейсах хоста. Конфигурация Compose для исходников по умолчанию привязывает веб-интерфейс и API к `127.0.0.1`. Перед открытием удалённого доступа настройте адреса привязки и HTTPS-прокси с аутентификацией.
+
+</details>
+
+<details>
+<summary>Разработка без Docker</summary>
+
+Используйте версию Go из [go.mod](../../../go.mod), Node.js 24, как в Docker-сборке веб-интерфейса, и TA-Lib. Перед запуском веб-интерфейса инициализируйте подмодуль графиков. Настройте окружение по [.env.example](../../../.env.example).
+
+```bash
+# Серверная часть
+go build -o nofx .
+./nofx
+
+# Веб-интерфейс, в другом терминале
+cd web
+npm ci
+npm run dev
+```
+
+</details>
+
+## Модели и данные
+
+Frontier и Autopilot используют модели, настроенные в NOFX. [Claw402](https://claw402.ai) предоставляет доступ к нескольким моделям с оплатой по использованию в USDC в сети Base. Выберите модель в Config и переключайте её в рабочем пространстве.
+
+Цены и свечи поступают с выбранной биржи. AI500 и поддерживаемая аналитика держателей используют платные маршруты Claw402. Наличие данных зависит от рынка и поставщика: данные держателей Hyperliquid не заменяют данные Binance, OKX или Bitget. Лента активности показывает загрузку данных и ход планирования.
+
+Плата за ИИ, платные данные и торговые средства на бирже учитываются отдельно. Запросы к моделям могут оплачиваться, даже если сделка не была совершена.
+
+## Биржи
+
+В Frontier сейчас доступны Binance, Hyperliquid, OKX и Bitget. Общая среда исполнения NOFX также включает Bybit, Gate, KuCoin, Aster и Lighter. Доступные продукты, типы ордеров и права аккаунта зависят от биржи.
+
+Ниже приведены партнёрские ссылки для регистрации, поддерживающие разработку. Условия скидок на комиссии определяет каждая биржа.
+
+| Биржа | Поддержка | Партнёрская ссылка |
+| :--- | :---: | :--- |
+| <img src="../../../web/public/exchange-icons/binance.jpg" width="20" height="20" style="vertical-align: middle;"/> **Binance**       |   ✅   | [Регистрация](https://www.binance.com/join?ref=NOFXENG)                                |
+| <img src="../../../web/public/exchange-icons/bybit.png" width="20" height="20" style="vertical-align: middle;"/> **Bybit**           |   ✅   | [Регистрация](https://partner.bybit.com/b/83856)                                       |
+| <img src="../../../web/public/exchange-icons/okx.svg" width="20" height="20" style="vertical-align: middle;"/> **OKX**               |   ✅   | [Регистрация](https://www.okx.com/join/1865360)                                        |
+| <img src="../../../web/public/exchange-icons/hyperliquid.png" width="20" height="20" style="vertical-align: middle;"/> **Hyperliquid** |   ✅   | [Регистрация](https://app.hyperliquid.xyz/join/AITRADING)                              |
+| <img src="../../../web/public/exchange-icons/bitget.svg" width="20" height="20" style="vertical-align: middle;"/> **Bitget**         |   ✅   | [Регистрация](https://www.bitget.com/referral/register?from=referral&clacCode=c8a43172) |
+| <img src="../../../web/public/exchange-icons/kucoin.svg" width="20" height="20" style="vertical-align: middle;"/> **KuCoin**         |   ✅   | [Регистрация](https://www.kucoin.com/r/broker/CXEV7XKK)                                |
+| <img src="../../../web/public/exchange-icons/gate.svg" width="20" height="20" style="vertical-align: middle;"/> **Gate**             |   ✅   | [Регистрация](https://www.gatenode.xyz/share/VQBGUAxY)                                 |
+| <img src="../../../web/public/exchange-icons/aster.svg" width="20" height="20" style="vertical-align: middle;"/> **Aster**           |   ✅   | [Регистрация](https://www.asterdex.com/en/referral/fdfc0e)                             |
+| <img src="../../../web/public/exchange-icons/lighter.png" width="20" height="20" style="vertical-align: middle;"/> **Lighter**       |   ✅   | [Регистрация](https://app.lighter.xyz/?referral=68151432)                              |
+
+## Как исполняются ордера
+
+Планы и решения стратегий используют существующие биржевые адаптеры NOFX. Приватные ключи кошельков и биржевые учётные данные не передаются модели в промпте.
+
+- **Проверка перед одобрением.** Frontier показывает аккаунт, размер позиции, параметры входа и выхода. Autopilot следует настроенной стратегии и ограничениям среды исполнения.
+- **Размер с учётом аккаунта.** Frontier использует выбранное плечо и текущую доступную маржу, резервируя затраты на исполнение. Ограничения количества, шага цены и биржи продолжают действовать.
+- **Защитные ордера на бирже.** По мере подтверждения исполнений система выставляет поддерживаемые стоп-лоссы и тейк-профиты. Вход и защита не являются одной атомарной операцией; при сбое защиты проверьте состояние на бирже.
+- **Сверка ордеров.** Неопределённые результаты отправки проверяются на бирже, а не приводят к слепой повторной отправке. Неразрешённые исполнения могут приостановить новые входы.
+- **Локальная конфигурация.** Биржевые учётные данные хранятся на сервере NOFX в зашифрованном виде. В вашей установке также находятся материалы для подписи: защищайте файлы и резервные копии.
+
+## Архитектура
+
+```text
+Браузер на компьютере
+  Frontier · Config · Dashboard · Strategy
+    → NOFX API
+      → Frontier: планирование, проверка и одобрение
+      → Autopilot: цикл стратегии
+    → Общее исполнение → Биржевые адаптеры → Ваши торговые аккаунты
+
+Модели и платные данные: клиенты провайдеров NOFX · Claw402
+Хранилище: локальные настройки, планы и записи исполнения
+```
+
+<details>
+<summary>Обзор прежнего интерфейса</summary>
+
+В видео показана более ранняя версия интерфейса. С тех пор навигация и оформление изменились.
+
+https://github.com/user-attachments/assets/3310f495-14c5-4586-a1cc-3d32e44aa505
+
+</details>
+
+## Материалы бренда
+
+- [Знак логотипа — SVG](../../../web/public/icons/nofx-flow.svg)
+- [Аватар GitHub — PNG, 512 × 512](../../../web/public/brand/nofx-avatar-512.png)
+- [Аватар GitHub — исходник SVG](../../../web/public/brand/nofx-avatar.svg)
+- [Баннер README — SVG](../../assets/nofx-banner.svg)
+
+<a id="documentation"></a>
+
+## Документация
+
+| Руководство | Содержание |
+| :--- | :--- |
+| [Frontier](../../features/trade-planning.md) | Планирование, реальное исполнение, данные и восстановление |
+| [Начало работы](../../getting-started/README.md) | Развёртывание и API бирж |
+| [Архитектура](../../architecture/README.md) | Устройство системы и перечень модулей |
+| [Модуль стратегий](../../architecture/STRATEGY_MODULE.md) | Выбор монет, промпты ИИ и исполнение |
+| [Частые вопросы](../../guides/faq.en.md) | Ответы на распространённые вопросы |
+| [Устранение неполадок](../../guides/TROUBLESHOOTING.md) | Диагностика типичных проблем |
+
+<a id="community"></a>
+
+## Сообщество
+
+[Telegram](https://t.me/nofx_dev_community) · [Twitter/X](https://x.com/vergex_ai) · [Issues](https://github.com/NoFxAiOS/nofx/issues) · [vergex.trade](https://vergex.trade) · [Живой дашборд](https://vergex.trade/explore)
+
+## Участие в разработке
+
+Код, документация, переводы и сообщения об ошибках — всё это приветствуется; см. [руководство для контрибьюторов](../../../CONTRIBUTING.md), [кодекс поведения](../../../CODE_OF_CONDUCT.md) и [политику безопасности](../../../SECURITY.md).
+
+NOFX отслеживает значимые вклады и намерен вознаграждать контрибьюторов по мере роста экосистемы. Приоритетные issues имеют больший вес.
+
+| Вклад      | Вес |
+| :---------------- | :----: |
+| PR по закреплённым issues  | ★★★★★★ |
+| Код (принятые PR) | ★★★★★  |
+| Исправления ошибок         |  ★★★★  |
+| Идеи новых функций     |  ★★★   |
+| Сообщения об ошибках       |   ★★   |
+| Документация     |   ★★   |
+
+<a href="https://github.com/NoFxAiOS/nofx/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=NoFxAiOS/nofx" alt="Contributors"/>
+</a>
+
+## Спонсоры
+
+<a href="https://github.com/pjl914335852-ux"><img src="https://github.com/pjl914335852-ux.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/cat9999aaa"><img src="https://github.com/cat9999aaa.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/1733055465"><img src="https://github.com/1733055465.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/kolal2020"><img src="https://github.com/kolal2020.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/CyberFFarm"><img src="https://github.com/CyberFFarm.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/vip3001003"><img src="https://github.com/vip3001003.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/mrtluh"><img src="https://github.com/mrtluh.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/cpcp1117-source"><img src="https://github.com/cpcp1117-source.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/match-007"><img src="https://github.com/match-007.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/leiwuhen1715"><img src="https://github.com/leiwuhen1715.png" width="50" height="50" style="border-radius:50%"/></a>
+<a href="https://github.com/SHAOXIA1991"><img src="https://github.com/SHAOXIA1991.png" width="50" height="50" style="border-radius:50%"/></a>
+
+[Стать спонсором](https://github.com/sponsors/NoFxAiOS)
+
+<br/>
+
+Если NOFX вам полезен, звезда помогает другим трейдерам его найти.
+
+[![Star History Chart](https://star-history.dera.page/svg?repos=NoFxAiOS/nofx&type=Date)](https://star-history.dera.page/#NoFxAiOS/nofx&Date)
 
 ## Лицензия
 
 [AGPL-3.0](../../../LICENSE)
 
-[![Star History Chart](https://api.star-history.com/svg?repos=NoFxAiOS/nofx&type=Date)](https://star-history.com/#NoFxAiOS/nofx&Date)
+<sub>Автоматическая торговля сопряжена со значительным риском. Стратегии на основе AI экспериментальны и могут терять деньги. Разумно выбирайте размер позиций, разбирайтесь в устройстве каждой площадки и никогда не торгуйте средствами, потерю которых не можете себе позволить. Полный [дисклеймер](../../../DISCLAIMER.md).</sub>

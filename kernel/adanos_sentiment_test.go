@@ -25,13 +25,15 @@ func TestFetchAdanosSentimentBatchDisabled(t *testing.T) {
 func TestFetchAdanosSentimentBatchUsesOptionalAPIKeyAndLimit(t *testing.T) {
 	var gotPath string
 	var gotSymbols string
-	var gotDays string
+	var gotFrom, gotTo, gotDays string
 	var gotAPIKey string
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.Path
 		gotSymbols = r.URL.Query().Get("symbols")
 		gotDays = r.URL.Query().Get("days")
+		gotFrom = r.URL.Query().Get("from")
+		gotTo = r.URL.Query().Get("to")
 		gotAPIKey = r.Header.Get("X-API-Key")
 
 		_ = json.NewEncoder(w).Encode([]map[string]any{
@@ -51,7 +53,7 @@ func TestFetchAdanosSentimentBatchUsesOptionalAPIKeyAndLimit(t *testing.T) {
 
 	config := store.GetDefaultStrategyConfig("en")
 	config.Indicators.EnableAdanosSentiment = true
-	config.Indicators.AdanosAPIKey = "sk_live_test"
+	t.Setenv("ADANOS_API_KEY", "sk_live_test")
 	config.Indicators.AdanosSource = adanos.SourceRedditCrypto
 	config.Indicators.AdanosDays = 3
 	config.Indicators.AdanosMaxSymbols = 1
@@ -64,8 +66,8 @@ func TestFetchAdanosSentimentBatchUsesOptionalAPIKeyAndLimit(t *testing.T) {
 	if gotSymbols != "BTC" {
 		t.Fatalf("symbols query = %q, want only BTC because max symbols is 1", gotSymbols)
 	}
-	if gotDays != "3" {
-		t.Fatalf("days query = %q, want 3", gotDays)
+	if gotDays != "" || gotFrom == "" || gotTo == "" {
+		t.Fatalf("expected explicit UTC dates and no days, got from=%q to=%q days=%q", gotFrom, gotTo, gotDays)
 	}
 	if gotAPIKey != "sk_live_test" {
 		t.Fatalf("API key header = %q, want configured key", gotAPIKey)
@@ -88,7 +90,7 @@ func TestFetchAdanosSentimentBatchIgnoresBlankSymbols(t *testing.T) {
 
 	config := store.GetDefaultStrategyConfig("en")
 	config.Indicators.EnableAdanosSentiment = true
-	config.Indicators.AdanosAPIKey = "sk_live_test"
+	t.Setenv("ADANOS_API_KEY", "sk_live_test")
 	engine := NewStrategyEngine(&config)
 
 	got := engine.FetchAdanosSentimentBatch([]string{"", "  ", "$BTC"})
@@ -117,7 +119,7 @@ func TestFetchAdanosSentimentBatchNormalizesCryptoPairs(t *testing.T) {
 
 	config := store.GetDefaultStrategyConfig("en")
 	config.Indicators.EnableAdanosSentiment = true
-	config.Indicators.AdanosAPIKey = "sk_live_test"
+	t.Setenv("ADANOS_API_KEY", "sk_live_test")
 	engine := NewStrategyEngine(&config)
 
 	got := engine.FetchAdanosSentimentBatch([]string{"BTC/USD", "ETH-USDC", "SOL_USDT"})
@@ -145,7 +147,6 @@ func TestFetchAdanosSentimentBatchFallsBackToEnvAPIKey(t *testing.T) {
 
 	config := store.GetDefaultStrategyConfig("en")
 	config.Indicators.EnableAdanosSentiment = true
-	config.Indicators.AdanosAPIKey = ""
 	engine := NewStrategyEngine(&config)
 
 	got := engine.FetchAdanosSentimentBatch([]string{"BTCUSDT"})
@@ -170,13 +171,13 @@ func TestFetchAdanosSentimentBatchKeepsStockTickers(t *testing.T) {
 
 	config := store.GetDefaultStrategyConfig("en")
 	config.Indicators.EnableAdanosSentiment = true
-	config.Indicators.AdanosAPIKey = "sk_live_test"
+	t.Setenv("ADANOS_API_KEY", "sk_live_test")
 	config.Indicators.AdanosSource = adanos.SourceXStocks
 	engine := NewStrategyEngine(&config)
 
 	got := engine.FetchAdanosSentimentBatch([]string{"AAPL", "xyz:MSFT", "NVDAUSDT"})
-	if gotTickers != "AAPL,MSFT,NVDA" {
-		t.Fatalf("tickers query = %q, want stock tickers without crypto quote suffixes", gotTickers)
+	if gotTickers != "AAPL,MSFT" {
+		t.Fatalf("tickers query = %q, want only native stock tickers", gotTickers)
 	}
 	if got["AAPL"] == nil {
 		t.Fatal("expected AAPL sentiment")
@@ -196,7 +197,7 @@ func TestFetchAdanosSentimentForContextPrioritizesPositions(t *testing.T) {
 
 	config := store.GetDefaultStrategyConfig("en")
 	config.Indicators.EnableAdanosSentiment = true
-	config.Indicators.AdanosAPIKey = "sk_live_test"
+	t.Setenv("ADANOS_API_KEY", "sk_live_test")
 	config.Indicators.AdanosMaxSymbols = 1
 	engine := NewStrategyEngine(&config)
 
@@ -220,7 +221,7 @@ func TestFetchAdanosSentimentForContextPrioritizesPositions(t *testing.T) {
 func TestBuildUserPromptIncludesAdanosSentimentWithoutAPIKey(t *testing.T) {
 	config := store.GetDefaultStrategyConfig("en")
 	config.Indicators.EnableAdanosSentiment = true
-	config.Indicators.AdanosAPIKey = "sk_live_secret"
+	t.Setenv("ADANOS_API_KEY", "sk_live_secret")
 	engine := NewStrategyEngine(&config)
 
 	ctx := &Context{

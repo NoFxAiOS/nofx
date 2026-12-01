@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	DefaultBaseURL = "https://api.adanos.org"
+	DefaultBaseURL = "https://api.adanos.com"
 
 	SourceRedditCrypto     = "reddit_crypto"
 	SourceRedditStocks     = "reddit_stocks"
@@ -58,6 +58,7 @@ type Sentiment struct {
 	BuzzScore      *float64
 	SentimentScore *float64
 	Mentions       *int
+	TradeCount     *int
 	Trend          string
 	BullishPct     *float64
 	BearishPct     *float64
@@ -92,10 +93,10 @@ func NewClient(cfg Config) *Client {
 func NormalizeSource(source string) string {
 	normalized := strings.ToLower(strings.TrimSpace(source))
 	normalized = strings.ReplaceAll(normalized, "-", "_")
-	if _, ok := sourceEndpoints[normalized]; ok {
-		return normalized
+	if normalized == "" {
+		return SourceRedditCrypto
 	}
-	return SourceRedditCrypto
+	return normalized
 }
 
 func (c *Client) Compare(ctx context.Context, symbols []string) (map[string]*Sentiment, error) {
@@ -104,7 +105,10 @@ func (c *Client) Compare(ctx context.Context, symbols []string) (map[string]*Sen
 		return result, fmt.Errorf("adanos API key is required")
 	}
 
-	endpoint := sourceEndpoints[c.source]
+	endpoint, ok := sourceEndpoints[c.source]
+	if !ok {
+		return result, fmt.Errorf("unsupported Adanos source: %s", c.source)
+	}
 	apiSymbols, aliases := normalizeSymbols(symbols, endpoint.Crypto)
 	if len(apiSymbols) == 0 {
 		return result, nil
@@ -133,7 +137,7 @@ func (c *Client) Compare(ctx context.Context, symbols []string) (map[string]*Sen
 		return result, err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return result, fmt.Errorf("adanos compare request failed: status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+		return result, fmt.Errorf("adanos compare request failed: status %d", resp.StatusCode)
 	}
 
 	var payload any
@@ -148,9 +152,11 @@ func (c *Client) Compare(ctx context.Context, symbols []string) (map[string]*Sen
 		}
 
 		apiSymbol := normalizeAPISymbol(sentiment.Symbol)
-		if original, ok := aliases[apiSymbol]; ok {
-			sentiment.Symbol = original
+		original, ok := aliases[apiSymbol]
+		if !ok {
+			continue
 		}
+		sentiment.Symbol = original
 		result[sentiment.Symbol] = sentiment
 	}
 
@@ -167,7 +173,10 @@ func (c *Client) compareURL(endpoint sourceEndpoint, symbols []string) (string, 
 
 	q := base.Query()
 	q.Set(endpoint.QueryParam, strings.Join(symbols, ","))
-	q.Set("days", strconv.Itoa(c.days))
+	q.Del("days")
+	to := time.Now().UTC()
+	q.Set("from", to.AddDate(0, 0, 1-c.days).Format("2006-01-02"))
+	q.Set("to", to.Format("2006-01-02"))
 	base.RawQuery = q.Encode()
 	return base.String(), nil
 }
@@ -185,6 +194,7 @@ func normalizeSymbols(symbols []string, crypto bool) ([]string, map[string]strin
 
 		apiSymbol := original
 		if crypto {
+			apiSymbol = strings.NewReplacer("/", "", "_", "", "-SWAP", "", "-", "").Replace(apiSymbol)
 			apiSymbol = trimQuoteSuffix(apiSymbol)
 		}
 		if apiSymbol == "" || seen[apiSymbol] {
@@ -202,8 +212,6 @@ func normalizeSymbols(symbols []string, crypto bool) ([]string, map[string]strin
 func normalizeAPISymbol(symbol string) string {
 	symbol = strings.ToUpper(strings.TrimSpace(symbol))
 	symbol = strings.TrimPrefix(symbol, "$")
-	symbol = strings.ReplaceAll(symbol, "/", "")
-	symbol = strings.ReplaceAll(symbol, "-", "")
 	return symbol
 }
 
@@ -249,16 +257,21 @@ func asMap(value any) (map[string]any, bool) {
 }
 
 func parseSentiment(item map[string]any, source string) *Sentiment {
-	return &Sentiment{
+	sentiment := &Sentiment{
 		Symbol:         firstString(item, "symbol", "ticker", "token"),
-		Source:         firstStringWithDefault(item, source, "source", "platform"),
+		Source:         source,
 		BuzzScore:      firstFloat(item, "buzz_score", "buzz"),
 		SentimentScore: firstFloat(item, "sentiment_score", "sentiment"),
-		Mentions:       firstInt(item, "mentions", "total_mentions", "mention_count", "trade_count"),
+		Mentions:       firstInt(item, "mentions", "total_mentions", "mention_count"),
 		Trend:          firstString(item, "trend"),
 		BullishPct:     firstFloat(item, "bullish_pct", "bullish_percent"),
 		BearishPct:     firstFloat(item, "bearish_pct", "bearish_percent"),
 	}
+	if source == SourcePolymarketStocks {
+		sentiment.Mentions = nil
+		sentiment.TradeCount = firstInt(item, "trade_count")
+	}
+	return sentiment
 }
 
 func firstString(item map[string]any, keys ...string) string {
@@ -273,13 +286,6 @@ func firstString(item map[string]any, keys ...string) string {
 		}
 	}
 	return ""
-}
-
-func firstStringWithDefault(item map[string]any, fallback string, keys ...string) string {
-	if value := firstString(item, keys...); value != "" {
-		return value
-	}
-	return fallback
 }
 
 func firstFloat(item map[string]any, keys ...string) *float64 {

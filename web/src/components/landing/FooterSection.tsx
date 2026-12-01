@@ -1,3 +1,4 @@
+import { BrandLogo } from '../common/BrandLogo'
 import { Github, Send, ExternalLink } from 'lucide-react'
 import { t, Language } from '../../i18n/translations'
 import { OFFICIAL_LINKS } from '../../constants/branding'
@@ -19,11 +20,11 @@ export default function FooterSection({ language }: FooterSectionProps) {
           </svg>
         ),
       },
-      { name: 'Telegram', href: OFFICIAL_LINKS.telegram, icon: Send },
+      { name: 'Telegram Community', href: OFFICIAL_LINKS.telegram, icon: Send },
     ],
     resources: [
       {
-        name: language === 'zh' ? '文档' : 'Documentation',
+        name: language === 'zh' ? 'Documentation' : 'Documentation',
         href: 'https://github.com/NoFxAiOS/nofx/blob/main/README.md',
       },
       { name: 'Issues', href: 'https://github.com/NoFxAiOS/nofx/issues' },
@@ -33,29 +34,40 @@ export default function FooterSection({ language }: FooterSectionProps) {
       { name: 'Binance', href: 'https://www.binance.com/join?ref=NOFXENG' },
       { name: 'Bybit', href: 'https://partner.bybit.com/b/83856' },
       { name: 'OKX', href: 'https://www.okx.com/join/1865360' },
-      { name: 'Bitget', href: 'https://www.bitget.com/referral/register?from=referral&clacCode=c8a43172' },
+      {
+        name: 'Bitget',
+        href: 'https://www.bitget.com/referral/register?from=referral&clacCode=c8a43172',
+      },
       { name: 'Gate.io', href: 'https://www.gatenode.xyz/share/VQBGUAxY' },
       { name: 'KuCoin', href: 'https://www.kucoin.com/r/broker/CXEV7XKK' },
-      { name: 'Hyperliquid', href: 'https://app.hyperliquid.xyz/join/AITRADING' },
-      { name: 'Aster DEX', href: 'https://www.asterdex.com/en/referral/fdfc0e' },
+      {
+        name: 'Hyperliquid',
+        href: 'https://app.hyperliquid.xyz/join/AITRADING',
+      },
+      {
+        name: 'Aster DEX',
+        href: 'https://www.asterdex.com/en/referral/fdfc0e',
+      },
       { name: 'Lighter', href: 'https://app.lighter.xyz/?referral=68151432' },
     ],
   }
 
   return (
-    <footer style={{ background: '#0B0E11', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
+    <footer
+      style={{
+        background: '#f6f8fc',
+        borderTop: '1px solid rgba(25,36,52, 0.14)',
+      }}
+    >
       <div className="max-w-6xl mx-auto px-4 py-8 md:py-12">
         {/* Top Section */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-10 mb-8 md:mb-12">
           {/* Brand */}
           <div className="md:col-span-1">
             <div className="flex items-center gap-3 mb-4">
-              <img src="/icons/nofx.svg" alt="NOFX Logo" className="w-8 h-8" />
-              <span className="text-xl font-bold" style={{ color: '#EAECEF' }}>
-                NOFX
-              </span>
+              <BrandLogo />
             </div>
-            <p className="text-sm mb-6" style={{ color: '#5E6673' }}>
+            <p className="text-sm mb-6" style={{ color: '#707e92' }}>
               {t('futureStandardAI', language)}
             </p>
             {/* Social Icons */}
@@ -68,8 +80,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-lg flex items-center justify-center transition-all hover:scale-110"
                   style={{
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    color: '#848E9C',
+                    background: '#edf1f7',
+                    color: '#707e92',
                   }}
                   title={link.name}
                 >
@@ -81,7 +93,10 @@ export default function FooterSection({ language }: FooterSectionProps) {
 
           {/* Links */}
           <div>
-            <h4 className="text-sm font-semibold mb-4" style={{ color: '#EAECEF' }}>
+            <h4
+              className="text-sm font-semibold mb-4"
+              style={{ color: '#192434' }}
+            >
               {t('links', language)}
             </h4>
             <ul className="space-y-3">
@@ -91,8 +106,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm transition-colors hover:text-[#F0B90B]"
-                    style={{ color: '#5E6673' }}
+                    className="text-sm transition-colors hover:text-[#295be8]"
+                    style={{ color: '#707e92' }}
                   >
                     {link.name}
                   </a>
@@ -103,7 +118,10 @@ export default function FooterSection({ language }: FooterSectionProps) {
 
           {/* Resources */}
           <div>
-            <h4 className="text-sm font-semibold mb-4" style={{ color: '#EAECEF' }}>
+            <h4
+              className="text-sm font-semibold mb-4"
+              style={{ color: '#192434' }}
+            >
               {t('resources', language)}
             </h4>
             <ul className="space-y-3">
@@ -113,8 +131,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm transition-colors hover:text-[#F0B90B] inline-flex items-center gap-1"
-                    style={{ color: '#5E6673' }}
+                    className="text-sm transition-colors hover:text-[#295be8] inline-flex items-center gap-1"
+                    style={{ color: '#707e92' }}
                   >
                     {link.name}
                     <ExternalLink className="w-3 h-3 opacity-50" />
@@ -126,7 +144,10 @@ export default function FooterSection({ language }: FooterSectionProps) {
 
           {/* Supporters */}
           <div>
-            <h4 className="text-sm font-semibold mb-4" style={{ color: '#EAECEF' }}>
+            <h4
+              className="text-sm font-semibold mb-4"
+              style={{ color: '#192434' }}
+            >
               {t('supporters', language)}
             </h4>
             <div className="flex flex-wrap gap-2">
@@ -136,8 +157,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs border border-zinc-800 bg-zinc-900/50 rounded px-3 py-1.5 transition-all hover:border-[#F0B90B] hover:text-[#F0B90B] hover:bg-[#F0B90B]/10 hover:shadow-[0_0_10px_rgba(240,185,11,0.2)]"
-                  style={{ color: '#848E9C' }}
+                  className="text-xs border border-[rgba(25,36,52,0.14)] bg-nofx-bg-lighter rounded-sm px-3 py-1.5 transition-all hover:border-[#295be8] hover:text-[#295be8] hover:bg-[#295be8]/10"
+                  style={{ color: '#707e92' }}
                 >
                   {link.name}
                 </a>
@@ -149,10 +170,13 @@ export default function FooterSection({ language }: FooterSectionProps) {
         {/* Bottom Section */}
         <div
           className="pt-6 text-center text-xs"
-          style={{ color: '#5E6673', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}
+          style={{
+            color: '#707e92',
+            borderTop: '1px solid rgba(25,36,52, 0.14)',
+          }}
         >
           <p className="mb-2">{t('footerTitle', language)}</p>
-          <p style={{ color: '#3C4249' }}>{t('footerWarning', language)}</p>
+          <p style={{ color: '#a3adbd' }}>{t('footerWarning', language)}</p>
         </div>
       </div>
     </footer>

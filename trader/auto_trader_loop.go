@@ -2,9 +2,13 @@ package trader
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"nofx/kernel"
 	"nofx/logger"
+	"nofx/market"
+	"nofx/mcp/payment"
+	"nofx/provider/hyperliquid"
 	"nofx/store"
 	"nofx/wallet"
 	"strings"
@@ -24,8 +28,12 @@ func (at *AutoTrader) runCycle() error {
 	running := at.isRunning
 	at.isRunningMutex.RUnlock()
 	if !running {
-		logger.Infof("⏹ Trader is stopped, aborting cycle #%d", at.callCount)
+		at.logInfof("⏹ Trader is stopped, aborting cycle #%d", at.callCount)
 		return nil
+	}
+
+	if err := at.reloadStrategyConfigIfChanged(); err != nil {
+		at.logWarnf("⚠️ Strategy refresh failed, using current in-memory config: %v", err)
 	}
 
 	// Check USDC balance periodically for claw402 users (every 10 cycles)
@@ -38,14 +46,27 @@ func (at *AutoTrader) runCycle() error {
 		ExecutionLog: []string{},
 		Success:      true,
 	}
+	// Check permission before paid data/model calls. Reading account balances
+	// does not prove that the configured signing agent can execute trades.
+	if err := at.checkTradingAuthorization(); err != nil {
+		record.Success = false
+		record.ErrorMessage = "Trading blocked: " + err.Error()
+		record.ExecutionLog = append(record.ExecutionLog, record.ErrorMessage)
+		if saveErr := at.saveDecision(record); saveErr != nil {
+			at.logWarnf("Failed to save blocked cycle: %v", saveErr)
+		}
+		return fmt.Errorf("trading authorization check failed: %w", err)
+	}
 
 	// 1. Check if trading needs to be stopped
 	if time.Now().Before(at.stopUntil) {
 		remaining := at.stopUntil.Sub(time.Now())
-		logger.Infof("⏸ Risk control: Trading paused, remaining %.0f minutes", remaining.Minutes())
+		at.logWarnf("⏸ Risk control: Trading paused, remaining %.0f minutes", remaining.Minutes())
 		record.Success = false
 		record.ErrorMessage = fmt.Sprintf("Risk control paused, remaining %.0f minutes", remaining.Minutes())
-		at.saveDecision(record)
+		if err := at.saveDecision(record); err != nil {
+			at.logWarnf("⚠ Failed to save decision record: %v", err)
+		}
 		return nil
 	}
 
@@ -59,9 +80,12 @@ func (at *AutoTrader) runCycle() error {
 	// 4. Collect trading context
 	ctx, err := at.buildTradingContext()
 	if err != nil {
+		at.logErrorf("failed to build trading context: %v", err)
 		record.Success = false
 		record.ErrorMessage = fmt.Sprintf("Failed to build trading context: %v", err)
-		at.saveDecision(record)
+		if saveErr := at.saveDecision(record); saveErr != nil {
+			at.logWarnf("⚠ Failed to save decision record: %v", saveErr)
+		}
 		return fmt.Errorf("failed to build trading context: %w", err)
 	}
 
@@ -71,7 +95,7 @@ func (at *AutoTrader) runCycle() error {
 
 	// If no candidate coins available, log but do not error
 	if len(ctx.CandidateCoins) == 0 {
-		logger.Infof("ℹ️  No candidate coins available, skipping this cycle")
+		at.logInfof("ℹ️ No candidate coins available, skipping this cycle")
 		record.Success = true // Not an error, just no candidate coins
 		record.ExecutionLog = append(record.ExecutionLog, "No candidate coins available, cycle skipped")
 		record.AccountState = store.AccountSnapshot{
@@ -81,7 +105,9 @@ func (at *AutoTrader) runCycle() error {
 			PositionCount:         ctx.Account.PositionCount,
 			InitialBalance:        at.initialBalance,
 		}
-		at.saveDecision(record)
+		if err := at.saveDecision(record); err != nil {
+			at.logWarnf("⚠ Failed to save decision record: %v", err)
+		}
 		return nil
 	}
 
@@ -90,16 +116,16 @@ func (at *AutoTrader) runCycle() error {
 		record.CandidateCoins = append(record.CandidateCoins, coin.Symbol)
 	}
 
-	logger.Infof("📊 Account equity: %.2f USDT | Available: %.2f USDT | Positions: %d",
+	at.logInfof("📊 Account equity: %.2f USDT | Available: %.2f USDT | Positions: %d",
 		ctx.Account.TotalEquity, ctx.Account.AvailableBalance, ctx.Account.PositionCount)
 
 	// 5. Use strategy engine to call AI for decision
-	logger.Infof("🤖 Requesting AI analysis and decision... [Strategy Engine]")
+	at.logInfof("🤖 Requesting AI analysis and decision... [Strategy Engine]")
 	aiDecision, err := kernel.GetFullDecisionWithStrategy(ctx, at.mcpClient, at.strategyEngine, "balanced")
 
 	if aiDecision != nil && aiDecision.AIRequestDurationMs > 0 {
 		record.AIRequestDurationMs = aiDecision.AIRequestDurationMs
-		logger.Infof("⏱️ AI call duration: %.2f seconds", float64(record.AIRequestDurationMs)/1000)
+		at.logInfof("⏱️ AI call duration: %.2f seconds", float64(record.AIRequestDurationMs)/1000)
 		record.ExecutionLog = append(record.ExecutionLog,
 			fmt.Sprintf("AI call duration: %d ms", record.AIRequestDurationMs))
 	}
@@ -116,10 +142,29 @@ func (at *AutoTrader) runCycle() error {
 		}
 	}
 
-	// Record AI charge (track cost regardless of decision outcome)
+	// Record AI charge (track cost regardless of decision outcome).
+	// Use the effective model name (custom model, e.g. "gpt-5.6") so the
+	// per-call price lookup matches what was actually invoked — at.aiModel is
+	// the provider id (e.g. "claw402") and would fall back to the default price.
+	// Prefer the gateway-reported settled amount (upto scheme) over the flat
+	// catalog estimate when the client exposes it.
 	if aiDecision != nil && at.store != nil {
-		if chargeErr := at.store.AICharge().Record(at.id, at.aiModel, at.config.AIModel); chargeErr != nil {
-			logger.Warnf("⚠️ Failed to record AI charge: %v", chargeErr)
+		chargeModel := at.config.CustomModelName
+		if chargeModel == "" {
+			chargeModel = at.aiModel
+		}
+		var chargeErr error
+		if r, ok := at.mcpClient.(interface{ LastCallCostUSD() (float64, bool) }); ok {
+			if actual, has := r.LastCallCostUSD(); has {
+				chargeErr = at.store.AICharge().RecordWithCost(at.id, chargeModel, at.config.AIModel, actual)
+			} else {
+				at.logWarnf("AI payment outcome unverified; skipping estimated charge entry. Reconcile the original payment.")
+			}
+		} else {
+			chargeErr = at.store.AICharge().Record(at.id, chargeModel, at.config.AIModel)
+		}
+		if chargeErr != nil {
+			at.logWarnf("⚠️ Failed to record AI charge: %v", chargeErr)
 		}
 	}
 
@@ -128,14 +173,24 @@ func (at *AutoTrader) runCycle() error {
 		record.Success = false
 		record.ErrorMessage = fmt.Sprintf("Failed to get AI decision: %v", err)
 
+		// Payment-layer rejection means the AI fee wallet is definitively out
+		// of funds — surface it as structured health state (GetStatus), not
+		// just a log line.
+		var insufficientFunds *payment.ErrInsufficientFunds
+		if errors.As(err, &insufficientFunds) {
+			at.markAIWalletEmptyFromPayment(insufficientFunds.Balance)
+			record.ErrorMessage = fmt.Sprintf(
+				"AI fee wallet out of funds: balance $%.2f USDC, next call needs ~$%.2f. Top up the Base USDC wallet.",
+				insufficientFunds.Balance, insufficientFunds.Needed,
+			)
+		}
+
 		// Activate safe mode after 3 consecutive failures
-		if at.consecutiveAIFailures >= 3 && !at.safeMode {
-			at.safeMode = true
-			at.safeModeReason = fmt.Sprintf("AI failed %d consecutive times: %v", at.consecutiveAIFailures, err)
-			logger.Errorf("🛡️ [%s] SAFE MODE ACTIVATED — AI failed %d times in a row. No new positions will be opened. Existing positions are protected with current stop-loss settings.",
-				at.name, at.consecutiveAIFailures)
-			logger.Errorf("🛡️ [%s] Reason: %v", at.name, err)
-			logger.Errorf("🛡️ [%s] Action: Will keep trying AI each cycle. Safe mode auto-deactivates when AI recovers.", at.name)
+		if at.consecutiveAIFailures >= 3 && !at.isSafeMode() {
+			at.setSafeMode(true, fmt.Sprintf("AI failed %d consecutive times: %v", at.consecutiveAIFailures, err))
+			at.logErrorf("🛡️ SAFE MODE ACTIVATED — AI failed %d times in a row. No new positions will be opened. Existing positions are protected with current stop-loss settings.", at.consecutiveAIFailures)
+			at.logErrorf("🛡️ Reason: %v", err)
+			at.logErrorf("🛡️ Action: Will keep trying AI each cycle. Safe mode auto-deactivates when AI recovers.")
 		}
 
 		// Print system prompt and AI chain of thought (output even with errors for debugging)
@@ -155,11 +210,13 @@ func (at *AutoTrader) runCycle() error {
 			}
 		}
 
-		at.saveDecision(record)
+		if saveErr := at.saveDecision(record); saveErr != nil {
+			at.logWarnf("⚠ Failed to save decision record: %v", saveErr)
+		}
 
 		// In safe mode, don't return error — keep the loop running to retry next cycle
-		if at.safeMode {
-			logger.Warnf("🛡️ [%s] Safe mode: skipping this cycle, will retry in %v", at.name, at.config.ScanInterval)
+		if at.isSafeMode() {
+			at.logWarnf("🛡️ Safe mode: skipping this cycle, will retry in %v", at.config.ScanInterval)
 			return nil
 		}
 
@@ -168,13 +225,12 @@ func (at *AutoTrader) runCycle() error {
 
 	// AI succeeded — reset failure counter and deactivate safe mode
 	if at.consecutiveAIFailures > 0 {
-		logger.Infof("✅ [%s] AI recovered after %d consecutive failures", at.name, at.consecutiveAIFailures)
+		at.logInfof("✅ AI recovered after %d consecutive failures", at.consecutiveAIFailures)
 	}
 	at.consecutiveAIFailures = 0
-	if at.safeMode {
-		logger.Infof("🛡️ [%s] SAFE MODE DEACTIVATED — AI is working again. Resuming normal trading.", at.name)
-		at.safeMode = false
-		at.safeModeReason = ""
+	if at.isSafeMode() {
+		at.logInfof("🛡️ SAFE MODE DEACTIVATED — AI is working again. Resuming normal trading.")
+		at.setSafeMode(false, "")
 	}
 
 	// // 5. Print system prompt
@@ -207,6 +263,9 @@ func (at *AutoTrader) runCycle() error {
 
 	// 8. Sort decisions: ensure close positions first, then open positions (prevent position stacking overflow)
 	sortedDecisions := sortDecisionsByPriority(aiDecision.Decisions)
+	sortedDecisions = at.filterDecisionsToStrategyUniverse(sortedDecisions, ctx)
+	sortedDecisions = at.enforceVergexSignalPolicy(sortedDecisions, ctx)
+	sortedDecisions = sortDecisionsByPriority(sortedDecisions)
 
 	logger.Info("🔄 Execution order (optimized): Close positions first → Open positions later")
 	for i, d := range sortedDecisions {
@@ -219,34 +278,35 @@ func (at *AutoTrader) runCycle() error {
 	running = at.isRunning
 	at.isRunningMutex.RUnlock()
 	if !running {
-		logger.Infof("⏹ Trader stopped before decision execution, aborting cycle #%d", at.callCount)
+		at.logInfof("⏹ Trader stopped before decision execution, aborting cycle #%d", at.callCount)
 		return nil
 	}
 
 	// Safe mode: filter out open positions, only allow close/hold
-	if at.safeMode {
+	if at.isSafeMode() {
 		filtered := make([]kernel.Decision, 0)
 		for _, d := range sortedDecisions {
 			if d.Action == "open_long" || d.Action == "open_short" {
-				logger.Warnf("🛡️ [%s] Safe mode: BLOCKED %s %s (no new positions allowed)", at.name, d.Action, d.Symbol)
+				at.logWarnf("🛡️ Safe mode: BLOCKED %s %s (no new positions allowed)", d.Action, d.Symbol)
 				continue
 			}
 			filtered = append(filtered, d)
 		}
 		sortedDecisions = filtered
 		if len(sortedDecisions) == 0 {
-			logger.Infof("🛡️ [%s] Safe mode: all decisions were open positions, nothing to execute", at.name)
+			at.logInfof("🛡️ Safe mode: all decisions were open positions, nothing to execute")
 		}
 	}
 
-	// Execute decisions and record results
+	// Execute decisions and record results. Position and exit safeguards are
+	// applied immediately before order placement.
 	for _, d := range sortedDecisions {
 		// Check if trader is stopped before each decision (allow immediate stop during execution)
 		at.isRunningMutex.RLock()
 		running = at.isRunning
 		at.isRunningMutex.RUnlock()
 		if !running {
-			logger.Infof("⏹ Trader stopped during decision execution, aborting remaining decisions")
+			at.logInfof("⏹ Trader stopped during decision execution, aborting remaining decisions")
 			break
 		}
 
@@ -264,8 +324,15 @@ func (at *AutoTrader) runCycle() error {
 			Success:    false,
 		}
 
+		if reason := at.tradeThrottleReason(d, ctx); reason != "" {
+			at.logWarnf("🧊 %s %s blocked: %s", d.Symbol, d.Action, reason)
+			actionRecord.Error = reason
+			record.ExecutionLog = append(record.ExecutionLog, fmt.Sprintf("🧊 %s %s blocked: %s", d.Symbol, d.Action, reason))
+			record.Decisions = append(record.Decisions, actionRecord)
+			continue
+		}
 		if err := at.executeDecisionWithRecord(&d, &actionRecord); err != nil {
-			logger.Infof("❌ Failed to execute decision (%s %s): %v", d.Symbol, d.Action, err)
+			at.logErrorf("❌ Failed to execute decision (%s %s): %v", d.Symbol, d.Action, err)
 			actionRecord.Error = err.Error()
 			record.ExecutionLog = append(record.ExecutionLog, fmt.Sprintf("❌ %s %s failed: %v", d.Symbol, d.Action, err))
 		} else {
@@ -280,10 +347,118 @@ func (at *AutoTrader) runCycle() error {
 
 	// 9. Save decision record
 	if err := at.saveDecision(record); err != nil {
-		logger.Infof("⚠ Failed to save decision record: %v", err)
+		at.logWarnf("⚠ Failed to save decision record: %v", err)
 	}
 
 	return nil
+}
+
+func normalizeUniverseSymbol(symbol string) string {
+	return market.Normalize(strings.TrimSpace(symbol))
+}
+
+// universeBaseKey returns the bare base ticker used for fuzzy candidate
+// matching. The AI sometimes echoes a candidate as "QNTUSDC", "QNT-USDC",
+// "QNTUSDT", or even just "QNT" instead of the canonical "xyz:QNT" we
+// supplied in the prompt. All of those resolve to the same Hyperliquid
+// instrument, so we accept any of them when the base matches an allowed
+// candidate's base.
+func universeBaseKey(symbol string) string {
+	s := strings.ToUpper(strings.TrimSpace(symbol))
+	if s == "" {
+		return ""
+	}
+	// Drop any xyz:/XYZ: prefix.
+	s = strings.TrimPrefix(s, "XYZ:")
+	// Drop common quote suffixes in order of specificity.
+	for _, suf := range []string{"-USDC", "-USDT", "USDC", "USDT", "USD"} {
+		if strings.HasSuffix(s, suf) && len(s) > len(suf) {
+			s = strings.TrimSuffix(s, suf)
+			break
+		}
+	}
+	// Normalize alias (TESLA -> TSLA, ROBINHOOD -> HOOD, etc.).
+	return hyperliquid.NormalizeXYZAlias(s)
+}
+
+func isOpenDecision(action string) bool {
+	a := strings.ToLower(strings.TrimSpace(action))
+	return a == "open_long" || a == "open_short"
+}
+
+func (at *AutoTrader) filterDecisionsToStrategyUniverse(decisions []kernel.Decision, ctx *kernel.Context) []kernel.Decision {
+	if ctx == nil || len(decisions) == 0 {
+		return decisions
+	}
+
+	allowed := make(map[string]bool, len(ctx.CandidateCoins))
+	allowedBases := make(map[string]bool, len(ctx.CandidateCoins))
+	for _, coin := range ctx.CandidateCoins {
+		allowed[normalizeUniverseSymbol(coin.Symbol)] = true
+		if base := universeBaseKey(coin.Symbol); base != "" {
+			allowedBases[base] = true
+		}
+	}
+
+	positions := make(map[string]bool, len(ctx.Positions))
+	positionBases := make(map[string]bool, len(ctx.Positions))
+	for _, pos := range ctx.Positions {
+		positions[normalizeUniverseSymbol(pos.Symbol)] = true
+		if base := universeBaseKey(pos.Symbol); base != "" {
+			positionBases[base] = true
+		}
+	}
+
+	filtered := make([]kernel.Decision, 0, len(decisions))
+	for _, d := range decisions {
+		sym := normalizeUniverseSymbol(d.Symbol)
+		if sym == "" || sym == "ALL" {
+			filtered = append(filtered, d)
+			continue
+		}
+
+		if allowed[sym] || positions[sym] {
+			filtered = append(filtered, d)
+			continue
+		}
+
+		// Fall back to base-level match so AI outputs like "QNTUSDC" still
+		// resolve to candidate "xyz:QNT". Rewrite the decision's symbol to
+		// the canonical form so downstream order placement works.
+		if base := universeBaseKey(d.Symbol); base != "" {
+			if allowedBases[base] || positionBases[base] {
+				if canonical := canonicalUniverseSymbolForBase(ctx, base); canonical != "" {
+					d.Symbol = canonical
+				}
+				filtered = append(filtered, d)
+				continue
+			}
+		}
+
+		if isOpenDecision(d.Action) {
+			at.logWarnf("🚫 Blocked AI %s for %s: symbol is outside strategy candidate universe", d.Action, d.Symbol)
+		} else {
+			at.logWarnf("🚫 Dropped AI decision for %s: symbol is outside strategy candidate universe", d.Symbol)
+		}
+	}
+	return filtered
+}
+
+// canonicalUniverseSymbolForBase finds the canonical candidate or position
+// symbol that has the given base. Used to rewrite an AI decision's symbol
+// (e.g. "QNTUSDC") to the form our order pipeline expects ("xyz:QNT").
+func canonicalUniverseSymbolForBase(ctx *kernel.Context, base string) string {
+	for _, coin := range ctx.CandidateCoins {
+		if universeBaseKey(coin.Symbol) == base {
+			return coin.Symbol
+		}
+	}
+	for _, pos := range ctx.Positions {
+		if universeBaseKey(pos.Symbol) == base {
+			return pos.Symbol
+		}
+	}
+	return ""
 }
 
 // buildTradingContext builds trading context
@@ -417,12 +592,17 @@ func (at *AutoTrader) buildTradingContext() (*kernel.Context, error) {
 	// 3. Use strategy engine to get candidate coins (must have strategy engine)
 	var candidateCoins []kernel.CandidateCoin
 	if at.strategyEngine == nil {
-		logger.Infof("⚠️ [%s] No strategy engine configured, skipping candidate coins", at.name)
+		at.logWarnf("⚠️ No strategy engine configured, skipping candidate coins")
 	} else {
 		coins, err := at.strategyEngine.GetCandidateCoins()
 		if err != nil {
-			// Log warning but don't fail - equity snapshot should still be saved
-			logger.Infof("⚠️ [%s] Failed to get candidate coins: %v (will use empty list)", at.name, err)
+			// The direction board is the sole ordinary exit authority in Vergex
+			// signal mode. With open exposure, stale/missing board data must abort
+			// the cycle rather than allowing raw AI closes through.
+			if at.usesVergexSignalPolicy() && len(positionInfos) > 0 {
+				return nil, fmt.Errorf("failed to refresh Vergex direction board with open positions: %w", err)
+			}
+			at.logWarnf("⚠️ Failed to get candidate coins: %v (will use empty list)", err)
 		} else {
 			candidateCoins = coins
 			logger.Infof("📋 [%s] Strategy engine fetched candidate coins: %d", at.name, len(candidateCoins))
@@ -473,7 +653,7 @@ func (at *AutoTrader) buildTradingContext() (*kernel.Context, error) {
 		// Get recent 10 closed trades for AI context
 		recentTrades, err := at.store.Position().GetRecentTrades(at.id, 10)
 		if err != nil {
-			logger.Infof("⚠️ [%s] Failed to get recent trades: %v", at.name, err)
+			at.logWarnf("⚠️ Failed to get recent trades: %v", err)
 		} else {
 			logger.Infof("📊 [%s] Found %d recent closed trades for AI context", at.name, len(recentTrades))
 			for _, trade := range recentTrades {
@@ -501,13 +681,13 @@ func (at *AutoTrader) buildTradingContext() (*kernel.Context, error) {
 			}
 		}
 		// Get trading statistics for AI context
-		stats, err := at.store.Position().GetFullStats(at.id)
+		stats, err := at.store.Position().GetFullStats(at.id, at.initialBalance)
 		if err != nil {
-			logger.Infof("⚠️ [%s] Failed to get trading stats: %v", at.name, err)
+			at.logWarnf("⚠️ Failed to get trading stats: %v", err)
 		} else if stats == nil {
-			logger.Infof("⚠️ [%s] GetFullStats returned nil", at.name)
+			at.logWarnf("⚠️ GetFullStats returned nil")
 		} else if stats.TotalTrades == 0 {
-			logger.Infof("⚠️ [%s] GetFullStats returned 0 trades (traderID=%s)", at.name, at.id)
+			at.logWarnf("⚠️ GetFullStats returned 0 trades")
 		} else {
 			ctx.TradingStats = &kernel.TradingStats{
 				TotalTrades:    stats.TotalTrades,
@@ -523,7 +703,7 @@ func (at *AutoTrader) buildTradingContext() (*kernel.Context, error) {
 				at.name, stats.TotalTrades, stats.WinRate, stats.ProfitFactor, stats.SharpeRatio, stats.MaxDrawdownPct)
 		}
 	} else {
-		logger.Infof("⚠️ [%s] Store is nil, cannot get recent trades", at.name)
+		at.logWarnf("⚠️ Store is nil, cannot get recent trades")
 	}
 
 	// 8. Get quantitative data (if enabled in strategy config)
@@ -621,7 +801,7 @@ func sortDecisionsByPriority(decisions []kernel.Decision) []kernel.Decision {
 func (at *AutoTrader) checkClaw402Balance() {
 	scanMinutes := int(at.config.ScanInterval.Minutes())
 	if scanMinutes <= 0 {
-		scanMinutes = 3
+		scanMinutes = 15
 	}
 	dailyCost, _ := store.EstimateRunway(1.0, at.config.CustomModelName, scanMinutes)
 	logger.Infof("💰 [%s] Estimated daily AI cost: ~$%.2f (model: %s, interval: %dm)",
@@ -630,15 +810,17 @@ func (at *AutoTrader) checkClaw402Balance() {
 	if at.claw402WalletAddr != "" {
 		balance, err := wallet.QueryUSDCBalance(at.claw402WalletAddr)
 		if err != nil {
-			logger.Warnf("⚠️ [%s] Failed to query USDC balance: %v", at.name, err)
+			at.logWarnf("⚠️ Failed to query USDC balance: %v", err)
+			at.markAIWalletHealthUnknown()
 			return
 		}
 
-		if balance < 1.0 {
-			logger.Warnf("⚠️ [%s] Low USDC balance: $%.2f — AI may stop soon!", at.name, balance)
+		at.setAIWalletHealth(balance)
+		if balance < aiWalletLowThresholdUSDC {
+			at.logWarnf("⚠️ Low USDC balance: $%.2f — AI may stop soon!", balance)
 		}
 		if balance <= 0 {
-			logger.Errorf("🚨 [%s] USDC balance is ZERO — AI calls will fail!", at.name)
+			at.logErrorf("🚨 USDC balance is ZERO — AI calls will fail!")
 		}
 
 		runway := float64(0)

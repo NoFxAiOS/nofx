@@ -8,8 +8,19 @@ import (
 	"time"
 )
 
+// InvalidatePositionCache forces the next position read to hit the exchange.
+func (t *BitgetTrader) InvalidatePositionCache() {
+	t.positionsCacheMutex.Lock()
+	t.cachedPositions = nil
+	t.positionsCacheTime = time.Time{}
+	t.positionsCacheMutex.Unlock()
+}
+
 // GetPositions gets all positions
 func (t *BitgetTrader) GetPositions() ([]map[string]interface{}, error) {
+	if t.accountOnly {
+		return t.frontierPositions()
+	}
 	// Check cache
 	t.positionsCacheMutex.RLock()
 	if t.cachedPositions != nil && time.Since(t.positionsCacheTime) < t.cacheDuration {

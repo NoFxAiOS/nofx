@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { getSystemConfig, invalidateSystemConfig } from '../lib/config'
 import { reset401Flag, httpClient } from '../lib/httpClient'
 import { getPostAuthPath, setUserMode, type UserMode } from '../lib/onboarding'
@@ -33,11 +34,7 @@ interface AuthContextType {
     betaCode?: string,
     mode?: UserMode
   ) => Promise<{ success: boolean; message?: string }>
-  resetPassword: (
-    email: string,
-    newPassword: string
-  ) => Promise<{ success: boolean; message?: string }>
-  logout: () => void
+  logout: () => Promise<void>
   isLoading: boolean
 }
 
@@ -259,43 +256,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const resetPassword = async (email: string, newPassword: string) => {
-    try {
-      const response = await fetch('/api/reset-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email,
-          new_password: newPassword,
-        }),
-      })
+  // NOTE: in-browser password reset was removed. Recovery now runs as a local
+  // CLI command on the server (`nofx reset-password`), so it cannot be triggered
+  // remotely. The reset-password page shows the operator how to run it.
 
-      const data = await response.json()
-
-      if (response.ok) {
-        return { success: true, message: data.message }
-      } else {
-        return { success: false, message: data.error }
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: 'Password reset failed, please try again',
-      }
-    }
-  }
-
-  const logout = () => {
+  const logout = async () => {
     const savedToken = localStorage.getItem('auth_token')
     if (savedToken) {
-      fetch('/api/logout', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${savedToken}` },
-      }).catch(() => {
-        /* ignore network errors on logout */
-      })
+      try {
+        const response = await fetch('/api/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${savedToken}` },
+        })
+        // A password change or an expired/revoked session is already invalid.
+        if (!response.ok && response.status !== 401) {
+          throw new Error('Session revocation failed')
+        }
+      } catch {
+        toast.error('Unable to confirm sign-out with the server. Please retry.')
+        return
+      }
     }
     setUser(null)
     setToken(null)
@@ -313,7 +293,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         loginAdmin,
         register,
-        resetPassword,
         logout,
         isLoading,
       }}

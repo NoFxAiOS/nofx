@@ -8,6 +8,8 @@ import (
 	"nofx/mcp"
 	_ "nofx/mcp/payment"
 	_ "nofx/mcp/provider"
+	"nofx/planning"
+	"nofx/planning/live"
 	"nofx/store"
 	"nofx/trader/aster"
 	"nofx/trader/binance"
@@ -24,12 +26,58 @@ import (
 	"time"
 )
 
+func (at *AutoTrader) logTag() string {
+	if at == nil {
+		return "[trader_id=unknown]"
+	}
+	if at.name != "" {
+		return fmt.Sprintf("[trader_id=%s trader_name=%s]", at.id, at.name)
+	}
+	return fmt.Sprintf("[trader_id=%s]", at.id)
+}
+
+func (at *AutoTrader) logInfof(format string, args ...interface{}) {
+	values := append([]interface{}{at.logTag()}, args...)
+	logger.Infof("%s "+format, values...)
+}
+
+func (at *AutoTrader) logWarnf(format string, args ...interface{}) {
+	values := append([]interface{}{at.logTag()}, args...)
+	logger.Warnf("%s "+format, values...)
+}
+
+// extractInitialBalance prefers an exchange's explicit mark-to-market equity.
+// Wallet-balance fields remain as compatibility fallbacks for integrations
+// that do not expose total equity separately.
+func extractInitialBalance(account map[string]interface{}) float64 {
+	balanceKeys := []string{
+		"totalEquity",
+		"total_equity",
+		"totalWalletBalance",
+		"wallet_balance",
+		"totalEq",
+		"balance",
+	}
+	for _, key := range balanceKeys {
+		if balance, ok := account[key].(float64); ok && balance > 0 {
+			return balance
+		}
+	}
+	return 0
+}
+
+func (at *AutoTrader) logErrorf(format string, args ...interface{}) {
+	values := append([]interface{}{at.logTag()}, args...)
+	logger.Errorf("%s "+format, values...)
+}
+
 // AutoTraderConfig auto trading configuration (simplified version - AI makes all decisions)
 type AutoTraderConfig struct {
 	// Trader identification
-	ID      string // Trader unique identifier (for log directory, etc.)
-	Name    string // Trader display name
-	AIModel string // AI model: "qwen" or "deepseek"
+	ID         string // Trader unique identifier (for log directory, etc.)
+	Name       string // Trader display name
+	StrategyID string // Associated strategy ID used to refresh live strategy config
+	AIModel    string // AI model: "qwen" or "deepseek"
 
 	// Trading platform selection
 	Exchange   string // Exchange type: "binance", "bybit", "okx", "bitget", "gate", "hyperliquid", "aster" or "lighter"
@@ -96,7 +144,7 @@ type AutoTraderConfig struct {
 	Claw402WalletKey string
 
 	// Scan configuration
-	ScanInterval time.Duration // Scan interval (recommended 3 minutes)
+	ScanInterval time.Duration // Scan interval (recommended 15 minutes)
 
 	// Account configuration
 	InitialBalance float64 // Initial balance (for P&L calculation, must be set manually)
@@ -113,7 +161,8 @@ type AutoTraderConfig struct {
 	ShowInCompetition bool // Whether to show in competition page
 
 	// Strategy configuration (use complete strategy config)
-	StrategyConfig *store.StrategyConfig // Strategy configuration (includes coin sources, indicators, risk control, prompts, etc.)
+	StrategyConfig    *store.StrategyConfig // Strategy configuration (includes coin sources, indicators, risk control, prompts, etc.)
+	StrategyConfigRaw string                // Raw strategy config JSON from DB, used to detect live edits
 }
 
 // AutoTrader automatic trader
@@ -150,13 +199,36 @@ type AutoTrader struct {
 	gridState             *GridState         // Grid trading state (only used when StrategyType == "grid_trading")
 	claw402WalletAddr     string             // Claw402 wallet address (derived from private key at start)
 	consecutiveAIFailures int                // Consecutive AI call failures
-	safeMode              bool               // Safe mode: no new positions, protect existing ones
-	safeModeReason        string             // Why safe mode was activated
+	runtimeHealthMu       sync.RWMutex       // Guards safe mode + AI wallet health (loop writes, API reads)
+	tradingBlocked        bool
+	tradingError          string
+	tradingCheckedAt      time.Time
+	safeMode              bool      // Safe mode: no new positions, protect existing ones
+	safeModeReason        string    // Why safe mode was activated
+	aiWalletStatus        string    // "ok"|"low"|"empty"|"unknown" — see runtime_health.go
+	aiWalletBalanceUSDC   float64   // Last observed Base USDC balance of the claw402 wallet
+	aiWalletCheckedAt     time.Time // When the balance was last observed
 }
 
 // NewAutoTrader creates an automatic trader
 // st parameter is used to store decision records to database
 func NewAutoTrader(config AutoTraderConfig, st *store.Store, userID string) (*AutoTrader, error) {
+	// Check before constructing exchange clients; legacy constructors may change
+	// account settings even before their Run loop starts.
+	if st != nil && config.ExchangeID != "" {
+		ex, err := st.Exchange().GetByID(userID, config.ExchangeID)
+		if err != nil {
+			return nil, fmt.Errorf("cannot verify planning account ownership: %w", err)
+		}
+		if st.GormDB().Migrator().HasTable(&live.Lease{}) {
+			var count int64
+			err = st.GormDB().Model(&live.Lease{}).Where("account_key = ?", planning.AccountIdentity(ex.ExchangeType, string(ex.APIKey), ex.HyperliquidWalletAddr)).Count(&count).Error
+			if err != nil || count != 0 {
+				return nil, fmt.Errorf("account has an unresolved planning lease or lease lookup failed")
+			}
+		}
+	}
+
 	// Set default values
 	if config.ID == "" {
 		config.ID = "default_trader"
@@ -298,15 +370,8 @@ func NewAutoTrader(config AutoTraderConfig, st *store.Store, userID string) (*Au
 		if err != nil {
 			return nil, fmt.Errorf("initial balance not set and unable to fetch balance from exchange: %w", err)
 		}
-		// Try multiple balance field names (different exchanges return different formats)
-		balanceKeys := []string{"total_equity", "totalWalletBalance", "wallet_balance", "totalEq", "balance"}
-		var foundBalance float64
-		for _, key := range balanceKeys {
-			if balance, ok := account[key].(float64); ok && balance > 0 {
-				foundBalance = balance
-				break
-			}
-		}
+		// Try multiple balance field names (different exchanges return different formats).
+		foundBalance := extractInitialBalance(account)
 		if foundBalance > 0 {
 			config.InitialBalance = foundBalance
 			logger.Infof("✓ [%s] Auto-fetched initial balance: %.2f USDT", config.Name, foundBalance)
@@ -371,18 +436,78 @@ func NewAutoTrader(config AutoTraderConfig, st *store.Store, userID string) (*Au
 	}, nil
 }
 
+func (at *AutoTrader) reloadStrategyConfigIfChanged() error {
+	if at == nil || at.store == nil || at.config.StrategyID == "" {
+		return nil
+	}
+
+	strategy, err := at.store.Strategy().Get(at.userID, at.config.StrategyID)
+	if err != nil {
+		return fmt.Errorf("failed to load strategy %s: %w", at.config.StrategyID, err)
+	}
+
+	if at.strategyEngine != nil && strategy.Config == at.config.StrategyConfigRaw {
+		return nil
+	}
+
+	strategyConfig, err := strategy.ParseConfig()
+	if err != nil {
+		return fmt.Errorf("failed to parse strategy %s: %w", strategy.Name, err)
+	}
+	strategyConfig.ClampLimits()
+
+	// NOTE: this used to hardcode the Autopilot book shape (6 positions ×
+	// equity×1.2 notional), silently overriding whatever the user configured in
+	// their strategy. Sizing now comes from the strategy's own RiskControl —
+	// ClampLimits above bounds it (ratio 0.5–10, leverage caps), and the
+	// margin auto-reduce at order time keeps the book solvent.
+
+	claw402Key := at.config.Claw402WalletKey
+	if claw402Key == "" && at.config.AIModel == "claw402" && at.config.CustomAPIKey != "" {
+		claw402Key = at.config.CustomAPIKey
+	}
+
+	at.config.StrategyConfig = strategyConfig
+	at.config.StrategyConfigRaw = strategy.Config
+	at.strategyEngine = kernel.NewStrategyEngine(strategyConfig, claw402Key)
+	at.logInfof("🔄 Strategy config refreshed from DB: %s", strategy.Name)
+	return nil
+}
+
 // Run runs the automatic trading main loop
 func (at *AutoTrader) Run() error {
+	// All launch paths (API, restoration and manager) respect a planning lease.
+	var unlock func()
+	if at.store != nil && at.exchangeID != "" {
+		ex, err := at.store.Exchange().GetByID(at.userID, at.exchangeID)
+		if err != nil {
+			return fmt.Errorf("cannot verify planning account ownership: %w", err)
+		}
+		key := planning.AccountIdentity(ex.ExchangeType, string(ex.APIKey), ex.HyperliquidWalletAddr)
+		unlock = planning.LockAccount(key)
+		if at.store.GormDB().Migrator().HasTable(&live.Lease{}) {
+			var count int64
+			err = at.store.GormDB().Model(&live.Lease{}).Where("account_key = ?", key).Count(&count).Error
+			if err != nil || count != 0 {
+				unlock()
+				return fmt.Errorf("account has an unresolved planning lease or lease lookup failed")
+			}
+		}
+	}
+
 	at.isRunningMutex.Lock()
 	at.isRunning = true
 	at.isRunningMutex.Unlock()
+	if unlock != nil {
+		unlock()
+	}
 
 	at.stopMonitorCh = make(chan struct{})
 	at.startTime = time.Now()
 
 	logger.Info("🚀 AI-driven automatic trading system started")
-	logger.Infof("💰 Initial balance: %.2f USDT", at.initialBalance)
-	logger.Infof("⚙️  Scan interval: %v", at.config.ScanInterval)
+	at.logInfof("💰 Initial balance: %.2f USDT", at.initialBalance)
+	at.logInfof("⚙️  Scan interval: %v", at.config.ScanInterval)
 	logger.Info("🤖 AI will make full decisions on leverage, position size, stop loss/take profit, etc.")
 
 	// Pre-launch checks for claw402 users
@@ -396,98 +521,99 @@ func (at *AutoTrader) Run() error {
 	// Start Lighter order sync if using Lighter exchange
 	if at.exchange == "lighter" {
 		if lighterTrader, ok := at.trader.(*lighter.LighterTraderV2); ok && at.store != nil {
-			lighterTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second)
-			logger.Infof("🔄 [%s] Lighter order+position sync enabled (every 30s)", at.name)
+			lighterTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			at.logInfof("🔄 Lighter order+position sync enabled (every 30s)")
 		}
 	}
 
 	// Start Hyperliquid order sync if using Hyperliquid exchange
 	if at.exchange == "hyperliquid" {
 		if hyperliquidTrader, ok := at.trader.(*hyperliquid.HyperliquidTrader); ok && at.store != nil {
-			hyperliquidTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second)
-			logger.Infof("🔄 [%s] Hyperliquid order+position sync enabled (every 30s)", at.name)
+			hyperliquidTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			at.logInfof("🔄 Hyperliquid order+position sync enabled (every 30s)")
 		}
 	}
 
 	// Start Bybit order sync if using Bybit exchange
 	if at.exchange == "bybit" {
 		if bybitTrader, ok := at.trader.(*bybit.BybitTrader); ok && at.store != nil {
-			bybitTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second)
-			logger.Infof("🔄 [%s] Bybit order+position sync enabled (every 30s)", at.name)
+			bybitTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			at.logInfof("🔄 Bybit order+position sync enabled (every 30s)")
 		}
 	}
 
 	// Start OKX order sync if using OKX exchange
 	if at.exchange == "okx" {
 		if okxTrader, ok := at.trader.(*okx.OKXTrader); ok && at.store != nil {
-			okxTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second)
-			logger.Infof("🔄 [%s] OKX order+position sync enabled (every 30s)", at.name)
+			okxTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			at.logInfof("🔄 OKX order+position sync enabled (every 30s)")
 		}
 	}
 
 	// Start Bitget order sync if using Bitget exchange
 	if at.exchange == "bitget" {
 		if bitgetTrader, ok := at.trader.(*bitget.BitgetTrader); ok && at.store != nil {
-			bitgetTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second)
-			logger.Infof("🔄 [%s] Bitget order+position sync enabled (every 30s)", at.name)
+			bitgetTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			at.logInfof("🔄 Bitget order+position sync enabled (every 30s)")
 		}
 	}
 
 	// Start Aster order sync if using Aster exchange
 	if at.exchange == "aster" {
 		if asterTrader, ok := at.trader.(*aster.AsterTrader); ok && at.store != nil {
-			asterTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second)
-			logger.Infof("🔄 [%s] Aster order+position sync enabled (every 30s)", at.name)
+			asterTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			at.logInfof("🔄 Aster order+position sync enabled (every 30s)")
 		}
 	}
 
 	// Start Binance order sync if using Binance exchange
 	if at.exchange == "binance" {
 		if binanceTrader, ok := at.trader.(*binance.FuturesTrader); ok && at.store != nil {
-			binanceTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second)
-			logger.Infof("🔄 [%s] Binance order+position sync enabled (every 30s)", at.name)
+			binanceTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			at.logInfof("🔄 Binance order+position sync enabled (every 30s)")
 		}
 	}
 
 	// Start Gate order sync if using Gate exchange
 	if at.exchange == "gate" {
 		if gateTrader, ok := at.trader.(*gate.GateTrader); ok && at.store != nil {
-			gateTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second)
-			logger.Infof("🔄 [%s] Gate order+position sync enabled (every 30s)", at.name)
+			gateTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			at.logInfof("🔄 Gate order+position sync enabled (every 30s)")
 		}
 	}
 
 	// Start KuCoin order sync if using KuCoin exchange
 	if at.exchange == "kucoin" {
 		if kucoinTrader, ok := at.trader.(*kucoin.KuCoinTrader); ok && at.store != nil {
-			kucoinTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second)
-			logger.Infof("🔄 [%s] KuCoin order+position sync enabled (every 30s)", at.name)
+			kucoinTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			at.logInfof("🔄 KuCoin order+position sync enabled (every 30s)")
 		}
 	}
-
-	ticker := time.NewTicker(at.config.ScanInterval)
-	defer ticker.Stop()
 
 	// Check if this is a grid trading strategy
 	isGridStrategy := at.IsGridStrategy()
 	if isGridStrategy {
-		logger.Infof("🔲 [%s] Grid trading strategy detected, initializing grid...", at.name)
+		at.logInfof("🔲 Grid trading strategy detected, initializing grid...")
 		if err := at.InitializeGrid(); err != nil {
-			logger.Errorf("❌ [%s] Failed to initialize grid: %v", at.name, err)
+			at.logErrorf("❌ Failed to initialize grid: %v", err)
 			return fmt.Errorf("grid initialization failed: %w", err)
 		}
 	}
 
 	// Execute immediately on first run
+	at.logInfof("▶️ Running first trading cycle immediately; next cycle starts after %v", at.config.ScanInterval)
 	if isGridStrategy {
 		if err := at.RunGridCycle(); err != nil {
-			logger.Infof("❌ Grid execution failed: %v", err)
+			at.logErrorf("❌ Grid execution failed: %v", err)
 		}
 	} else {
 		if err := at.runCycle(); err != nil {
-			logger.Infof("❌ Execution failed: %v", err)
+			at.logErrorf("❌ Execution failed: %v", err)
 		}
 	}
+
+	ticker := time.NewTicker(at.config.ScanInterval)
+	defer ticker.Stop()
 
 	for {
 		at.isRunningMutex.RLock()
@@ -502,15 +628,15 @@ func (at *AutoTrader) Run() error {
 		case <-ticker.C:
 			if isGridStrategy {
 				if err := at.RunGridCycle(); err != nil {
-					logger.Infof("❌ Grid execution failed: %v", err)
+					at.logErrorf("❌ Grid execution failed: %v", err)
 				}
 			} else {
 				if err := at.runCycle(); err != nil {
-					logger.Infof("❌ Execution failed: %v", err)
+					at.logErrorf("❌ Execution failed: %v", err)
 				}
 			}
 		case <-at.stopMonitorCh:
-			logger.Infof("[%s] ⏹ Stop signal received, exiting automatic trading main loop", at.name)
+			at.logInfof("⏹ Stop signal received, exiting automatic trading main loop")
 			return nil
 		}
 	}
@@ -536,6 +662,12 @@ func (at *AutoTrader) Stop() {
 // GetID gets trader ID
 func (at *AutoTrader) GetID() string {
 	return at.id
+}
+
+// GetInitialBalance returns the account baseline used for performance metrics
+// (e.g. the drawdown equity curve).
+func (at *AutoTrader) GetInitialBalance() float64 {
+	return at.initialBalance
 }
 
 // GetUnderlyingTrader returns the underlying Trader interface implementation
@@ -590,6 +722,22 @@ func (at *AutoTrader) GetSystemPromptTemplate() string {
 	return "strategy"
 }
 
+// GetCandidateCoins returns the current candidate coin set from the trader's strategy engine.
+func (at *AutoTrader) GetCandidateCoins() ([]kernel.CandidateCoin, error) {
+	if at.strategyEngine == nil {
+		return nil, fmt.Errorf("strategy engine not configured")
+	}
+	return at.strategyEngine.GetCandidateCoins()
+}
+
+// GetStrategyConfig returns the current strategy config used by the trader.
+func (at *AutoTrader) GetStrategyConfig() *store.StrategyConfig {
+	if at.strategyEngine == nil {
+		return at.config.StrategyConfig
+	}
+	return at.strategyEngine.GetConfig()
+}
+
 // GetStore gets data store (for external access to decision records, etc.)
 func (at *AutoTrader) GetStore() *store.Store {
 	return at.store
@@ -624,7 +772,9 @@ func (at *AutoTrader) runPreLaunchChecks() {
 			balance, err := wallet.QueryUSDCBalance(addr)
 			if err != nil {
 				logger.Warnf("⚠️ [%s] Could not query USDC balance: %v", at.name, err)
+				at.markAIWalletHealthUnknown()
 			} else {
+				at.setAIWalletHealth(balance)
 				// Estimate runway
 				scanMinutes := int(at.config.ScanInterval.Minutes())
 				modelName := at.config.CustomModelName

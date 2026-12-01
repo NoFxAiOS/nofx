@@ -21,9 +21,9 @@ export function Tooltip({ content, children }: TooltipProps) {
         <div
           className="absolute z-10 px-3 py-2 text-sm rounded-lg shadow-lg w-64 left-1/2 transform -translate-x-1/2 bottom-full mb-2"
           style={{
-            background: '#2B3139',
-            color: '#EAECEF',
-            border: '1px solid #474D57',
+            background: '#ffffff',
+            color: '#192434',
+            border: '1px solid rgba(25,36,52,0.14)',
           }}
         >
           {content}
@@ -34,7 +34,7 @@ export function Tooltip({ content, children }: TooltipProps) {
               height: 0,
               borderLeft: '6px solid transparent',
               borderRight: '6px solid transparent',
-              borderTop: '6px solid #2B3139',
+              borderTop: '6px solid #ffffff',
             }}
           />
         </div>

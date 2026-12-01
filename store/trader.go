@@ -26,7 +26,7 @@ type Trader struct {
 	ExchangeID          string    `gorm:"column:exchange_id;not null" json:"exchange_id"`
 	StrategyID          string    `gorm:"column:strategy_id;default:''" json:"strategy_id"`
 	InitialBalance      float64   `gorm:"column:initial_balance;not null" json:"initial_balance"`
-	ScanIntervalMinutes int       `gorm:"column:scan_interval_minutes;default:3" json:"scan_interval_minutes"`
+	ScanIntervalMinutes int       `gorm:"column:scan_interval_minutes;default:15" json:"scan_interval_minutes"`
 	IsRunning           bool      `gorm:"column:is_running;default:false" json:"is_running"`
 	IsCrossMargin       bool      `gorm:"column:is_cross_margin;default:true" json:"is_cross_margin"`
 	ShowInCompetition   bool      `gorm:"column:show_in_competition;default:true" json:"show_in_competition"`
@@ -99,9 +99,18 @@ func (s *TraderStore) UpdateStatus(userID, id string, isRunning bool) error {
 
 // UpdateShowInCompetition updates trader competition visibility
 func (s *TraderStore) UpdateShowInCompetition(userID, id string, showInCompetition bool) error {
-	return s.db.Model(&Trader{}).
+	result := s.db.Model(&Trader{}).
 		Where("id = ? AND user_id = ?", id, userID).
-		Update("show_in_competition", showInCompetition).Error
+		Update("show_in_competition", showInCompetition)
+	return ownedTraderMutationResult(result)
+}
+
+// PublicTraderIDs returns only explicitly public traders. Callers must recheck
+// visibility at the response boundary, even when serving cached market data.
+func (s *TraderStore) PublicTraderIDs() ([]string, error) {
+	var ids []string
+	err := s.db.Model(&Trader{}).Where("show_in_competition = ?", true).Pluck("id", &ids).Error
+	return ids, err
 }
 
 // Update updates trader configuration
@@ -110,12 +119,20 @@ func (s *TraderStore) Update(trader *Trader) error {
 		trader.ID, trader.Name, trader.AIModelID, trader.StrategyID)
 
 	updates := map[string]interface{}{
-		"name":           trader.Name,
-		"ai_model_id":    trader.AIModelID,
-		"exchange_id":    trader.ExchangeID,
-		"strategy_id":    trader.StrategyID,
-		"is_cross_margin": trader.IsCrossMargin,
-		"show_in_competition": trader.ShowInCompetition,
+		"name":                   trader.Name,
+		"ai_model_id":            trader.AIModelID,
+		"exchange_id":            trader.ExchangeID,
+		"strategy_id":            trader.StrategyID,
+		"is_cross_margin":        trader.IsCrossMargin,
+		"show_in_competition":    trader.ShowInCompetition,
+		"btc_eth_leverage":       trader.BTCETHLeverage,
+		"altcoin_leverage":       trader.AltcoinLeverage,
+		"trading_symbols":        trader.TradingSymbols,
+		"use_coin_pool":          trader.UseAI500,
+		"use_oi_top":             trader.UseOITop,
+		"custom_prompt":          trader.CustomPrompt,
+		"override_base_prompt":   trader.OverrideBasePrompt,
+		"system_prompt_template": trader.SystemPromptTemplate,
 	}
 
 	// Only update these if > 0
@@ -143,21 +160,38 @@ func (s *TraderStore) UpdateInitialBalance(userID, id string, newBalance float64
 
 // UpdateCustomPrompt updates custom prompt
 func (s *TraderStore) UpdateCustomPrompt(userID, id string, customPrompt string, overrideBase bool) error {
-	return s.db.Model(&Trader{}).
+	result := s.db.Model(&Trader{}).
 		Where("id = ? AND user_id = ?", id, userID).
 		Updates(map[string]interface{}{
 			"custom_prompt":        customPrompt,
 			"override_base_prompt": overrideBase,
-		}).Error
+		})
+	return ownedTraderMutationResult(result)
+}
+
+func ownedTraderMutationResult(result *gorm.DB) error {
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected != 1 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
 }
 
 // Delete deletes trader and associated data
 func (s *TraderStore) Delete(userID, id string) error {
-	// Delete associated equity snapshots first
-	s.db.Where("trader_id = ?", id).Delete(&EquitySnapshot{})
-
-	// Delete the trader
-	return s.db.Where("id = ? AND user_id = ?", id, userID).Delete(&Trader{}).Error
+	return s.db.Transaction(func(tx *gorm.DB) error {
+		// Check ownership before touching associated history or runtime state.
+		var owned Trader
+		if err := tx.Where("id = ? AND user_id = ?", id, userID).First(&owned).Error; err != nil {
+			return err
+		}
+		if err := tx.Where("trader_id = ?", id).Delete(&EquitySnapshot{}).Error; err != nil {
+			return err
+		}
+		return ownedTraderMutationResult(tx.Where("id = ? AND user_id = ?", id, userID).Delete(&Trader{}))
+	})
 }
 
 // GetFullConfig gets trader full configuration

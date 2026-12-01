@@ -261,13 +261,14 @@ QuantData {
 
 Adanos is a disabled-by-default external sentiment source. When `EnableAdanosSentiment`
 is true, the strategy engine enriches selected symbols with Adanos sentiment before
-building the AI prompt. It never blocks trading decisions: missing credentials, HTTP
-errors, or empty responses are logged and skipped.
+building the AI prompt. Missing credentials, HTTP errors, or empty responses do
+not abort decisions. The synchronous fetch can take up to 15 seconds.
+Set `ADANOS_API_KEY` on the server. Credentials are not stored in strategy config
+or sent to the browser, public strategy listings, or strategy copies.
 
 ```go
 Indicators: IndicatorConfig{
     EnableAdanosSentiment: true,
-    AdanosAPIKey:          "...", // optional; falls back to ADANOS_API_KEY
     AdanosSource:          "reddit_crypto",
     AdanosDays:            7,
     AdanosMaxSymbols:      10,
@@ -275,7 +276,20 @@ Indicators: IndicatorConfig{
 ```
 
 Supported sources are `reddit_crypto`, `reddit_stocks`, `x_stocks`, `news_stocks`,
-and `polymarket_stocks`. See the Adanos API docs at https://api.adanos.org/docs/.
+and `polymarket_stocks`. The default origin is `https://api.adanos.com`.
+`ADANOS_BASE_URL` retains an explicit origin override. `AdanosDays` becomes an
+inclusive UTC `from`/`to` window. No HTTP `days` parameter is sent.
+
+Reddit Crypto accepts native crypto symbols and pairs. Stock sources accept only
+recognized native stock identities with an unchanged API ticker. Unsupported
+assets, including commodities, indices, forex, unknown XYZ assets, and unmapped
+foreign listings, are skipped with a log message. Stock sources never receive
+crypto pairs. Selecting an unsupported source does not fall back to another source.
+Polymarket `trade_count` stays distinct from social/news `mentions`. Null metrics
+are omitted, not converted to zero. API and decoding errors leave the optional
+context empty. A missing key skips the request. Configure the feed in Strategy
+Studio or `ai_config.indicators`; credentials come only from the server environment.
+See the [Adanos API docs](https://api.adanos.com/docs/).
 
 ---
 

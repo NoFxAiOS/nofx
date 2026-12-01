@@ -228,6 +228,7 @@ func (e *StrategyEngine) fetchMarketDataWithStrategy(symbols []string) map[strin
 | **Volume** | `EnableVolume` | 原始成交量数据 |
 | **OI** | `EnableOI` | 持仓量数据 |
 | **Funding Rate** | `EnableFundingRate` | 资金费率 |
+| **Adanos Market Sentiment** | `EnableAdanosSentiment` | 可选的社交、新闻和预测市场情绪增强 |
 
 ### 2.5 量化数据 (可选)
 
@@ -255,6 +256,35 @@ QuantData {
     }
 }
 ```
+
+### 2.6 Adanos 市场情绪 (可选)
+
+Adanos 是默认关闭的外部情绪数据源。启用 `EnableAdanosSentiment` 后，
+策略引擎会在构建 AI 提示词前为已选币种补充 Adanos 情绪数据。请求错误不会中止
+交易决策：缺少凭证、HTTP 错误或空响应都会被记录并跳过。
+
+```go
+Indicators: IndicatorConfig{
+    EnableAdanosSentiment: true,
+    AdanosSource:          "reddit_crypto",
+    AdanosDays:            7,
+    AdanosMaxSymbols:      10,
+}
+```
+
+支持的数据源包括 `reddit_crypto`、`reddit_stocks`、`x_stocks`、
+`news_stocks` 和 `polymarket_stocks`。Adanos API 文档：
+https://api.adanos.com/docs/。
+
+默认地址为 `https://api.adanos.com`，可用 `ADANOS_BASE_URL` 显式覆盖。
+`AdanosDays` 转为含首尾日期的 UTC `from`/`to`，不发送 HTTP `days`。
+Reddit Crypto 仅接收加密资产；股票来源仅接收已识别且 API 代码不变的股票。
+商品、指数、外汇、未知 XYZ 资产和未映射的境外上市代码会跳过并记录日志。
+Polymarket 的 `trade_count` 不会标记为 `mentions`，空指标不会转换成零。
+缺少密钥时不发送请求，来源无效或请求失败时不切换来源。
+在 Strategy Studio 或 `ai_config.indicators` 中配置。密钥仅使用后端环境变量
+`ADANOS_API_KEY`，不存入策略、不发送到浏览器，也不进入公开策略或复制结果。
+同步请求最多耗时 15 秒。
 
 ---
 

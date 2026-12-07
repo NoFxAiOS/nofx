@@ -251,6 +251,9 @@ https://github.com/user-attachments/assets/3310f495-14c5-4586-a1cc-3d32e44aa505
 | [FAQ](docs/guides/faq.en.md) | Common questions |
 | [Troubleshooting](docs/guides/TROUBLESHOOTING.md) | Diagnosing common issues |
 
+
+- [Deribit Crypto Options Volatility MCP](https://www.mcpstamp.com/free-servers/deribit-crypto-options-vol-mcp/) - Free MCP server for live Deribit BTC and ETH options chains and implied volatility data.
+
 ## Community
 
 

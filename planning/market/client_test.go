@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"nofx/planning/core"
 	"strings"
 	"testing"
 	"time"
@@ -232,5 +233,64 @@ func TestHIP3NamespaceAndCollateral(t *testing.T) {
 	collateral = 1
 	if _, err := c.Snapshot(context.Background(), "hyperliquid", "xyz:GOOGL"); err == nil {
 		t.Fatal("unconfirmed collateral accepted")
+	}
+}
+
+func TestHyperliquidSubDollarAndBoundaryTicks(t *testing.T) {
+	cases := []struct {
+		coin       string
+		szDecimals int
+		bid        string
+		ask        string
+		stop       string
+		target     string
+		wantTick   core.Decimal
+	}{
+		{"PUMP", 0, "0.006363", "0.006364", "0.006200", "0.006700", "0.000001"},
+		{"DOGE", 0, "0.15233", "0.15234", "0.14800", "0.16000", "0.00001"},
+		{"ADA", 0, "0.74234", "0.74235", "0.72000", "0.79000", "0.00001"},
+		{"UNI", 1, "9.7511", "9.7512", "9.5000", "10.2500", "0.0001"},
+		{"SOL", 2, "99.624", "99.625", "96.000", "106.000", "0.001"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.coin, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				var req map[string]string
+				_ = json.NewDecoder(r.Body).Decode(&req)
+				if req["type"] == "meta" {
+					fmt.Fprintf(w, `{"universe":[{"name":%q,"szDecimals":%d}]}`, tc.coin, tc.szDecimals)
+					return
+				}
+				fmt.Fprintf(w, `{"coin":%q,"time":%d,"levels":[[{"px":%q,"sz":"500000"}],[{"px":%q,"sz":"500000"}]]}`, tc.coin, time.Now().UnixMilli(), tc.bid, tc.ask)
+			}))
+			defer server.Close()
+			c := New()
+			c.Hyperliquid = server.URL
+			s, err := c.Snapshot(context.Background(), "hyperliquid", tc.coin)
+			if err != nil {
+				t.Fatalf("Snapshot(%s) failed: %v", tc.coin, err)
+			}
+			if s.Tick != tc.wantTick {
+				t.Fatalf("Snapshot(%s) Tick = %s, want %s", tc.coin, s.Tick, tc.wantTick)
+			}
+			constraints := core.Constraints{
+				Leverage:      2,
+				Equity:        "1000",
+				MaxRisk:       "20",
+				MaxNotional:   "1000",
+				MinRewardRisk: "1.5",
+				FeeBPS:        "5",
+				SlippageBPS:   "5",
+			}
+			idea := core.Idea{
+				Side:      "long",
+				Stop:      core.Decimal(tc.stop),
+				Target:    core.Decimal(tc.target),
+				Execution: &core.Execution{Kind: "market"},
+			}
+			if _, err := core.Compile(s, constraints, idea, time.Now().UTC()); err != nil {
+				t.Fatalf("Compile(%s) market order at live ask %s failed: %v", tc.coin, tc.ask, err)
+			}
+		})
 	}
 }

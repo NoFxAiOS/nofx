@@ -198,19 +198,18 @@ func (c *Client) spotOrHyperliquid(ctx context.Context, venue, symbol string) (c
 		s.SourceTime = time.UnixMilli(book.Time)
 		// Perps permit <=5 significant figures and <=6-szDecimals decimal places
 		// (integer prices are always allowed). Conservative tick at current magnitude.
-		px, err := strconv.ParseFloat(string(s.Ask), 64)
-		if err != nil || px <= 0 {
+		if !core.Positive(s.Ask) {
 			return s, errors.New("invalid Hyperliquid price")
 		}
-		places := 6 - decimals
-		digits := len(strings.Split(strconv.FormatFloat(px, 'f', 0, 64), ".")[0])
-		sigPlaces := 5 - digits
-		if sigPlaces < places {
-			places = sigPlaces
+		whole, frac, _ := strings.Cut(string(s.Ask), ".")
+		whole = strings.TrimLeft(whole, "0")
+		var sigPlaces int
+		if whole != "" {
+			sigPlaces = 5 - len(whole)
+		} else {
+			sigPlaces = 5 + len(frac) - len(strings.TrimLeft(frac, "0"))
 		}
-		if places < 0 {
-			places = 0
-		}
+		places := min(6-decimals, max(0, sigPlaces))
 		s.Tick = core.Decimal(strconv.FormatFloat(1/float64(pow10(places)), 'f', places, 64))
 	default:
 		return s, errors.New("unknown venue")

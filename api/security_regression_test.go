@@ -261,7 +261,7 @@ func TestSecurityConcurrentFirstRegistration(t *testing.T) {
 	defer unblock()
 	results := make(chan int, 2)
 	for _, email := range []string{"owner@example.test", "racer@example.test"} {
-		body := `{"email":"` + email + `","password":"test-only-password"}`
+		body := `{"email":"` + email + `","password":"test-only-password","setup_token":"` + s.setupToken + `"}`
 		r := httptest.NewRequest("POST", "/api/register", strings.NewReader(body))
 		r.RemoteAddr = "198.51.100.10:45678"
 		r.Header.Set("Content-Type", "application/json")
@@ -471,5 +471,137 @@ func TestSecurityBatchEquityRespectsOptOut(t *testing.T) {
 	w := securityRequest(s.router, "POST", "/api/equity-history-batch", `{"trader_ids":["public"]}`, "")
 	if strings.Contains(w.Body.String(), "1234.56") {
 		t.Fatal("opt-out retained a public balance")
+	}
+}
+
+// securityRequestFrom is securityRequest with a caller-chosen peer address, so
+// a test can stay under the per-IP throttle while exercising other limits.
+func securityRequestFrom(router http.Handler, peer, method, path, body string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(method, path, strings.NewReader(body))
+	r.RemoteAddr = peer
+	r.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, r)
+	return w
+}
+
+func TestSecurityFirstRegistrationRequiresSetupToken(t *testing.T) {
+	securityJWTSecret(t)
+	t.Setenv("NOFX_SETUP_TOKEN", "")
+	st := securityStore(t)
+	s := NewServer(manager.NewTraderManager(), st, nil, 0)
+	if !s.setupTokenGenerated || len(s.setupToken) != 32 {
+		t.Fatalf("expected a generated 128-bit token, got generated=%v len=%d", s.setupTokenGenerated, len(s.setupToken))
+	}
+
+	config := securityRequestFrom(s.router, "198.51.100.1:1000", "GET", "/api/config", "")
+	if config.Code != 200 || !strings.Contains(config.Body.String(), `"setup_token_required":true`) {
+		t.Fatalf("config: %d %s", config.Code, config.Body.String())
+	}
+	if strings.Contains(config.Body.String(), s.setupToken) {
+		t.Fatal("public config leaked the setup token")
+	}
+
+	for i, token := range []string{"", "wrong-token-wrong-token", s.setupToken[:31], strings.ToUpper(s.setupToken) + "x"} {
+		body := `{"email":"intruder@example.test","password":"test-only-password","setup_token":"` + token + `"}`
+		w := securityRequestFrom(s.router, fmt.Sprintf("198.51.100.%d:1000", i+2), "POST", "/api/register", body)
+		if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "SETUP_TOKEN_REQUIRED") {
+			t.Fatalf("token %q: %d %s", token, w.Code, w.Body.String())
+		}
+	}
+	if count, err := st.User().Count(); err != nil || count != 0 {
+		t.Fatalf("rejected registrations created users: %d %v", count, err)
+	}
+
+	body := `{"email":"owner@example.test","password":"test-only-password","setup_token":"` + s.setupToken + `"}`
+	if w := securityRequestFrom(s.router, "198.51.100.20:1000", "POST", "/api/register", body); w.Code != 200 {
+		t.Fatalf("owner registration: %d %s", w.Code, w.Body.String())
+	}
+	// The token claims an unowned instance once; it is not a standing invite.
+	second := `{"email":"second@example.test","password":"test-only-password","setup_token":"` + s.setupToken + `"}`
+	if w := securityRequestFrom(s.router, "198.51.100.21:1000", "POST", "/api/register", second); w.Code != http.StatusForbidden {
+		t.Fatalf("second registration: %d %s", w.Code, w.Body.String())
+	}
+	config = securityRequestFrom(s.router, "198.51.100.22:1000", "GET", "/api/config", "")
+	if !strings.Contains(config.Body.String(), `"setup_token_required":false`) {
+		t.Fatalf("config after setup: %s", config.Body.String())
+	}
+}
+
+func TestSecuritySetupTokenConfiguration(t *testing.T) {
+	if _, _, err := resolveSetupToken("too-short"); err == nil {
+		t.Fatal("short operator token accepted")
+	}
+	token, generated, err := resolveSetupToken("  operator-chosen-setup-token  ")
+	if err != nil || generated || token != "operator-chosen-setup-token" {
+		t.Fatalf("configured token: %q %v %v", token, generated, err)
+	}
+	first, generated, err := resolveSetupToken("")
+	if err != nil || !generated {
+		t.Fatal(err, generated)
+	}
+	second, _, _ := resolveSetupToken("")
+	if first == second {
+		t.Fatal("generated setup tokens repeat")
+	}
+	// A Server assembled without a token must reject, not accept, everything.
+	if (&Server{}).validSetupToken("") || (&Server{}).validSetupToken("anything") {
+		t.Fatal("empty setup token matched")
+	}
+}
+
+func TestSecurityLoginFailuresThrottlePerAccountAcrossIPs(t *testing.T) {
+	securityJWTSecret(t)
+	st := securityStore(t)
+	hash, err := auth.HashPassword("correct-password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.User().Create(&store.User{ID: "owner", Email: "owner@example.test", PasswordHash: hash}); err != nil {
+		t.Fatal(err)
+	}
+	s := NewServer(manager.NewTraderManager(), st, nil, 0)
+	login := func(i int, email, password string) int {
+		body := `{"email":"` + email + `","password":"` + password + `"}`
+		return securityRequestFrom(s.router, fmt.Sprintf("203.0.113.%d:1000", i), "POST", "/api/login", body).Code
+	}
+
+	// A successful sign-in is not charged: failures before it stay counted,
+	// the success itself does not add one.
+	for i := 1; i <= 3; i++ {
+		if code := login(i, "owner@example.test", "wrong-password"); code != http.StatusUnauthorized {
+			t.Fatalf("failure %d: %d", i, code)
+		}
+	}
+	for i := 4; i <= 8; i++ {
+		if code := login(i, "owner@example.test", "correct-password"); code != 200 {
+			t.Fatalf("success %d: %d", i, code)
+		}
+	}
+	// Seven more failures exhaust the budget of ten, each from a new address
+	// so the per-IP throttle never engages.
+	for i := 9; i <= 15; i++ {
+		if code := login(i, "owner@example.test", "wrong-password"); code != http.StatusUnauthorized {
+			t.Fatalf("failure %d: %d", i, code)
+		}
+	}
+	if code := login(16, "OWNER@example.test", "wrong-password"); code != http.StatusTooManyRequests {
+		t.Fatalf("eleventh failure from a fresh address: %d", code)
+	}
+	// While throttled, a correct guess must not be distinguishable.
+	if code := login(17, "owner@example.test", "correct-password"); code != http.StatusTooManyRequests {
+		t.Fatalf("throttled correct password: %d", code)
+	}
+	// Other accounts, real or not, are unaffected and answer identically.
+	if code := login(18, "nobody@example.test", "wrong-password"); code != http.StatusUnauthorized {
+		t.Fatalf("unrelated account: %d", code)
+	}
+}
+
+func TestSecurityPlaintextExposureDetection(t *testing.T) {
+	for host, want := range map[string]bool{"127.0.0.1": true, "::1": true, "0.0.0.0": false, "192.0.2.10": false, "::": false} {
+		if isLoopbackHost(host) != want {
+			t.Errorf("isLoopbackHost(%s) != %v", host, want)
+		}
 	}
 }

@@ -32,7 +32,8 @@ interface AuthContextType {
     email: string,
     password: string,
     betaCode?: string,
-    mode?: UserMode
+    mode?: UserMode,
+    setupToken?: string
   ) => Promise<{ success: boolean; message?: string }>
   logout: () => Promise<void>
   isLoading: boolean
@@ -204,16 +205,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string,
     password: string,
     betaCode?: string,
-    mode?: UserMode
+    mode?: UserMode,
+    setupToken?: string
   ) => {
     const requestBody: {
       email: string
       password: string
       beta_code?: string
       lang?: string
+      setup_token?: string
     } = { email, password, lang: language }
     if (betaCode) {
       requestBody.beta_code = betaCode
+    }
+    if (setupToken) {
+      requestBody.setup_token = setupToken
     }
 
     try {

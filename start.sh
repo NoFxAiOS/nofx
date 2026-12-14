@@ -233,6 +233,8 @@ start() {
     echo -e "${GREEN}╚══════════════════════════════════════════════════════╝${NC}"
     echo ""
     echo "  1. Open the web dashboard to register and configure"
+    echo "     First run: registration asks for the setup token. Print it with:"
+    echo "       $COMPOSE_CMD logs nofx | grep 'Setup token'"
     echo "  2. Add an AI model and exchange in Settings"
     echo ""
     echo -e "  Web dashboard: ${BLUE}http://localhost:${NOFX_FRONTEND_PORT}${NC}"

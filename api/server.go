@@ -35,6 +35,9 @@ type Server struct {
 	httpServer                *http.Server
 	port                      int
 	authLimiter               *ipRateLimiter // per-IP throttle for login/register
+	loginFailures             *ipRateLimiter // per-account throttle on failed logins, whatever the source IP
+	setupToken                string         // required to create the first (owner) account
+	setupTokenGenerated       bool           // true when setupToken was generated, not operator-supplied
 }
 
 // NewServer Creates API server
@@ -45,6 +48,11 @@ func NewServer(traderManager *manager.TraderManager, st *store.Store, cryptoServ
 	router := gin.Default()
 	if err := configureTrustedProxies(router, os.Getenv("NOFX_TRUSTED_PROXIES")); err != nil {
 		panic(fmt.Sprintf("invalid NOFX_TRUSTED_PROXIES: %v", err))
+	}
+
+	setupToken, setupTokenGenerated, err := resolveSetupToken(os.Getenv("NOFX_SETUP_TOKEN"))
+	if err != nil {
+		panic(fmt.Sprintf("invalid NOFX_SETUP_TOKEN: %v", err))
 	}
 
 	// Enable CORS
@@ -63,7 +71,10 @@ func NewServer(traderManager *manager.TraderManager, st *store.Store, cryptoServ
 		// Auth throttle: allow a small burst (typos / page reloads) then ~1
 		// attempt every 6s (10/min) sustained per IP. Generous for a human,
 		// hostile to online password brute-force.
-		authLimiter: newIPRateLimiter(1.0/6.0, 8),
+		authLimiter:         newIPRateLimiter(1.0/6.0, 8),
+		loginFailures:       newLoginFailureLimiter(),
+		setupToken:          setupToken,
+		setupTokenGenerated: setupTokenGenerated,
 	}
 
 	// Setup routes
@@ -138,6 +149,9 @@ func (s *Server) setupRoutes() {
 	// directly (e.g. in tests) rather than via NewServer.
 	if s.authLimiter == nil {
 		s.authLimiter = newIPRateLimiter(1.0/6.0, 8)
+	}
+	if s.loginFailures == nil {
+		s.loginFailures = newLoginFailureLimiter()
 	}
 
 	// API route group
@@ -468,9 +482,13 @@ func (s *Server) handleHealth(c *gin.Context) {
 func (s *Server) handleGetSystemConfig(c *gin.Context) {
 	userCount, _ := s.store.User().Count()
 	c.JSON(http.StatusOK, gin.H{
-		"initialized":      userCount > 0,
-		"btc_eth_leverage": 10,
-		"altcoin_leverage": 5,
+		// "initialized" is public because the UI needs it to choose between
+		// the login and first-run screens. Knowing an instance is unclaimed is
+		// not enough to claim it: registration requires the setup token.
+		"initialized":          userCount > 0,
+		"setup_token_required": userCount == 0,
+		"btc_eth_leverage":     10,
+		"altcoin_leverage":     5,
 	})
 }
 
@@ -708,6 +726,9 @@ func (s *Server) Start() error {
 		return err
 	}
 	logger.Infof("🌐 API server starting at http://%s", addr)
+	if host, _, splitErr := net.SplitHostPort(addr); splitErr == nil {
+		warnIfPlaintextExposed(host)
+	}
 	logger.Infof("📊 API Documentation:")
 	logger.Infof("  • GET  /api/health           - Health check")
 	logger.Infof("  • GET  /api/traders          - Public AI trader leaderboard top 50 (no auth required)")
@@ -732,6 +753,7 @@ func (s *Server) Start() error {
 	logger.Infof("  • GET  /api/statistics?trader_id=xxx - Specified trader's statistics")
 	logger.Infof("  • GET  /api/performance?trader_id=xxx - Specified trader's AI learning performance analysis")
 	logger.Info()
+	s.announceSetupToken()
 
 	s.httpServer = &http.Server{
 		Addr:    addr,

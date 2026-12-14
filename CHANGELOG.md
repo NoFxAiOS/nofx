@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- First-run setup now requires a setup token (printed to the server log, or `NOFX_SETUP_TOKEN`), so an unclaimed instance cannot be taken over by whoever reaches it first. **Upgrade note:** only affects instances that have no account yet.
+- Failed sign-ins are throttled per account across all source addresses, in addition to the per-address throttle.
+- The sign-in and setup screens warn when loaded over plain HTTP from a non-loopback address; a native install warns at startup when it listens beyond loopback. Added `docker-compose.https.yml` for automatic HTTPS.
+- Earlier in this cycle: forwarded-address headers are ignored unless `NOFX_TRUSTED_PROXIES` lists the proxy; first registration is atomic; logout and password changes revoke sessions durably; the SSRF-safe HTTP client dials the address it validated; ports bind to loopback by default.
+- Thanks to @trisumika for reporting these issues.
+
 ### Added
 - Documentation system with multi-language support (EN/CN/RU/UK)
 - Complete getting-started guides (Docker, Custom API)

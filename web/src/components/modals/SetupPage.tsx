@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
-import { invalidateSystemConfig } from '../../lib/config'
+import { getSystemConfig, invalidateSystemConfig } from '../../lib/config'
+import { InsecureOriginWarning } from '../auth/InsecureOriginWarning'
 import { useLanguage } from '../../contexts/LanguageContext'
 
 const labels = {
@@ -17,6 +18,10 @@ const labels = {
     submitting: 'Creating account...',
     setupFailed: 'Setup failed, please try again',
     singleUser: 'Single-user system — this is the only account',
+    setupToken: 'Setup token',
+    setupTokenPlaceholder: 'Printed in the server log at startup',
+    setupTokenHelp:
+      'Only the person who runs this server can create its account. Find the token with: docker compose logs nofx | grep "Setup token" (or use your NOFX_SETUP_TOKEN).',
   },
   en: {
     welcome: 'Welcome to NOFX',
@@ -30,6 +35,10 @@ const labels = {
     submitting: 'Creating account...',
     setupFailed: 'Setup failed, please try again',
     singleUser: 'Single-user system — this is the only account',
+    setupToken: 'Setup token',
+    setupTokenPlaceholder: 'Printed in the server log at startup',
+    setupTokenHelp:
+      'Only the person who runs this server can create its account. Find the token with: docker compose logs nofx | grep "Setup token" (or use your NOFX_SETUP_TOKEN).',
   },
   id: {
     welcome: 'Selamat Datang di NOFX',
@@ -43,6 +52,10 @@ const labels = {
     submitting: 'Membuat akun...',
     setupFailed: 'Gagal membuat akun, coba lagi',
     singleUser: 'Sistem pengguna tunggal — ini satu-satunya akun',
+    setupToken: 'Token penyiapan',
+    setupTokenPlaceholder: 'Tercetak di log server saat mulai',
+    setupTokenHelp:
+      'Hanya orang yang menjalankan server ini yang dapat membuat akunnya. Temukan token dengan: docker compose logs nofx | grep "Setup token" (atau gunakan NOFX_SETUP_TOKEN Anda).',
   },
 } as const
 
@@ -52,8 +65,19 @@ export function SetupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [setupToken, setSetupToken] = useState('')
+  const [setupTokenRequired, setSetupTokenRequired] = useState(true)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    // Older servers do not send the flag and do not check a token.
+    getSystemConfig()
+      .then((config) =>
+        setSetupTokenRequired(config.setup_token_required === true)
+      )
+      .catch(() => setSetupTokenRequired(true))
+  }, [])
 
   // Clean up any stale auth/onboarding state on setup page load
   useEffect(() => {
@@ -74,7 +98,13 @@ export function SetupPage() {
       return
     }
     setLoading(true)
-    const result = await register(email, password, undefined, 'beginner')
+    const result = await register(
+      email,
+      password,
+      undefined,
+      'beginner',
+      setupToken.trim() || undefined
+    )
     setLoading(false)
     if (result.success) {
       invalidateSystemConfig()
@@ -155,6 +185,7 @@ export function SetupPage() {
 
           {/* Card */}
           <div className="bg-nofx-bg-lighter backdrop-blur-2xl border border-[rgba(25,36,52,0.14)] rounded-2xl p-8 shadow-lg">
+            <InsecureOriginWarning />
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email */}
               <div>
@@ -195,6 +226,32 @@ export function SetupPage() {
                   </button>
                 </div>
               </div>
+
+              {/* Setup token */}
+              {setupTokenRequired && (
+                <div>
+                  <label
+                    htmlFor="setup-token"
+                    className="block text-xs font-medium text-nofx-text-muted mb-2"
+                  >
+                    {l.setupToken}
+                  </label>
+                  <input
+                    id="setup-token"
+                    type="text"
+                    value={setupToken}
+                    onChange={(e) => setSetupToken(e.target.value)}
+                    className="w-full bg-nofx-bg-deeper border border-[rgba(25,36,52,0.14)] rounded-xl px-4 py-3 text-sm font-mono text-nofx-text placeholder-nofx-text-muted focus:outline-hidden focus:border-nofx-gold/60 focus:ring-1 focus:ring-nofx-gold/30 transition-all"
+                    placeholder={l.setupTokenPlaceholder}
+                    autoComplete="off"
+                    spellCheck={false}
+                    required
+                  />
+                  <p className="text-[11px] leading-relaxed text-nofx-text-muted mt-2">
+                    {l.setupTokenHelp}
+                  </p>
+                </div>
+              )}
 
               {/* Error */}
               {error && (

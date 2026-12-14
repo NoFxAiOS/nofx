@@ -57,13 +57,24 @@ func (s *Server) handleRegister(c *gin.Context) {
 	}
 
 	var req struct {
-		Email    string `json:"email" binding:"required,email"`
-		Password string `json:"password" binding:"required,min=8"`
-		Lang     string `json:"lang"`
+		Email      string `json:"email" binding:"required,email"`
+		Password   string `json:"password" binding:"required,min=8"`
+		Lang       string `json:"lang"`
+		SetupToken string `json:"setup_token"`
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
 		SafeBadRequest(c, "Invalid request parameters")
+		return
+	}
+
+	// Whoever creates the first account owns the instance, so reaching the
+	// port must not be enough. See resolveSetupToken.
+	if !s.validSetupToken(req.SetupToken) {
+		c.JSON(http.StatusForbidden, gin.H{
+			"error": "Invalid or missing setup token. Find it in the server log, or use the NOFX_SETUP_TOKEN value you configured.",
+			"code":  "SETUP_TOKEN_REQUIRED",
+		})
 		return
 	}
 
@@ -150,6 +161,19 @@ func (s *Server) handleLogin(c *gin.Context) {
 		return
 	}
 
+	// Per-account throttle, independent of source IP. Charged before the
+	// password is checked so a throttled guess learns nothing, and keyed on
+	// the submitted address whether or not it exists so the response does not
+	// reveal which addresses are real. A successful sign-in is refunded below.
+	failureKey := loginFailureKey(req.Email)
+	if !s.loginFailures.allow(failureKey, time.Now()) {
+		c.Header("Retry-After", "60")
+		c.JSON(http.StatusTooManyRequests, gin.H{
+			"error": "Too many failed sign-in attempts for this account. Wait a minute and try again.",
+		})
+		return
+	}
+
 	// Get user information
 	user, err := s.store.User().GetByEmail(req.Email)
 	if err != nil {
@@ -165,6 +189,8 @@ func (s *Server) handleLogin(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Email or password incorrect"})
 		return
 	}
+
+	s.loginFailures.refund(failureKey)
 
 	// Issue token directly after password verification.
 	token, err := auth.GenerateJWT(user.ID, user.Email, user.AuthVersion)

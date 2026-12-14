@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { t } from '../../i18n/translations'
 import { DeepVoidBackground } from '../common/DeepVoidBackground'
+import { InsecureOriginWarning } from './InsecureOriginWarning'
 
 export function LoginPage() {
   const { language } = useLanguage()
@@ -175,6 +176,7 @@ export function LoginPage() {
             </div>
 
             {/* Form */}
+            <InsecureOriginWarning />
             <form onSubmit={handleLogin} className="space-y-4">
               {/* Email */}
               <div>

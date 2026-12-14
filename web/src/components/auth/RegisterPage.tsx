@@ -9,6 +9,7 @@ import { t } from '../../i18n/translations'
 import { getSystemConfig } from '../../lib/config'
 import { BrandLogo } from '../common/BrandLogo'
 import { DeepVoidBackground } from '../common/DeepVoidBackground'
+import { InsecureOriginWarning } from './InsecureOriginWarning'
 import { RegistrationDisabled } from './RegistrationDisabled'
 import { WhitelistFullPage } from '../common/WhitelistFullPage'
 
@@ -22,6 +23,8 @@ export function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [betaCode, setBetaCode] = useState('')
   const [betaMode, setBetaMode] = useState(false)
+  const [setupToken, setSetupToken] = useState('')
+  const [setupTokenRequired, setSetupTokenRequired] = useState(true)
   const [registrationEnabled, setRegistrationEnabled] = useState(true)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -34,6 +37,8 @@ export function RegisterPage() {
       .then((config) => {
         setBetaMode(config.beta_mode || false)
         setRegistrationEnabled(config.initialized === false)
+        // Older servers do not send the flag and do not check a token.
+        setSetupTokenRequired(config.setup_token_required === true)
       })
       .catch((err) => {
         console.error('Failed to fetch system config:', err)
@@ -62,12 +67,19 @@ export function RegisterPage() {
       return
     }
 
+    if (setupTokenRequired && !setupToken.trim()) {
+      setError('Enter the setup token from the server log')
+      return
+    }
+
     setLoading(true)
     try {
       const result = await register(
         email,
         password,
-        betaCode.trim() || undefined
+        betaCode.trim() || undefined,
+        undefined,
+        setupToken.trim() || undefined
       )
 
       const isWhitelistError = (msg: string) => {
@@ -147,6 +159,7 @@ export function RegisterPage() {
 
         <div className="bg-nofx-bg-lighter backdrop-blur-md border border-[rgba(25,36,52,0.14)] rounded-lg overflow-hidden shadow-lg relative group">
           <div className="p-6 md:p-8 relative">
+            <InsecureOriginWarning />
             <form onSubmit={handleRegister} className="space-y-5">
               <div>
                 <label className="block text-xs tracking-normal text-nofx-text-muted mb-1.5 ml-1 font-bold">
@@ -249,6 +262,35 @@ export function RegisterPage() {
                 </div>
               </div>
 
+              {setupTokenRequired && (
+                <div>
+                  <label
+                    htmlFor="setup-token"
+                    className="block text-xs tracking-normal text-nofx-text-muted mb-1.5 ml-1 font-bold"
+                  >
+                    Setup token
+                  </label>
+                  <input
+                    id="setup-token"
+                    type="text"
+                    value={setupToken}
+                    onChange={(e) => setSetupToken(e.target.value)}
+                    className="w-full bg-nofx-bg border border-[rgba(25,36,52,0.14)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-mono"
+                    placeholder="Printed in the server log at startup"
+                    autoComplete="off"
+                    spellCheck={false}
+                    required
+                  />
+                  <p className="text-[10px] text-nofx-text-muted font-sans mt-1 ml-1 leading-relaxed">
+                    Only the person who runs this server can create its owner
+                    account. Find the token with{' '}
+                    <code>docker compose logs nofx | grep "Setup token"</code>,
+                    in the console of a native install, or use the
+                    NOFX_SETUP_TOKEN value you configured.
+                  </p>
+                </div>
+              )}
+
               {betaMode && (
                 <div>
                   <label className="block text-xs tracking-normal text-nofx-gold mb-1.5 ml-1 font-bold">
@@ -282,7 +324,10 @@ export function RegisterPage() {
               <button
                 type="submit"
                 disabled={
-                  loading || (betaMode && !betaCode.trim()) || !passwordValid
+                  loading ||
+                  (betaMode && !betaCode.trim()) ||
+                  (setupTokenRequired && !setupToken.trim()) ||
+                  !passwordValid
                 }
                 className="w-full bg-nofx-gold text-nofx-bg font-bold py-3 px-4 rounded-lg text-sm tracking-normal hover:bg-nofx-gold-highlight transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed font-sans flex items-center justify-center gap-2 group mt-4"
               >

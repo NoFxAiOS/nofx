@@ -137,7 +137,7 @@ Use Docker Desktop and a Bash environment such as WSL2, then run the one-line in
 
 **Remote deployments**
 
-All Compose configurations (source, production and stable) bind the frontend and API to `127.0.0.1` by default. For remote access, use an SSH tunnel (`ssh -N -L 3000:127.0.0.1:3000 user@your-server`, then open `http://127.0.0.1:3000`) or an authenticated HTTPS reverse proxy. Complete first-time registration through the tunnel before allowing other users to reach the site. Do not expose an uninitialized installation publicly.
+All Compose configurations (source, production and stable) bind the frontend and API to `127.0.0.1` by default. For remote access, use an SSH tunnel (`ssh -N -L 3000:127.0.0.1:3000 user@your-server`, then open `http://127.0.0.1:3000`) or an authenticated HTTPS reverse proxy. For HTTPS with automatic certificates, add the `docker-compose.https.yml` overlay (see [Remote access, HTTPS and first-run setup](docs/getting-started/https.md)). Creating the first (owner) account requires the setup token printed in the server log (`docker compose logs nofx | grep "Setup token"`) or the `NOFX_SETUP_TOKEN` you configured, so an instance cannot be claimed just by reaching it.
 
 The native Go server also defaults to `127.0.0.1` (`NOFX_API_BIND_ADDRESS`). Docker explicitly listens on its internal interface so the frontend proxy can reach it; `NOFX_BIND_ADDRESS` controls the host-published ports independently.
 

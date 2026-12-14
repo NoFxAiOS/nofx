@@ -1,5 +1,7 @@
 export interface SystemConfig {
   initialized: boolean
+  /** True while no owner account exists: registration needs the setup token. */
+  setup_token_required?: boolean
   beta_mode?: boolean
 }
 

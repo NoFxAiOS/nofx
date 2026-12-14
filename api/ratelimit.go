@@ -3,6 +3,7 @@ package api
 import (
 	"math"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -82,6 +83,33 @@ func (l *ipRateLimiter) allow(key string, now time.Time) bool {
 	}
 	b.tokens--
 	return true
+}
+
+// refund returns one token to key, capped at burst. It lets a caller charge
+// optimistically with allow and undo the charge when the request turns out not
+// to count against the limit.
+func (l *ipRateLimiter) refund(key string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if b, ok := l.buckets[key]; ok {
+		b.tokens = math.Min(l.burst, b.tokens+1)
+	}
+}
+
+// newLoginFailureLimiter bounds password guessing against one account across
+// ALL source addresses. The per-IP throttle alone does not: an attacker with
+// many addresses gets a fresh bucket from each. Every attempt is charged before
+// the password is checked (so parallel guesses cannot outrun the count) and a
+// successful sign-in is refunded, so only failures accumulate: 10 failures,
+// then one further attempt per minute. A locked-out owner can still recover on the host
+// with `nofx reset-password`.
+func newLoginFailureLimiter() *ipRateLimiter {
+	return newIPRateLimiter(1.0/60.0, 10)
+}
+
+// loginFailureKey normalises the account identifier the throttle is keyed on.
+func loginFailureKey(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
 }
 
 // rateLimitMiddleware throttles requests per client IP, returning 429 when the

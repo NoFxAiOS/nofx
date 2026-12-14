@@ -86,6 +86,35 @@ get_server_ip() {
     echo "${ip:-127.0.0.1}"
 }
 
+# Print the first-run setup token, if this instance has no owner account yet.
+# The backend generates it at startup and writes it to its log; creating the
+# owner account requires it, so that reaching the port is not enough to claim
+# a fresh instance.
+print_setup_token() {
+    local config=""
+    local attempt=1
+    while [ $attempt -le 15 ]; do
+        config=$(curl -s --max-time 5 http://127.0.0.1:${NOFX_BACKEND_PORT:-8080}/api/config 2>/dev/null || echo "")
+        [ -n "$config" ] && break
+        sleep 2
+        attempt=$((attempt + 1))
+    done
+    case "$config" in
+        *'"initialized":false'*) ;;
+        *) return 0 ;;
+    esac
+    local token
+    token=$($COMPOSE_CMD logs nofx 2>/dev/null | grep -o 'Setup token: [0-9a-f]\{32\}' | tail -1 | awk '{print $3}')
+    echo ""
+    if [ -n "$token" ]; then
+        echo -e "${YELLOW}First-run setup token:${NC} ${GREEN}${token}${NC}"
+        echo "  Enter it on the registration page to create the owner account."
+    else
+        echo -e "${YELLOW}First-run setup token:${NC} use NOFX_SETUP_TOKEN from .env, or run:"
+        echo "  $COMPOSE_CMD logs nofx | grep 'Setup token'"
+    fi
+}
+
 print_success() {
     local IP=$(get_server_ip)
     echo ""
@@ -105,6 +134,7 @@ main() {
     generate_env
     start_services
     print_success
+    print_setup_token
 }
 
 main

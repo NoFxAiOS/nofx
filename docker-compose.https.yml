@@ -1,0 +1,37 @@
+# NOFX HTTPS overlay — automatic TLS in front of the web UI and API.
+#
+# NOFX itself speaks plain HTTP, so anything other than loopback access must go
+# through TLS: passwords, session tokens and exchange API keys otherwise cross
+# the network unencrypted.
+#
+# Requirements: a domain whose DNS points at this server, and ports 80 and 443
+# reachable from the internet (Let's Encrypt validates over them).
+#
+# Usage:
+#   echo "NOFX_DOMAIN=nofx.example.com" >> .env
+#   docker compose -f docker-compose.prod.yml -f docker-compose.https.yml up -d
+#
+# Keep NOFX_BIND_ADDRESS=127.0.0.1 so ports 3000 and 8080 stay off the public
+# interface; Caddy reaches the frontend over the internal Compose network.
+# Set CORS_ALLOWED_ORIGINS=https://<your domain> in .env.
+
+services:
+  nofx-https:
+    image: caddy:2-alpine
+    container_name: nofx-https
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${NOFX_DOMAIN:?Set NOFX_DOMAIN to the domain that points at this server} --to nofx-frontend:80
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - nofx-network
+    depends_on:
+      - nofx-frontend
+
+volumes:
+  caddy_data:
+  caddy_config:

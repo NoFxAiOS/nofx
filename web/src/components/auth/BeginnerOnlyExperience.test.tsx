@@ -16,6 +16,12 @@ vi.mock('../../contexts/LanguageContext', () => ({
   useLanguage: () => ({ language: 'en' }),
 }))
 
+vi.mock('../../lib/config', () => ({
+  getSystemConfig: () =>
+    Promise.resolve({ initialized: false, setup_token_required: true }),
+  invalidateSystemConfig: () => undefined,
+}))
+
 vi.mock('../common/HyperliquidWalletConnect', () => ({
   HyperliquidWalletConnect: () => null,
 }))
@@ -53,6 +59,9 @@ describe('beginner-only live trading experience', () => {
     fireEvent.change(screen.getByPlaceholderText('At least 8 characters'), {
       target: { value: 'StrongPass123!' },
     })
+    fireEvent.change(screen.getByLabelText('Setup token'), {
+      target: { value: 'test-only-setup-token' },
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Get Started' }))
 
     await waitFor(() => {
@@ -60,7 +69,8 @@ describe('beginner-only live trading experience', () => {
         'owner@example.com',
         'StrongPass123!',
         undefined,
-        'beginner'
+        'beginner',
+        'test-only-setup-token'
       )
     })
   })

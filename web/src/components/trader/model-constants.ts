@@ -165,7 +165,7 @@ export const CLAW402_MODELS: Claw402Model[] = [
 export const AI_PROVIDER_CONFIG: Record<string, AIProviderConfig> = {
   atlascloud: {
     defaultModel: 'qwen/qwen3.5-flash',
-    apiUrl: 'https://www.atlascloud.ai/console/api-keys',
+    apiUrl: 'https://www.atlascloud.ai/console/api-keys?utm_source=github&utm_medium=link&utm_campaign=nofx',
     apiName: 'Atlas Cloud',
   },
   claw402: {

@@ -62,7 +62,16 @@ def parse_coverage_file(coverage_file: str) -> Tuple[float, Dict[str, float]]:
         parts = line.split()
         if len(parts) >= 3:
             file_path = parts[0]
+            # In Go 1.20+, format is: file:line: func statements coverage%
+            # parts: [file:line:, func, statements, coverage%] -> len=4
+            # parts: [file:line:, func, coverage%] -> len=3 (older versions or fallback)
+            
             coverage_str = parts[-1]
+            try:
+                # If statements count is available (len >= 4), use it for weighted calculation
+                statements = float(parts[-2]) if len(parts) >= 4 else 1.0
+            except ValueError:
+                statements = 1.0
 
             # Extract package name from file path
             package = file_path.split(':')[0]
@@ -72,16 +81,19 @@ def parse_coverage_file(coverage_file: str) -> Tuple[float, Dict[str, float]]:
             match = re.search(r'(\d+\.\d+)%', coverage_str)
             if match:
                 coverage_pct = float(match.group(1))
+                covered_stmts = (coverage_pct / 100.0) * statements
 
                 # Aggregate by package
                 if package_name not in package_coverage:
-                    package_coverage[package_name] = []
-                package_coverage[package_name].append(coverage_pct)
+                    package_coverage[package_name] = {'total': 0.0, 'covered': 0.0}
+                
+                package_coverage[package_name]['total'] += statements
+                package_coverage[package_name]['covered'] += covered_stmts
 
-    # Calculate average coverage per package
+    # Calculate weighted average coverage per package
     package_avg = {
-        pkg: sum(coverages) / len(coverages)
-        for pkg, coverages in package_coverage.items()
+        pkg: (data['covered'] / data['total'] * 100.0) if data['total'] > 0 else 0.0
+        for pkg, data in package_coverage.items()
     }
 
     return total_coverage, package_avg

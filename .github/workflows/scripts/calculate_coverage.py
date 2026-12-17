@@ -40,7 +40,7 @@ def parse_coverage_file(coverage_file: str) -> Tuple[float, Dict[str, float]]:
         print(f"Error running go tool cover: {e}", file=sys.stderr)
         sys.exit(1)
 
-      match = re.search(r'^total:.*?(\d+\.\d+)%', result.stdout, re.MULTILINE)
+    match = re.search(r'^total:.*?(\d+\.\d+)%', result.stdout, re.MULTILINE)
     total_coverage = float(match.group(1)) if match else 0.0
 
     # Each profile row records a source range, statement count and hit count.
@@ -64,11 +64,7 @@ def parse_coverage_file(coverage_file: str) -> Tuple[float, Dict[str, float]]:
         for package, (covered, total) in totals.items()
     }
     return total_coverage, package_coverage
-        pkg: sum(coverages) / len(coverages)
-        for pkg, coverages in package_coverage.items()
-    }
-
-    return total_coverage, package_avg
+        
 
 
 def get_coverage_status(coverage: float) -> Tuple[str, str, str]:

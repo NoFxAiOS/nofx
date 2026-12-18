@@ -162,8 +162,16 @@ export function calculateRSI(data: Kline[], period = 14): Array<{ time: number; 
       avgLoss = (avgLoss * (period - 1) + Math.abs(currentChange)) / period
     }
 
-    const rs = avgGain / avgLoss
-    const rsi = 100 - 100 / (1 + rs)
+    // A zero average loss (flat or strictly up market) divides to infinity and
+    // must be guarded to RSI 100, matching the Go backend's `avgLoss == 0`
+    // branch. Without this the 0/0 case on a flat series yields NaN.
+    let rsi: number
+    if (avgLoss === 0) {
+      rsi = 100
+    } else {
+      const rs = avgGain / avgLoss
+      rsi = 100 - 100 / (1 + rs)
+    }
 
     result.push({
       time: data[i + 1].time,

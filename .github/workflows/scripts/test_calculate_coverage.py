@@ -37,6 +37,29 @@ class CoverageTests(unittest.TestCase):
                             "total: (statements) 0.0%\n")
         self.assertEqual(result, (0.0, {'p': 0.0}))
 
+    def test_duplicate_blocks_are_merged(self):
+        # -coverpkg makes every test binary report every package.
+        result = self.parse(
+            "mode: atomic\n"
+            "p/a.go:1.1,2.2 1 1\n"
+            "p/a.go:3.1,4.2 1 0\n"
+            "p/a.go:1.1,2.2 1 0\n"
+            "p/a.go:3.1,4.2 1 0\n",
+            "total: (statements) 50.0%\n",
+        )
+        self.assertEqual(result, (50.0, {'p': 50.0}))
+
+    def test_malformed_lines_are_skipped(self):
+        result = self.parse(
+            "mode: set\nnot a profile row\np/a.go:1.1,2.2 1 1\n\n",
+            "total: (statements) 100.0%\n",
+        )
+        self.assertEqual(result, (100.0, {'p': 100.0}))
+
     def test_empty_profile(self):
         result = self.parse("mode: set\n", "total: (statements) 0.0%\n")
         self.assertEqual(result, (0.0, {}))
+
+
+if __name__ == '__main__':
+    unittest.main()

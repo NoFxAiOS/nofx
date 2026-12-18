@@ -14,7 +14,8 @@ Comprehensive guides to help you use NOFX effectively.
 |-------|-------------|--------|
 | [FAQ (English)](faq.en.md) | Frequently asked questions | ✅ Available |
 | [FAQ (中文)](faq.zh-CN.md) | 常见问题解答 | ✅ Available |
-| Configuration Guide | Advanced settings and options | 🚧 Coming Soon |
+| Configuration Guide (English) | Environment variables, database, and security settings | ✅ Available |
+| Configuration Guide (中文) | 环境变量、数据库与安全配置指南 | ✅ Available |
 | Trading Strategies | AI trading strategy examples | 🚧 Coming Soon |
 
 ---

@@ -9,7 +9,7 @@ extracts coverage statistics, and generates formatted reports.
 import sys
 import re
 import os
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 
 
 def parse_coverage_file(coverage_file: str) -> Tuple[float, Dict[str, float]]:
@@ -40,51 +40,31 @@ def parse_coverage_file(coverage_file: str) -> Tuple[float, Dict[str, float]]:
         print(f"Error running go tool cover: {e}", file=sys.stderr)
         sys.exit(1)
 
-    lines = result.stdout.strip().split('\n')
-    package_coverage = {}
-    total_coverage = 0.0
+    match = re.search(r'^total:.*?(\d+\.\d+)%', result.stdout, re.MULTILINE)
+    total_coverage = float(match.group(1)) if match else 0.0
 
-    for line in lines:
-        # Skip empty lines
-        if not line.strip():
-            continue
+    # Each profile row records a source range, statement count and hit count.
+    totals = {}
+    with open(coverage_file) as profile:
+        next(profile, None)  # mode: set, count or atomic
+        for line in profile:
+            if not line.strip():
+                continue
+            location, statements, hits = line.rsplit(None, 2)
+            path = location.rsplit(':', 1)[0]
+            package = path.rpartition('/')[0] or path
+            count = int(statements)
+            covered, total = totals.get(package, (0, 0))
+            if int(hits) > 0:
+                covered += count
+            totals[package] = covered, total + count
 
-        # Check for total coverage line
-        if line.startswith('total:'):
-            # Extract percentage from "total: (statements) XX.X%"
-            match = re.search(r'(\d+\.\d+)%', line)
-            if match:
-                total_coverage = float(match.group(1))
-            continue
-
-        # Parse package/file coverage
-        # Format: "package/file.go:function statements coverage%"
-        parts = line.split()
-        if len(parts) >= 3:
-            file_path = parts[0]
-            coverage_str = parts[-1]
-
-            # Extract package name from file path
-            package = file_path.split(':')[0]
-            package_name = '/'.join(package.split('/')[:-1]) if '/' in package else package
-
-            # Extract coverage percentage
-            match = re.search(r'(\d+\.\d+)%', coverage_str)
-            if match:
-                coverage_pct = float(match.group(1))
-
-                # Aggregate by package
-                if package_name not in package_coverage:
-                    package_coverage[package_name] = []
-                package_coverage[package_name].append(coverage_pct)
-
-    # Calculate average coverage per package
-    package_avg = {
-        pkg: sum(coverages) / len(coverages)
-        for pkg, coverages in package_coverage.items()
+    package_coverage = {
+        package: 100 * covered / total if total else 0.0
+        for package, (covered, total) in totals.items()
     }
-
-    return total_coverage, package_avg
+    return total_coverage, package_coverage
+        
 
 
 def get_coverage_status(coverage: float) -> Tuple[str, str, str]:

@@ -43,28 +43,51 @@ def parse_coverage_file(coverage_file: str) -> Tuple[float, Dict[str, float]]:
     match = re.search(r'^total:.*?(\d+\.\d+)%', result.stdout, re.MULTILINE)
     total_coverage = float(match.group(1)) if match else 0.0
 
-    # Each profile row records a source range, statement count and hit count.
-    totals = {}
-    with open(coverage_file) as profile:
-        next(profile, None)  # mode: set, count or atomic
-        for line in profile:
-            if not line.strip():
-                continue
-            location, statements, hits = line.rsplit(None, 2)
-            path = location.rsplit(':', 1)[0]
-            package = path.rpartition('/')[0] or path
-            count = int(statements)
-            covered, total = totals.get(package, (0, 0))
-            if int(hits) > 0:
-                covered += count
-            totals[package] = covered, total + count
+    return total_coverage, parse_package_coverage(coverage_file)
 
-    package_coverage = {
+
+def parse_package_coverage(coverage_file: str) -> Dict[str, float]:
+    """
+    Compute statement-weighted coverage per package from a Go cover profile.
+
+    Each profile row is "file.go:startLine.col,endLine.col numStatements hits".
+    The same block can appear more than once (e.g. with -coverpkg, where every
+    test binary reports every package), so rows are merged per block first,
+    the same way `go tool cover` does, instead of being counted twice.
+
+    Args:
+        coverage_file: Path to coverage.out file
+
+    Returns:
+        Dict of package path -> coverage percentage
+    """
+    blocks: Dict[Tuple[str, str], Tuple[int, bool]] = {}
+    with open(coverage_file) as profile:
+        for line_number, line in enumerate(profile, 1):
+            line = line.strip()
+            if not line or line.startswith('mode:'):
+                continue
+            try:
+                location, statements, hits = line.rsplit(None, 2)
+                path, span = location.rsplit(':', 1)
+                count, hit = int(statements), int(hits) > 0
+            except ValueError:
+                print(f"Warning: skipping malformed profile line {line_number}: {line}",
+                      file=sys.stderr)
+                continue
+            previous_hit = blocks.get((path, span), (count, False))[1]
+            blocks[(path, span)] = (count, hit or previous_hit)
+
+    totals: Dict[str, Tuple[int, int]] = {}
+    for (path, _), (count, hit) in blocks.items():
+        package = path.rpartition('/')[0] or path
+        covered, total = totals.get(package, (0, 0))
+        totals[package] = (covered + count if hit else covered, total + count)
+
+    return {
         package: 100 * covered / total if total else 0.0
         for package, (covered, total) in totals.items()
     }
-    return total_coverage, package_coverage
-        
 
 
 def get_coverage_status(coverage: float) -> Tuple[str, str, str]:

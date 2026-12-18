@@ -905,6 +905,12 @@ type IndicatorConfig struct {
 	// external data sources
 	ExternalDataSources []ExternalDataSource `json:"external_data_sources,omitempty"`
 
+	// Adanos market sentiment data source (optional)
+	EnableAdanosSentiment bool   `json:"enable_adanos_sentiment,omitempty"` // whether to enrich prompts with Adanos sentiment
+	AdanosSource          string `json:"adanos_source,omitempty"`           // reddit_crypto, reddit_stocks, x_stocks, news_stocks, polymarket_stocks
+	AdanosDays            int    `json:"adanos_days,omitempty"`             // lookback window, default 7
+	AdanosMaxSymbols      int    `json:"adanos_max_symbols,omitempty"`      // max symbols per compare request, default 10
+
 	// ========== NofxOS Unified API Configuration ==========
 	// Unified API Key for all NofxOS data sources
 	NofxOSAPIKey string `json:"nofxos_api_key,omitempty"`
@@ -1046,6 +1052,9 @@ func GetDefaultStrategyConfig(lang string) StrategyConfig {
 			RSIPeriods:        []int{7, 14},
 			ATRPeriods:        []int{14},
 			BOLLPeriods:       []int{20},
+			AdanosSource:      "reddit_crypto",
+			AdanosDays:        7,
+			AdanosMaxSymbols:  10,
 			// Hyperliquid strategies must use native Hyperliquid market data by default.
 			// NofxOS datasets do not cover all Hyperliquid XYZ assets, so keep them off.
 			NofxOSAPIKey:           "",

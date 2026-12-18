@@ -669,6 +669,7 @@ func (s *Server) handleStrategyTestRun(c *gin.Context) {
 		MarketDataMap:      marketDataMap,
 		QuantDataMap:       quantDataMap,
 		VergexDataMap:      vergexDataMap,
+		AdanosSentimentMap: engine.FetchAdanosSentimentBatch(symbols),
 		OIRankingData:      oiRankingData,
 		NetFlowRankingData: netFlowRankingData,
 		PriceRankingData:   priceRankingData,

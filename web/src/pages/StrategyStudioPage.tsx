@@ -17,6 +17,8 @@ import {
 import { useAuth } from '../contexts/AuthContext'
 import { useLanguage } from '../contexts/LanguageContext'
 import { DeepVoidBackground } from '../components/common/DeepVoidBackground'
+import { AdanosSentimentEditor } from '../components/strategy/AdanosSentimentEditor'
+import { indicator, ts } from '../i18n/strategy-translations'
 import { api } from '../lib/api'
 import { confirmToast, notify } from '../lib/notify'
 import type {
@@ -220,6 +222,10 @@ function defaultIndicators(
     enable_volume: false,
     enable_oi: false,
     enable_funding_rate: false,
+    enable_adanos_sentiment: indicators?.enable_adanos_sentiment || false,
+    adanos_source: indicators?.adanos_source || 'reddit_crypto',
+    adanos_days: indicators?.adanos_days || 7,
+    adanos_max_symbols: indicators?.adanos_max_symbols || 10,
     nofxos_api_key: '',
     enable_quant_data: false,
     enable_quant_oi: false,
@@ -1162,6 +1168,46 @@ export function StrategyStudioPage() {
     }
   }
 
+  const saveAdanosSettings = async () => {
+    if (!token || !selectedStrategy || !indicators) return
+    setSaving(true)
+    try {
+      const response = await fetch(
+        `${API_BASE}/api/strategies/${selectedStrategy.id}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            is_public: selectedStrategy.is_public,
+            config_visible: selectedStrategy.config_visible,
+            config: {
+              ai_config: {
+                indicators: {
+                  enable_adanos_sentiment: indicators.enable_adanos_sentiment,
+                  adanos_source: indicators.adanos_source,
+                  adanos_days: indicators.adanos_days,
+                  adanos_max_symbols: indicators.adanos_max_symbols,
+                },
+              },
+            },
+          }),
+        }
+      )
+      if (!response.ok) throw new Error('Failed to save sentiment settings')
+      notify.success(ts(indicator.adanosSave, language))
+      await loadStrategies(selectedStrategy.id)
+    } catch (err) {
+      notify.error(
+        err instanceof Error ? err.message : 'Failed to save sentiment settings'
+      )
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const buildUnifiedClaw402Config = (): StrategyConfig => {
     const base = simplifyConfig(editingConfig)
     base.language = language as 'zh' | 'en'
@@ -1964,6 +2010,22 @@ export function StrategyStudioPage() {
                   </div>
                 ) : null}
               </section>
+
+              <AdanosSentimentEditor
+                config={indicators}
+                onChange={patchIndicators}
+                disabled={saving}
+                language={language}
+              />
+              <button
+                type="button"
+                onClick={saveAdanosSettings}
+                disabled={saving || !hasChanges}
+                className="inline-flex items-center gap-2 rounded-lg border border-[rgba(25,36,52,0.14)] px-3 py-2 text-sm text-nofx-text disabled:opacity-45"
+              >
+                <Save className="h-4 w-4" />
+                {ts(indicator.adanosSave, language)}
+              </button>
 
               <details className="hidden rounded-lg border border-[rgba(25,36,52,0.14)] bg-nofx-bg-deeper p-4">
                 <summary className="cursor-pointer text-sm font-semibold text-nofx-text">

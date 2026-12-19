@@ -53,9 +53,15 @@ Before starting, ensure you have:
 - ✅ Docker Compose V2
 
 ### For Manual Method:
-- ✅ Go 1.21+
-- ✅ Node.js 18+
+- ✅ Go version specified in [go.mod](../../go.mod)
+- ✅ Node.js 24 to match the [frontend Docker build](../../docker/Dockerfile.frontend)
 - ✅ TA-Lib library
+
+Before starting the frontend, initialize the charting submodule from the repository root:
+
+```bash
+git submodule update --init --recursive web/vendor/charting
+```
 
 ---
 

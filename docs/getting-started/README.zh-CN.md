@@ -51,9 +51,15 @@ cp config.json.example config.json
 - ✅ Docker Compose V2
 
 ### 手动部署方式：
-- ✅ Go 1.21+
-- ✅ Node.js 18+
+- ✅ 使用 [go.mod](../../go.mod) 中指定的 Go 版本
+- ✅ Node.js 24（与[前端 Docker 构建](../../docker/Dockerfile.frontend)一致）
 - ✅ TA-Lib 库
+
+启动前端之前，在仓库根目录运行以下命令，初始化图表子模块：
+
+```bash
+git submodule update --init --recursive web/vendor/charting
+```
 
 ---
 

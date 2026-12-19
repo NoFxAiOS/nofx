@@ -7,7 +7,6 @@ import (
 	"nofx/provider/coinank/coinank_api"
 	"nofx/provider/coinank/coinank_enum"
 	"nofx/provider/hyperliquid"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -112,8 +111,14 @@ func getKlinesFromCoinAnk(symbol, interval, exchange string, limit int) ([]Kline
 	return klines, nil
 }
 
-// getKlinesFromHyperliquid fetches kline data from Hyperliquid API for xyz dex assets
+// getKlinesFromHyperliquid fetches kline data from Hyperliquid, preferring the
+// real-time WebSocket cache when configured and fresh, with REST fallback.
 func getKlinesFromHyperliquid(symbol, interval string, limit int) ([]Kline, error) {
+	// Prefer fresh real-time WebSocket candles when a WS client is attached.
+	if cached, ok := getKlinesFromHyperliquidCache(symbol, interval, limit); ok {
+		return cached, nil
+	}
+
 	// Pass the symbol AS-IS to GetCandles. It internally calls FormatCoinForAPI
 	// which handles the xyz: prefix correctly. Stripping the prefix here was a
 	// bug: if the base symbol (e.g. "QNT") was not in our hardcoded
@@ -129,27 +134,10 @@ func getKlinesFromHyperliquid(symbol, interval string, limit int) ([]Kline, erro
 		return nil, fmt.Errorf("Hyperliquid API error: %w", err)
 	}
 
-	// Convert to market.Kline format
-	klines := make([]Kline, len(candles))
-	for i, c := range candles {
-		open, _ := strconv.ParseFloat(c.Open, 64)
-		high, _ := strconv.ParseFloat(c.High, 64)
-		low, _ := strconv.ParseFloat(c.Low, 64)
-		closePrice, _ := strconv.ParseFloat(c.Close, 64)
-		volume, _ := strconv.ParseFloat(c.Volume, 64)
+	// Seed the WS buffer so subsequent live candle updates merge cleanly.
+	seedHyperliquidWSCandles(symbol, hlInterval, candles)
 
-		klines[i] = Kline{
-			OpenTime:  c.OpenTime,
-			Open:      open,
-			High:      high,
-			Low:       low,
-			Close:     closePrice,
-			Volume:    volume,
-			CloseTime: c.CloseTime,
-		}
-	}
-
-	return klines, nil
+	return hyperliquidCandlesToKlines(candles), nil
 }
 
 // calculateTimeframeSeries calculates series data for a single timeframe

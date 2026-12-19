@@ -53,7 +53,7 @@ NOFX offers bounties for valuable contributions:
 
 ### How to Claim Bounties
 
-**📖 Complete Guide:** [bounty-guide.md](bounty-guide.md)
+**📖 Complete Guide:** [English](bounty-guide.en.md) | [中文](bounty-guide.md)
 
 **Quick Steps:**
 1. Find issue tagged `[BOUNTY]`
@@ -238,7 +238,7 @@ NOFX offers bounties for valuable contributions:
 ## 🚀 Quick Links
 
 - **Want to contribute code?** → [Contributing Guide](../../CONTRIBUTING.md)
-- **Want to claim bounty?** → [Bounty Guide](bounty-guide.md)
+- **Want to claim bounty?** → [Bounty Guide](bounty-guide.en.md) ([中文](bounty-guide.md))
 - **Found a security issue?** → [Security Policy](../../SECURITY.md)
 - **Have questions?** → [Telegram Community](https://t.me/nofx_dev_community)
 - **Verify official accounts?** → [Official Accounts & Anti-Impersonation](OFFICIAL_ACCOUNTS.md)

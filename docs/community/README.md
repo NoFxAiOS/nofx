@@ -53,7 +53,7 @@ NOFX offers bounties for valuable contributions:
 
 ### How to Claim Bounties
 
-**📖 Complete Guide:** [bounty-guide.md](bounty-guide.md)
+**📖 Complete Guide:** [bounty-guide.md](bounty-guide.md) (中文) · [bounty-guide.en.md](bounty-guide.en.md) (English)
 
 **Quick Steps:**
 1. Find issue tagged `[BOUNTY]`

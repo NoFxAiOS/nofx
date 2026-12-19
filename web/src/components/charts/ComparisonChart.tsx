@@ -52,7 +52,12 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
       const traderIds = traders.map((trader) => trader.trader_id)
       const batchData = await api.getEquityHistoryBatch(traderIds, selectedHours)
       console.log('Received data points:', Object.values(batchData.histories || {}).map((h: any) => h?.length))
-      return traders.map((trader) => {
+      // Key histories by trader ID: the SWR cache key sorts IDs, so a cached
+      // result must not depend on the rank order at fetch time. Joining by
+      // array position would show one trader's return under another's name
+      // after the leaderboard reorders.
+      const historiesByTraderId: Record<string, any[]> = {}
+      traders.forEach((trader) => {
         const history = batchData.histories?.[trader.trader_id] || []
 
         // If backend doesn't return total_pnl_pct, calculate it from equity
@@ -65,8 +70,9 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
           })
         }
 
-        return history
+        historiesByTraderId[trader.trader_id] = history
       })
+      return historiesByTraderId
     },
     {
       refreshInterval: 30000,
@@ -80,8 +86,12 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
     if (!allTraderHistories) {
       return traders.map(() => ({ data: undefined }))
     }
-    return allTraderHistories.map((data) => ({ data }))
-  }, [allTraderHistories, traders.length])
+    // Resolve each trader's history by ID so rank reordering between the
+    // cached fetch and this render cannot swap histories between traders.
+    return traders.map((trader) => ({
+      data: allTraderHistories[trader.trader_id] ?? [],
+    }))
+  }, [allTraderHistories, traders])
 
   const combinedData = useMemo(() => {
     const allLoaded = traderHistories.every((h) => h.data)

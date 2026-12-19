@@ -9,7 +9,13 @@ export function isInsecureRemoteOrigin(
   if (location.protocol !== 'http:') {
     return false
   }
-  const host = location.hostname.toLowerCase()
+  // Normalize: strip a single trailing dot (FQDN notation) from the hostname.
+  // Browsers preserve it (e.g. new URL('http://localhost./').hostname === 'localhost.'),
+  // but localhost. / 127.0.0.1. / foo.localhost. are still loopback.
+  let host = location.hostname.toLowerCase()
+  if (host.endsWith('.')) {
+    host = host.slice(0, -1)
+  }
   return !(
     host === 'localhost' ||
     host.endsWith('.localhost') ||

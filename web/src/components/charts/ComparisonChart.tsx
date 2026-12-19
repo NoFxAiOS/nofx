@@ -72,7 +72,7 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
 
         historiesByTraderId[trader.trader_id] = history
       })
-            return historiesByTraderId
+      return historiesByTraderId
     },
     {
       refreshInterval: 30000,

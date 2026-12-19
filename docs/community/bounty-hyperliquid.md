@@ -1,7 +1,7 @@
 # 🚀 [BOUNTY] Integrate Hyperliquid Exchange Support
 
 ## 💰 Bounty Reward
-**To be discussed** - Open to proposals from contributors
+**$300–$500 USD** (Medium Feature Bounty)
 
 ## 📋 Overview
 We're looking for contributors to add Hyperliquid exchange support to NOFX AI Trading System. Currently supports Binance Futures, seeking to expand to Hyperliquid perpetual contracts.

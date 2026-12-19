@@ -6,6 +6,80 @@
  */
 
 /**
+ * Clamp a decimals value into the range accepted by `toFixed` ([0, 100]).
+ * Non-finite or non-integer inputs are coerced to a safe integer first.
+ */
+function clampDecimals(decimals: number): number {
+  if (!Number.isFinite(decimals)) return 0
+  const d = Math.trunc(decimals)
+  if (d < 0) return 0
+  if (d > 100) return 100
+  return d
+}
+
+/**
+ * If `toFixed` produced exponential notation (e.g. "1e+21" for values
+ * >= 1e21), expand it back to a plain decimal string so the fixed-decimal
+ * display contract is preserved.
+ *
+ * @param s the string from toFixed (may be in exponential form)
+ * @param targetDecimals the number of decimal places that were requested
+ */
+function expandExponential(s: string, targetDecimals: number): string {
+  const eIdx = s.search(/e/i)
+  if (eIdx === -1) return s
+
+  const mantissa = s.slice(0, eIdx)
+  const exp = parseInt(s.slice(eIdx + 1), 10)
+  const negative = mantissa.startsWith('-')
+  const absMantissa = negative ? mantissa.slice(1) : mantissa
+  const dotIdx = absMantissa.indexOf('.')
+
+  // Extract the integer and fractional parts
+  let intPart: string
+  let fracPart: string
+  if (dotIdx === -1) {
+    intPart = absMantissa
+    fracPart = ''
+  } else {
+    intPart = absMantissa.slice(0, dotIdx)
+    fracPart = absMantissa.slice(dotIdx + 1)
+  }
+
+  const digits = intPart + fracPart
+
+  // Effective position of the decimal point within `digits` after applying
+  // the exponent. The original decimal sat after `intPart.length` digits;
+  // shifting by `exp` moves it further right (or left if negative).
+  const origDotPos = intPart.length
+  const newDotPos = origDotPos + exp
+
+  let result: string
+  if (newDotPos <= 0) {
+    result = '0.' + '0'.repeat(-newDotPos) + digits
+  } else if (newDotPos >= digits.length) {
+    result = digits + '0'.repeat(newDotPos - digits.length)
+  } else {
+    result = digits.slice(0, newDotPos) + '.' + digits.slice(newDotPos)
+  }
+
+  // Ensure the result has exactly targetDecimals decimal places
+  const resultDotIdx = result.indexOf('.')
+  if (resultDotIdx === -1) {
+    if (targetDecimals > 0) {
+      result += '.' + '0'.repeat(targetDecimals)
+    }
+  } else {
+    const currentDecimals = result.length - resultDotIdx - 1
+    if (currentDecimals < targetDecimals) {
+      result += '0'.repeat(targetDecimals - currentDecimals)
+    }
+  }
+
+  return (negative ? '-' : '') + result
+}
+
+/**
  * Format a price, adapting precision to the magnitude of the value.
  * For very small numbers (e.g. meme coin price 0.000000166), it keeps
  * enough significant digits.
@@ -18,7 +92,11 @@ export function formatPrice(
   price: number | undefined | null,
   minDecimals = 2
 ): string {
-  if (price === undefined || price === null || isNaN(price)) {
+  if (
+    price === undefined ||
+    price === null ||
+    !Number.isFinite(price)
+  ) {
     return '0'
   }
 
@@ -26,6 +104,7 @@ export function formatPrice(
     return '0'
   }
 
+  const safeMinDecimals = clampDecimals(minDecimals)
   const absPrice = Math.abs(price)
 
   // Determine display precision based on price magnitude
@@ -51,10 +130,10 @@ export function formatPrice(
   }
 
   // Ensure at least minDecimals decimal places
-  decimals = Math.max(decimals, minDecimals)
+  decimals = Math.max(decimals, safeMinDecimals)
 
   // Format and strip extra trailing zeros
-  let formatted = price.toFixed(decimals)
+  let formatted = expandExponential(price.toFixed(decimals), decimals)
 
   // Strip trailing zeros (keep at least minDecimals decimal places)
   if (formatted.includes('.')) {
@@ -63,13 +142,13 @@ export function formatPrice(
     // Pad with zeros if there are fewer than minDecimals decimals
     const dotIndex = formatted.indexOf('.')
     if (dotIndex === -1) {
-      if (minDecimals > 0) {
-        formatted += '.' + '0'.repeat(minDecimals)
+      if (safeMinDecimals > 0) {
+        formatted += '.' + '0'.repeat(safeMinDecimals)
       }
     } else {
       const currentDecimals = formatted.length - dotIndex - 1
-      if (currentDecimals < minDecimals) {
-        formatted += '0'.repeat(minDecimals - currentDecimals)
+      if (currentDecimals < safeMinDecimals) {
+        formatted += '0'.repeat(safeMinDecimals - currentDecimals)
       }
     }
   }
@@ -88,7 +167,11 @@ export function formatQuantity(
   quantity: number | undefined | null,
   minDecimals = 2
 ): string {
-  if (quantity === undefined || quantity === null || isNaN(quantity)) {
+  if (
+    quantity === undefined ||
+    quantity === null ||
+    !Number.isFinite(quantity)
+  ) {
     return '0'
   }
 
@@ -96,6 +179,7 @@ export function formatQuantity(
     return '0'
   }
 
+  const safeMinDecimals = clampDecimals(minDecimals)
   const absQty = Math.abs(quantity)
 
   let decimals: number
@@ -109,20 +193,20 @@ export function formatQuantity(
     decimals = 8
   }
 
-  decimals = Math.max(decimals, minDecimals)
+  decimals = Math.max(decimals, safeMinDecimals)
 
-  let formatted = quantity.toFixed(decimals)
+  let formatted = expandExponential(quantity.toFixed(decimals), decimals)
   if (formatted.includes('.')) {
     formatted = formatted.replace(/\.?0+$/, '')
     const dotIndex = formatted.indexOf('.')
     if (dotIndex === -1) {
-      if (minDecimals > 0) {
-        formatted += '.' + '0'.repeat(minDecimals)
+      if (safeMinDecimals > 0) {
+        formatted += '.' + '0'.repeat(safeMinDecimals)
       }
     } else {
       const currentDecimals = formatted.length - dotIndex - 1
-      if (currentDecimals < minDecimals) {
-        formatted += '0'.repeat(minDecimals - currentDecimals)
+      if (currentDecimals < safeMinDecimals) {
+        formatted += '0'.repeat(safeMinDecimals - currentDecimals)
       }
     }
   }
@@ -141,10 +225,15 @@ export function formatPercent(
   value: number | undefined | null,
   decimals = 2
 ): string {
-  if (value === undefined || value === null || isNaN(value)) {
-    return (0).toFixed(decimals)
+  const safeDecimals = clampDecimals(decimals)
+  if (
+    value === undefined ||
+    value === null ||
+    !Number.isFinite(value)
+  ) {
+    return (0).toFixed(safeDecimals)
   }
-  return value.toFixed(decimals)
+  return value.toFixed(safeDecimals)
 }
 
 export default { formatPrice, formatQuantity, formatPercent }

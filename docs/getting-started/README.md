@@ -1,6 +1,6 @@
 # 🚀 Getting Started with NOFX
 
-**Language:** [English](README.md) | [中文](README.zh-CN.md)
+**Language:** [English](README.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 This section contains all the documentation you need to get NOFX up and running.
 

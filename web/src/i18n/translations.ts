@@ -3276,10 +3276,16 @@ export function t(
   let text = typeof value === 'string' ? value : key
 
   // Replace parameters like {count}, {gap}, etc.
+  // One pass with a callback: replacement text is used literally, so
+  // $-sequences ($&, $$, $', $`) in values are preserved, inserted text is
+  // never re-scanned for further placeholders, and unmatched placeholders
+  // are left unchanged. hasOwnProperty keeps numeric 0 working.
   if (params) {
-    Object.entries(params).forEach(([param, value]) => {
-      text = text.replace(`{${param}}`, String(value))
-    })
+    text = text.replace(/\{(\w+)\}/g, (match, param: string) =>
+      Object.prototype.hasOwnProperty.call(params, param)
+        ? String(params[param])
+        : match,
+    )
   }
 
   return text

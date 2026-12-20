@@ -110,7 +110,7 @@ NOFX offers bounties for valuable contributions:
 
 ### Documentation
 - Tutorial writing
-- Translation (中文, Русский, Українська)
+- Translation (中文, English, Русский, Українська)
 - FAQ updates
 - Video guides
 

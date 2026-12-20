@@ -1,5 +1,7 @@
 # 📊 Token 估算分析与候选币种上限指南
 
+> [English Version](token-estimation.en.md)
+>
 > 版本：v1.0 | 更新：2026-03-27
 > 适用：策略配置 · 模型选择 · 候选币种数量决策
 

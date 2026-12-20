@@ -152,17 +152,32 @@ Yes, to some extent. NOFX provides historical performance feedback in each decis
 ## Data & Privacy
 
 ### Where is my data stored?
-All data is stored **locally** in PostgreSQL (Docker volume `postgres_data`) plus:
+All data is stored **locally**. By default NOFX uses an embedded **SQLite** database at `data/data.db` (bind-mounted to the `./data` directory on your host), plus:
 - `decision_logs/` - AI decision records
+
+If you configured PostgreSQL (`DB_TYPE=postgres` plus `DB_HOST`/`DB_USER`/`DB_NAME`, etc.), your data lives in that PostgreSQL server instead. Note that the shipped `docker-compose.yml` defines only the `nofx` and `nofx-frontend` services — there is no `postgres` service by default.
 
 ### Is my API key secure?
 API keys are stored in local databases. Never share your databases or `.env` files. We recommend using API keys with IP whitelist restrictions.
 
 ### Can I export my trading history?
-Yes! Use `pg_dump` or `psql` to export data:
+Yes!
+
+**Default (SQLite):** the database is `data/data.db`, and the `sqlite3` CLI is already installed inside the NOFX container:
 ```bash
-docker compose exec postgres \
-  psql -U nofx -d nofx -c "SELECT * FROM trades;"
+# Query your trades
+docker compose exec nofx \
+  sqlite3 /app/data/data.db "SELECT * FROM trades;"
+
+# Or create a full backup
+docker compose exec nofx \
+  sqlite3 /app/data/data.db ".dump" > backup_nofx.sql
+```
+
+**If you use PostgreSQL** (`DB_TYPE=postgres`), export with `psql`/`pg_dump` against your server instead:
+```bash
+psql -U nofx -d nofx -c "SELECT * FROM trades;"
+pg_dump -U nofx -d nofx > backup_nofx.sql
 ```
 
 ---

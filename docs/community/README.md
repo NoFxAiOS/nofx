@@ -67,8 +67,10 @@ NOFX offers bounties for valuable contributions:
 
 | Task | Reward | Difficulty | Status |
 |------|--------|------------|--------|
-| [Hyperliquid Integration](bounty-hyperliquid.md) | TBD | Hard | 🟡 Open |
+| [Hyperliquid Integration](bounty-hyperliquid.md) | TBD | Hard | 🟡 Partially shipped — confirm remaining work |
 | [Aster DEX Integration](bounty-aster.md) | TBD | Medium | ✅ Completed |
+
+> **Hyperliquid status:** Core Hyperliquid support has shipped (see the [project README](../../README.md)). The brief stays open to track any remaining work — please confirm scope and reward before starting.
 
 ---
 

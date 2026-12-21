@@ -3,6 +3,8 @@
 ## 💰 Bounty Reward
 **To be discussed** - Open to proposals from contributors
 
+> **Status update:** Core Hyperliquid support has since shipped in NOFX (see the [project README](../../README.md)). This brief remains open to track any remaining work — please confirm what is left and the reward before claiming. The checklist below is unchanged.
+
 ## 📋 Overview
 We're looking for contributors to add Hyperliquid exchange support to NOFX AI Trading System. Currently supports Binance Futures, seeking to expand to Hyperliquid perpetual contracts.
 

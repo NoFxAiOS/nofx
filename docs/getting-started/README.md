@@ -8,24 +8,25 @@ This section contains all the documentation you need to get NOFX up and running.
 
 Choose the method that best fits your needs:
 
-### 🐳 Docker Deployment (Recommended)
+### 🚀 Deployment Options
 
-**Best for:** Beginners, quick setup, production deployments
+**Quick Start (One-line Installer):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/NoFxAiOS/nofx/main/install.sh | bash
+```
+
+**Manual Source Build:**
+```bash
+git submodule update --init --recursive
+./start.sh start --build
+```
+
+Access the web interface at http://127.0.0.1:3000.
+
+### 🐳 Docker Deployment
 
 - **English:** [docker-deploy.en.md](docker-deploy.en.md)
 - **中文:** [docker-deploy.zh-CN.md](docker-deploy.zh-CN.md)
-
-**Pros:**
-- ✅ One-command setup
-- ✅ All dependencies included
-- ✅ Easy to update and manage
-- ✅ Isolated environment
-
-**Quick Start:**
-```bash
-cp config.json.example config.json
-./scripts/start.sh start --build
-```
 
 ---
 
@@ -53,8 +54,8 @@ Before starting, ensure you have:
 - ✅ Docker Compose V2
 
 ### For Manual Method:
-- ✅ Go 1.21+
-- ✅ Node.js 18+
+- ✅ Go (version specified in go.mod)
+- ✅ Node.js 24+
 - ✅ TA-Lib library
 
 ---
@@ -64,7 +65,14 @@ Before starting, ensure you have:
 After deployment:
 
 1. **Configure AI Models** → Web interface at http://localhost:3000
-2. **Set Up Exchange** → Add Binance/Hyperliquid credentials
+2. **Set Up Exchange** → [See Exchange Setup Guides below](#-exchange-setup-guides)
+3. **Create Traders** → Combine AI models with exchanges
+4. **Start Trading** → Monitor performance in dashboard
+
+### 📖 Exchange Setup Guides
+
+- [Binance](binance.md), [Bybit](bybit.md), [OKX](okx.md), [Hyperliquid](hyperliquid.md), [Aster](aster.md), [Lighter](lighter.md)
+- *Note: Other supported exchanges (Bitget, KuCoin, Gate) are supported via generic configuration.*
 3. **Create Traders** → Combine AI models with exchanges
 4. **Start Trading** → Monitor performance in dashboard
 
@@ -72,14 +80,9 @@ After deployment:
 
 For single-tenant/self-hosted usage, you can enable strict admin-only access:
 
-1) In `config.json` set the 2 fields below:
-```jsonc
-{
-	"admin_mode": true,
-  ...
-  "jwt_secret": "YOUR_JWT_SCR"
-}
-```
+1) Set the following in your environment or configuration:
+- `ADMIN_MODE=true`
+- `JWT_SECRET=your_secure_random_string`
 2) Set environment variables (Docker compose already wired):
 - `NOFX_ADMIN_PASSWORD` — admin password (plaintext; hashed on startup)
 

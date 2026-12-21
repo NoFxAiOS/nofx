@@ -176,9 +176,28 @@ NOFX offers bounties for valuable contributions:
 ### For Contributors
 
 **Understanding NOFX:**
-- [System Architecture](../architecture/README.md) *(coming soon)*
-- [API Reference](../architecture/api-reference.md) *(coming soon)*
-- [Database Schema](../architecture/database-schema.md) *(coming soon)*
+- [System Architecture](../architecture/README.md)
+- API entry point: [trace a route to its handler](#api-entry-point-walkthrough)
+- Database entry point: [trace a store to its tables](#database-entry-point-walkthrough)
+
+#### API entry point walkthrough
+
+Routes are registered centrally in [`Server.setupRoutes`](../../api/server.go) in the `api` package. To follow one request end to end:
+
+1. Open `api/server.go` and find `setupRoutes`, where the `/api` route group is created.
+2. Pick a route — for example `GET /supported-models`, registered with `s.route(api, "GET", "/supported-models", ..., s.handleGetSupportedModels)`. Hyperliquid connect/account/agent routes are registered the same way (`/hyperliquid/connect-config`, `/hyperliquid/account`, `/hyperliquid/agent`).
+3. The last argument is the handler. Search the `api` package for `handleGetSupportedModels` to read its implementation.
+
+To add an endpoint: add one `s.route(...)` registration line in `setupRoutes` and implement the handler in the `api` package.
+
+#### Database entry point walkthrough
+
+Table creation is centralized in [`Store.initTables`](../../store/store.go):
+
+1. `initTables` first creates the `system_config` table with raw SQL, then delegates to each sub-store — `s.User().initTables()`, `s.AIModel().initTables()`, `s.Exchange().initTables()`, `s.Trader().initTables()`, and the remaining sub-stores.
+2. Follow the sub-store you need into its file in the `store` package; that is where its table definitions live.
+
+So to answer "which table backs X?", start at `initTables`, find X's sub-store, and open its file.
 
 **Learning Materials:**
 - Go programming: [Tour of Go](https://go.dev/tour/)

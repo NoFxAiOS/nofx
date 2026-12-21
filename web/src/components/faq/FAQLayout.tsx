@@ -12,9 +12,9 @@ export function FAQLayout() {
   const [activeItemId, setActiveItemId] = useState<string | null>(null)
 
   const filteredCategories = useMemo(() => {
-    if (!searchTerm.trim()) return faqCategories
+    if (!searchTerm) return faqCategories
 
-    const term = searchTerm.toLowerCase().trim()
+    const term = searchTerm.toLowerCase()
     const filtered: FAQCategory[] = []
     faqCategories.forEach((category) => {
       const matchingItems = category.items.filter((item) =>
@@ -66,7 +66,6 @@ export function FAQLayout() {
               <FAQSearchBar
                 searchTerm={searchTerm}
                 onSearchChange={setSearchTerm}
-                aria-label="Search FAQ"
               />
             </div>
           </div>

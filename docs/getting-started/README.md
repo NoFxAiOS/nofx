@@ -67,6 +67,9 @@ After deployment:
 2. **Set Up Exchange** → Add Binance/Hyperliquid credentials
 3. **Create Traders** → Combine AI models with exchanges
 4. **Start Trading** → Monitor performance in dashboard
+- [Bitget API Setup](bitget-api.md)
+- [Gate.io API Setup](gate-api.md)
+- [KuCoin API Setup](kucoin-api.md)
 
 ### 🔐 Optional: Enable Admin Mode (Single-User)
 

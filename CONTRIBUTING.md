@@ -88,6 +88,8 @@ cd nofx
 git remote add upstream https://github.com/NoFxAiOS/nofx.git
 ```
 
+> Working on the frontend? See the [Frontend Development Guide](docs/getting-started/frontend-development.md) for the charting submodule setup and the check commands.
+
 ### 2. Create a Feature Branch
 
 ```bash

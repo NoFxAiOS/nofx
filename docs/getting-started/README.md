@@ -12,9 +12,6 @@ Choose the method that best fits your needs:
 
 **Best for:** Beginners, quick setup, production deployments
 
-- **English:** [docker-deploy.en.md](docker-deploy.en.md)
-- **中文:** [docker-deploy.zh-CN.md](docker-deploy.zh-CN.md)
-
 **Pros:**
 - ✅ One-command setup
 - ✅ All dependencies included
@@ -23,8 +20,11 @@ Choose the method that best fits your needs:
 
 **Quick Start:**
 ```bash
-cp config.json.example config.json
-./scripts/start.sh start --build
+# One-click install (Docker-based, installs to ~/nofx)
+curl -fsSL https://raw.githubusercontent.com/NoFxAiOS/nofx/main/install.sh | bash
+
+# Or from a source clone, at the repo root:
+./start.sh start --build
 ```
 
 ---
@@ -41,6 +41,20 @@ Use custom AI models or third-party OpenAI-compatible APIs:
 - Custom DeepSeek endpoints
 - Self-hosted models
 - Other LLM providers
+
+---
+
+## 🏦 Exchange Setup Guides
+
+Create exchange API keys / agent wallets, then add the credentials in the web interface:
+
+- **Binance** — [binance-api.md](binance-api.md): create and configure Binance API keys for use with NOFX
+- **Bybit** — [bybit-api.md](bybit-api.md): create and configure Bybit API keys for use with NOFX
+- **OKX** — [okx-api.md](okx-api.md): create and configure OKX API keys for use with NOFX
+- **Hyperliquid Agent Wallet** — [hyperliquid-agent-wallet.md](hyperliquid-agent-wallet.md): create and configure an Agent Wallet for secure trading on Hyperliquid
+- **Lighter Agent Wallet** — [lighter-agent-wallet.md](lighter-agent-wallet.md): create and configure an Agent Wallet for secure trading on Lighter
+- **Aster DEX API Wallet** — [aster-api-wallet.md](aster-api-wallet.md): create and configure an API Wallet for secure trading on Aster DEX
+- **Remote access / HTTPS** — [https.md](https.md): first-run setup and running NOFX behind HTTPS
 
 ---
 

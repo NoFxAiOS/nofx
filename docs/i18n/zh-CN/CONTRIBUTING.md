@@ -481,3 +481,7 @@ docs: update Docker deployment guide
 你的贡献让 NOFX 变得更好。我们感谢你的时间和努力！
 
 **编码愉快！🚀**
+
+## 前端开发
+
+前端贡献者请参阅 [前端开发指南](../../getting-started/frontend-development.zh-CN.md)（子模块初始化、依赖安装与检查命令）。

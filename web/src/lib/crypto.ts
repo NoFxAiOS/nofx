@@ -34,8 +34,9 @@ export class CryptoService {
     if (this.publicKey && this.publicKeyPEM === publicKeyPEM) {
       return
     }
+    const importedKey = await this.importPublicKey(publicKeyPEM)
+    this.publicKey = importedKey
     this.publicKeyPEM = publicKeyPEM
-    this.publicKey = await this.importPublicKey(publicKeyPEM)
   }
 
   static async fetchCryptoConfig(): Promise<CryptoConfig> {
@@ -221,9 +222,13 @@ export function diagnoseWebCryptoEnvironment(): WebCryptoEnvironmentInfo {
   const hostname = location?.hostname
   const protocol = location?.protocol
   const origin = location?.origin
-  const isLocalhost = hostname
-    ? ['localhost', '127.0.0.1', '::1'].includes(hostname)
-    : false
+  const host = hostname?.toLowerCase() ?? ''
+  const isLocalhost =
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host === '[::1]' ||
+    host === '::1' ||
+    /^127(\.\d{1,3}){3}$/.test(host)
 
   const secureContext =
     typeof window.isSecureContext === 'boolean'

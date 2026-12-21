@@ -167,8 +167,9 @@ class Simulator:
             if pos.side == "short":
                 move = -move
             gross = pos.notional * move
-            fees = (pos.notional + pos.qty * price) * FEE_RATE
-            equity += gross - fees
+            exit_fee = (pos.qty * price) * FEE_RATE
+            equity += gross - exit_fee
+            fees = (pos.notional * FEE_RATE) + exit_fee
             trades.append(Trade(pos.symbol, pos.side, pos.entry_ts, ts,
                                 pos.entry, price, pos.notional, gross - fees,
                                 fees, reason))

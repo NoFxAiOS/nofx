@@ -1103,7 +1103,14 @@ func (e *StrategyEngine) formatMarketData(data *market.Data) string {
 		// Compatible with old data format
 		if data.IntradaySeries != nil {
 			klineConfig := indicators.Klines
-			sb.WriteString(fmt.Sprintf("Intraday series (%s intervals, oldest → latest):\n\n", klineConfig.PrimaryTimeframe))
+			intradayTF := data.IntradayInterval
+			if intradayTF == "" {
+				intradayTF = klineConfig.PrimaryTimeframe
+			}
+			if intradayTF == "" {
+				intradayTF = "3m"
+			}
+			sb.WriteString(fmt.Sprintf("Intraday series (%s intervals, oldest → latest):\n\n", intradayTF))
 
 			if len(data.IntradaySeries.MidPrices) > 0 {
 				sb.WriteString(fmt.Sprintf("Mid prices: %s\n\n", formatFloatSlice(data.IntradaySeries.MidPrices)))
@@ -1131,7 +1138,7 @@ func (e *StrategyEngine) formatMarketData(data *market.Data) string {
 			}
 
 			if indicators.EnableATR {
-				sb.WriteString(fmt.Sprintf("3m ATR (14-period): %.3f\n\n", data.IntradaySeries.ATR14))
+				sb.WriteString(fmt.Sprintf("%s ATR (14-period): %.3f\n\n", intradayTF, data.IntradaySeries.ATR14))
 			}
 		}
 

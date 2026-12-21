@@ -10,9 +10,6 @@
 
 **适合：** 初学者、快速部署、生产环境
 
-- **中文文档：** [docker-deploy.zh-CN.md](docker-deploy.zh-CN.md)
-- **English:** [docker-deploy.en.md](docker-deploy.en.md)
-
 **优势：**
 - ✅ 一键启动
 - ✅ 包含所有依赖
@@ -21,8 +18,11 @@
 
 **快速开始：**
 ```bash
-cp config.json.example config.json
-./scripts/start.sh start --build
+# 一键安装（基于 Docker，默认安装到 ~/nofx）
+curl -fsSL https://raw.githubusercontent.com/NoFxAiOS/nofx/main/install.sh | bash
+
+# 或从源码克隆后在仓库根目录运行：
+./start.sh start --build
 ```
 
 ---
@@ -39,6 +39,20 @@ cp config.json.example config.json
 - 自定义 DeepSeek 端点
 - 本地部署的模型
 - 其他 LLM 提供商
+
+---
+
+## 🏦 交易所设置指南
+
+创建交易所 API 密钥 / Agent 钱包后，在 Web 界面中添加凭证（以下指南为英文版）：
+
+- **Binance** — [binance-api.md](binance-api.md)：创建和配置 Binance API 密钥
+- **Bybit** — [bybit-api.md](bybit-api.md)：创建和配置 Bybit API 密钥
+- **OKX** — [okx-api.md](okx-api.md)：创建和配置 OKX API 密钥
+- **Hyperliquid Agent 钱包** — [hyperliquid-agent-wallet.md](hyperliquid-agent-wallet.md)：创建和配置 Hyperliquid Agent 钱包
+- **Lighter Agent 钱包** — [lighter-agent-wallet.md](lighter-agent-wallet.md)：创建和配置 Lighter Agent 钱包
+- **Aster DEX API 钱包** — [aster-api-wallet.md](aster-api-wallet.md)：创建和配置 Aster DEX API 钱包
+- **远程访问与 HTTPS** — [https.md](https.md)：首次运行设置与 HTTPS 说明
 
 ---
 

@@ -167,11 +167,13 @@ class Simulator:
             if pos.side == "short":
                 move = -move
             gross = pos.notional * move
-            fees = (pos.notional + pos.qty * price) * FEE_RATE
-            equity += gross - fees
+            exit_fee = pos.qty * price * FEE_RATE
+            entry_fee = pos.notional * FEE_RATE
+            total_fees = entry_fee + exit_fee
+            equity += gross - exit_fee  # Only deduct exit fee here (entry fee already deducted at open)
             trades.append(Trade(pos.symbol, pos.side, pos.entry_ts, ts,
-                                pos.entry, price, pos.notional, gross - fees,
-                                fees, reason))
+                                pos.entry, price, pos.notional, gross - total_fees,
+                                total_fees, reason))
             del positions[pos.symbol]
             last_close[pos.symbol] = ts
 

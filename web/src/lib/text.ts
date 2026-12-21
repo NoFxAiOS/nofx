@@ -16,7 +16,7 @@ export function stripLeadingIcons(input: string | undefined | null): string {
   // 1) Strip common emoji/symbol blocks (arrows, misc symbols, geometric shapes, emoticons, etc.)
   //    Covers the common ranges; more compatible than using Unicode property classes.
   s = s.replace(
-    /^[\s\u2190-\u21FF\u2300-\u23FF\u2460-\u24FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\u1F000-\u1FAFF]+/u,
+    /^[\s\u2190-\u21FF\u2300-\u23FF\u2460-\u24FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\u{1F000}-\u{1FAFF}]+/u,
     ''
   )
 

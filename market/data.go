@@ -45,15 +45,17 @@ func GetWithExchange(symbol, exchange string) (*Data, error) {
 	useHyperliquidAPI := isXyzAsset || strings.ToLower(exchange) == "hyperliquid"
 
 	// Get 3-minute K-line data (or 5-minute for xyz assets as 3m may not be available)
+	intradayInterval := "3m"
 	if useHyperliquidAPI {
 		// Use Hyperliquid API for xyz dex assets (use 5m since 3m may not be available)
-		klines3m, err = getKlinesFromHyperliquid(symbol, "5m", 100)
+		intradayInterval = "5m"
+		klines3m, err = getKlinesFromHyperliquid(symbol, intradayInterval, 100)
 		if err != nil {
 			return nil, fmt.Errorf("Failed to get 5-minute K-line from Hyperliquid: %v", err)
 		}
 	} else {
 		// Use CoinAnk for regular crypto assets with exchange-specific data
-		klines3m, err = getKlinesFromCoinAnk(symbol, "3m", exchange, 100)
+		klines3m, err = getKlinesFromCoinAnk(symbol, intradayInterval, exchange, 100)
 		if err != nil {
 			return nil, fmt.Errorf("Failed to get 3-minute K-line from CoinAnk (%s): %v", exchange, err)
 		}
@@ -93,14 +95,9 @@ func GetWithExchange(symbol, exchange string) (*Data, error) {
 	currentRSI7 := calculateRSI(klines3m, 7)
 
 	// Calculate price change percentage
-	// 1-hour price change = price from 20 3-minute K-lines ago
-	priceChange1h := 0.0
-	if len(klines3m) >= 21 { // Need at least 21 K-lines (current + 20 previous)
-		price1hAgo := klines3m[len(klines3m)-21].Close
-		if price1hAgo > 0 {
-			priceChange1h = ((currentPrice - price1hAgo) / price1hAgo) * 100
-		}
-	}
+	// 1-hour price change, counted in bars of the interval actually fetched
+	// (20 3-minute bars or 12 5-minute bars).
+	priceChange1h := calculatePriceChangeByBars(klines3m, intradayInterval, 60)
 
 	// 4-hour price change = price from 1 4-hour K-line ago
 	priceChange4h := 0.0
@@ -137,6 +134,7 @@ func GetWithExchange(symbol, exchange string) (*Data, error) {
 		CurrentRSI7:       currentRSI7,
 		OpenInterest:      oiData,
 		FundingRate:       fundingRate,
+		IntradayInterval:  intradayInterval,
 		IntradaySeries:    intradayData,
 		LongerTermContext: longerTermData,
 	}, nil
@@ -244,16 +242,17 @@ func GetWithTimeframes(symbol string, timeframes []string, primaryTimeframe stri
 	fundingRate, _ := getFundingRate(symbol)
 
 	return &Data{
-		Symbol:        symbol,
-		CurrentPrice:  currentPrice,
-		PriceChange1h: priceChange1h,
-		PriceChange4h: priceChange4h,
-		CurrentEMA20:  currentEMA20,
-		CurrentMACD:   currentMACD,
-		CurrentRSI7:   currentRSI7,
-		OpenInterest:  oiData,
-		FundingRate:   fundingRate,
-		TimeframeData: timeframeData,
+		Symbol:           symbol,
+		CurrentPrice:     currentPrice,
+		PriceChange1h:    priceChange1h,
+		PriceChange4h:    priceChange4h,
+		CurrentEMA20:     currentEMA20,
+		CurrentMACD:      currentMACD,
+		CurrentRSI7:      currentRSI7,
+		OpenInterest:     oiData,
+		FundingRate:      fundingRate,
+		IntradayInterval: primaryTimeframe,
+		TimeframeData:    timeframeData,
 	}, nil
 }
 
@@ -352,6 +351,14 @@ func getFundingRate(symbol string) (float64, error) {
 	return rate, nil
 }
 
+// intradayIntervalLabel turns a timeframe like "5m" into "5-minute" for market text.
+func intradayIntervalLabel(tf string) string {
+	if minutes := parseTimeframeToMinutes(tf); minutes > 0 {
+		return fmt.Sprintf("%d-minute", minutes)
+	}
+	return tf
+}
+
 // Format formats and outputs market data
 func Format(data *Data) string {
 	var sb strings.Builder
@@ -377,7 +384,11 @@ func Format(data *Data) string {
 	sb.WriteString(fmt.Sprintf("Funding Rate: %.2e\n\n", data.FundingRate))
 
 	if data.IntradaySeries != nil {
-		sb.WriteString("Intraday series (3‑minute intervals, oldest → latest):\n\n")
+		interval := data.IntradayInterval
+		if interval == "" {
+			interval = "3m"
+		}
+		sb.WriteString(fmt.Sprintf("Intraday series (%s intervals, oldest → latest):\n\n", intradayIntervalLabel(interval)))
 
 		if len(data.IntradaySeries.MidPrices) > 0 {
 			sb.WriteString(fmt.Sprintf("Mid prices: %s\n\n", formatFloatSlice(data.IntradaySeries.MidPrices)))
@@ -403,7 +414,7 @@ func Format(data *Data) string {
 			sb.WriteString(fmt.Sprintf("Volume: %s\n\n", formatFloatSlice(data.IntradaySeries.Volume)))
 		}
 
-		sb.WriteString(fmt.Sprintf("3m ATR (14‑period): %.3f\n\n", data.IntradaySeries.ATR14))
+		sb.WriteString(fmt.Sprintf("%s ATR (14‑period): %.3f\n\n", interval, data.IntradaySeries.ATR14))
 	}
 
 	if data.LongerTermContext != nil {

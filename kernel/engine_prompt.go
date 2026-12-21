@@ -1087,7 +1087,11 @@ func (e *StrategyEngine) formatMarketData(data *market.Data) string {
 		}
 
 		if indicators.EnableFundingRate {
-			sb.WriteString(fmt.Sprintf("Funding Rate: %.2e\n\n", data.FundingRate))
+			if data.FundingRateAvailable {
+				sb.WriteString(fmt.Sprintf("Funding Rate: %.2e\n\n", data.FundingRate))
+			} else {
+				sb.WriteString("Funding Rate: unavailable (not a measured zero)\n\n")
+			}
 		}
 	}
 

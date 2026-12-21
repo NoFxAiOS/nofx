@@ -10,12 +10,14 @@ Run:  .venv/bin/python extract.py [--db ../../data/data.db]
 """
 
 import argparse
+import contextlib
 import csv
 import json
 import os
 import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 SECTION_RE = re.compile(r"^=== (\S+) Market Data ===$")
 CURRENT_PRICE_RE = re.compile(r"^current_price = ([\d.eE+-]+)$")
@@ -38,10 +40,17 @@ def parse_cycle_ts(raw):
 
 def candle_ts(cycle_ts, month, day, hour, minute):
     """Candle rows carry no year; anchor to the cycle timestamp."""
-    ts = datetime(cycle_ts.year, month, day, hour, minute, tzinfo=timezone.utc)
-    if ts > cycle_ts + timedelta(days=2):
-        ts = ts.replace(year=cycle_ts.year - 1)
-    return ts
+    limit = cycle_ts + timedelta(days=2)
+    for back in range(5):  # a 02-29 row may need to skip several non-leap years
+        try:
+            ts = datetime(
+                cycle_ts.year - back, month, day, hour, minute, tzinfo=timezone.utc
+            )
+        except ValueError:
+            continue
+        if ts <= limit:
+            return ts
+    raise ValueError(f"cannot anchor candle {month:02d}-{day:02d} to {cycle_ts}")
 
 
 def parse_prompt(prompt, cycle_ts):
@@ -106,11 +115,13 @@ def main():
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
-    conn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
-    rows = conn.execute(
-        "SELECT id, timestamp, input_prompt, decisions FROM decision_records"
-        " ORDER BY timestamp"
-    )
+    with contextlib.closing(
+        sqlite3.connect(f"{Path(args.db).resolve().as_uri()}?mode=ro", uri=True)
+    ) as conn:
+        rows = conn.execute(
+            "SELECT id, timestamp, input_prompt, decisions FROM decision_records"
+            " ORDER BY timestamp"
+        ).fetchall()
 
     cycles, decisions = [], []
     candle_map = {}  # (symbol, ts) -> row, latest observation wins
@@ -147,7 +158,7 @@ def main():
 
     def write(name, header, data):
         path = os.path.join(args.out, name)
-        with open(path, "w", newline="") as f:
+        with open(path, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(header)
             w.writerows(data)

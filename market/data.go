@@ -119,7 +119,11 @@ func GetWithExchange(symbol, exchange string) (*Data, error) {
 	}
 
 	// Get Funding Rate
-	fundingRate, _ := getFundingRate(symbol)
+	fundingRate, fundingErr := getFundingRate(symbol)
+	fundingRateAvailable := fundingErr == nil
+	if !fundingRateAvailable {
+		fundingRate = 0
+	}
 
 	// Calculate intraday series data
 	intradayData := calculateIntradaySeries(klines3m)
@@ -128,17 +132,18 @@ func GetWithExchange(symbol, exchange string) (*Data, error) {
 	longerTermData := calculateLongerTermData(klines4h)
 
 	return &Data{
-		Symbol:            symbol,
-		CurrentPrice:      currentPrice,
-		PriceChange1h:     priceChange1h,
-		PriceChange4h:     priceChange4h,
-		CurrentEMA20:      currentEMA20,
-		CurrentMACD:       currentMACD,
-		CurrentRSI7:       currentRSI7,
-		OpenInterest:      oiData,
-		FundingRate:       fundingRate,
-		IntradaySeries:    intradayData,
-		LongerTermContext: longerTermData,
+		Symbol:               symbol,
+		CurrentPrice:         currentPrice,
+		PriceChange1h:        priceChange1h,
+		PriceChange4h:        priceChange4h,
+		CurrentEMA20:         currentEMA20,
+		CurrentMACD:          currentMACD,
+		CurrentRSI7:          currentRSI7,
+		OpenInterest:         oiData,
+		FundingRate:          fundingRate,
+		FundingRateAvailable: fundingRateAvailable,
+		IntradaySeries:       intradayData,
+		LongerTermContext:    longerTermData,
 	}, nil
 }
 
@@ -241,19 +246,24 @@ func GetWithTimeframes(symbol string, timeframes []string, primaryTimeframe stri
 	}
 
 	// Get Funding Rate
-	fundingRate, _ := getFundingRate(symbol)
+	fundingRate, fundingErr := getFundingRate(symbol)
+	fundingRateAvailable := fundingErr == nil
+	if !fundingRateAvailable {
+		fundingRate = 0
+	}
 
 	return &Data{
-		Symbol:        symbol,
-		CurrentPrice:  currentPrice,
-		PriceChange1h: priceChange1h,
-		PriceChange4h: priceChange4h,
-		CurrentEMA20:  currentEMA20,
-		CurrentMACD:   currentMACD,
-		CurrentRSI7:   currentRSI7,
-		OpenInterest:  oiData,
-		FundingRate:   fundingRate,
-		TimeframeData: timeframeData,
+		Symbol:               symbol,
+		CurrentPrice:         currentPrice,
+		PriceChange1h:        priceChange1h,
+		PriceChange4h:        priceChange4h,
+		CurrentEMA20:         currentEMA20,
+		CurrentMACD:          currentMACD,
+		CurrentRSI7:          currentRSI7,
+		OpenInterest:         oiData,
+		FundingRate:          fundingRate,
+		FundingRateAvailable: fundingRateAvailable,
+		TimeframeData:        timeframeData,
 	}, nil
 }
 
@@ -313,14 +323,36 @@ func getFundingRate(symbol string) (float64, error) {
 	}
 
 	// Cache expired or doesn't exist, call API
+	apiClient := NewAPIClient()
+	rate, err := fetchFundingRate(apiClient.client, symbol)
+	if err != nil {
+		// Do not cache failures and never turn them into a measured zero.
+		return 0, err
+	}
+
+	// Update cache
+	fundingRateMap.Store(symbol, &FundingRateCache{
+		Rate:      rate,
+		UpdatedAt: time.Now(),
+	})
+
+	return rate, nil
+}
+
+// fetchFundingRate reads the latest funding rate from Binance and rejects every
+// response that does not carry a finite, measured rate. A fetch failure must
+// never be reported as a zero funding rate.
+func fetchFundingRate(client *http.Client, symbol string) (float64, error) {
 	url := fmt.Sprintf("https://fapi.binance.com/fapi/v1/premiumIndex?symbol=%s", symbol)
 
-	apiClient := NewAPIClient()
-	resp, err := apiClient.client.Get(url)
+	resp, err := client.Get(url)
 	if err != nil {
 		return 0, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return 0, fmt.Errorf("funding rate unavailable: HTTP %d", resp.StatusCode)
+	}
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -341,13 +373,13 @@ func getFundingRate(symbol string) (float64, error) {
 		return 0, err
 	}
 
-	rate, _ := strconv.ParseFloat(result.LastFundingRate, 64)
-
-	// Update cache
-	fundingRateMap.Store(symbol, &FundingRateCache{
-		Rate:      rate,
-		UpdatedAt: time.Now(),
-	})
+	if result.LastFundingRate == "" {
+		return 0, fmt.Errorf("funding rate unavailable: missing lastFundingRate")
+	}
+	rate, err := strconv.ParseFloat(result.LastFundingRate, 64)
+	if err != nil || math.IsNaN(rate) || math.IsInf(rate, 0) {
+		return 0, fmt.Errorf("funding rate unavailable: invalid lastFundingRate")
+	}
 
 	return rate, nil
 }
@@ -374,7 +406,11 @@ func Format(data *Data) string {
 		sb.WriteString("Open Interest: unavailable (not a measured zero)\n\n")
 	}
 
-	sb.WriteString(fmt.Sprintf("Funding Rate: %.2e\n\n", data.FundingRate))
+	if data.FundingRateAvailable {
+		sb.WriteString(fmt.Sprintf("Funding Rate: %.2e\n\n", data.FundingRate))
+	} else {
+		sb.WriteString("Funding Rate: unavailable (not a measured zero)\n\n")
+	}
 
 	if data.IntradaySeries != nil {
 		sb.WriteString("Intraday series (3‑minute intervals, oldest → latest):\n\n")
@@ -620,17 +656,18 @@ func BuildDataFromKlines(symbol string, primary []Kline, longer []Kline) (*Data,
 	currentPrice := current.Close
 
 	data := &Data{
-		Symbol:            symbol,
-		CurrentPrice:      currentPrice,
-		CurrentEMA20:      calculateEMA(primary, 20),
-		CurrentMACD:       calculateMACD(primary),
-		CurrentRSI7:       calculateRSI(primary, 7),
-		PriceChange1h:     priceChangeFromSeries(primary, time.Hour),
-		PriceChange4h:     priceChangeFromSeries(primary, 4*time.Hour),
-		OpenInterest:      nil, // Candles do not contain open interest.
-		FundingRate:       0,
-		IntradaySeries:    calculateIntradaySeries(primary),
-		LongerTermContext: nil,
+		Symbol:               symbol,
+		CurrentPrice:         currentPrice,
+		CurrentEMA20:         calculateEMA(primary, 20),
+		CurrentMACD:          calculateMACD(primary),
+		CurrentRSI7:          calculateRSI(primary, 7),
+		PriceChange1h:        priceChangeFromSeries(primary, time.Hour),
+		PriceChange4h:        priceChangeFromSeries(primary, 4*time.Hour),
+		OpenInterest:         nil, // Candles do not contain open interest.
+		FundingRate:          0,
+		FundingRateAvailable: false, // Candles do not contain a funding rate.
+		IntradaySeries:       calculateIntradaySeries(primary),
+		LongerTermContext:    nil,
 	}
 
 	if len(longer) > 0 {

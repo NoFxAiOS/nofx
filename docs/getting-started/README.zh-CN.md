@@ -21,8 +21,13 @@
 
 **快速开始：**
 ```bash
-cp config.json.example config.json
-./scripts/start.sh start --build
+./install.sh
+```
+或者源码构建：
+```bash
+git submodule init
+git submodule update
+./start.sh start --build
 ```
 
 ---
@@ -51,8 +56,8 @@ cp config.json.example config.json
 - ✅ Docker Compose V2
 
 ### 手动部署方式：
-- ✅ Go 1.21+
-- ✅ Node.js 18+
+- ✅ Go (参考 go.mod)
+- ✅ Node.js 24+
 - ✅ TA-Lib 库
 
 ---
@@ -62,7 +67,7 @@ cp config.json.example config.json
 部署完成后：
 
 1. **配置 AI 模型** → 访问 Web 界面 http://localhost:3000
-2. **设置交易所** → 添加 Binance/Hyperliquid 凭证
+2. **设置交易所** → 添加 [Binance](binance.md), [Bybit](bybit.md), [OKX](okx.md), [Aster](aster.md), [Hyperliquid](hyperliquid.md), [Lighter](lighter.md) 凭证
 3. **创建交易员** → 将 AI 模型与交易所结合
 4. **开始交易** → 在仪表板中监控表现
 

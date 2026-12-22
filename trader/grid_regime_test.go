@@ -1,6 +1,7 @@
 package trader
 
 import (
+	"math"
 	"nofx/market"
 	"testing"
 )
@@ -64,6 +65,84 @@ func TestDetectBoxBreakout(t *testing.T) {
 	level, direction = detectBoxBreakout(box)
 	if level != market.BreakoutLong || direction != "up" {
 		t.Errorf("Expected long breakout up, got %v %v", level, direction)
+	}
+}
+
+func TestDetectBoxBreakoutRejectsInvalidData(t *testing.T) {
+	healthy := func() *market.BoxData {
+		return &market.BoxData{
+			ShortUpper: 100, ShortLower: 90,
+			MidUpper: 105, MidLower: 85,
+			LongUpper: 110, LongLower: 80,
+			CurrentPrice: 95,
+		}
+	}
+
+	tests := []struct {
+		name    string
+		box     *market.BoxData
+		level   market.BreakoutLevel
+		dirWant string
+	}{
+		{"nil box", nil, market.BreakoutNone, ""},
+		{"zero price", func() *market.BoxData { b := healthy(); b.CurrentPrice = 0; return b }(),
+			market.BreakoutNone, ""},
+		{"negative price", func() *market.BoxData { b := healthy(); b.CurrentPrice = -1; return b }(),
+			market.BreakoutNone, ""},
+		{"nan price", func() *market.BoxData { b := healthy(); b.CurrentPrice = math.NaN(); return b }(),
+			market.BreakoutNone, ""},
+		{"all bounds uninitialized", &market.BoxData{CurrentPrice: 95}, market.BreakoutNone, ""},
+		{"long tier zero, mid valid", func() *market.BoxData {
+			b := healthy()
+			b.LongUpper, b.LongLower, b.CurrentPrice = 0, 0, 112
+			return b
+		}(), market.BreakoutMid, "up"},
+		{"inverted long bounds skipped", func() *market.BoxData {
+			b := healthy()
+			b.LongUpper, b.LongLower, b.CurrentPrice = 80, 110, 112
+			return b
+		}(), market.BreakoutMid, "up"},
+		{"inverted short bounds skipped", func() *market.BoxData {
+			b := healthy()
+			b.ShortUpper, b.ShortLower, b.CurrentPrice = 90, 100, 89
+			return b
+		}(), market.BreakoutNone, ""},
+		{"equal bounds never fire", func() *market.BoxData {
+			b := healthy()
+			b.ShortUpper, b.ShortLower, b.MidUpper, b.MidLower, b.LongUpper, b.LongLower = 100, 100, 100, 100, 100, 100
+			b.CurrentPrice = 100.5
+			return b
+		}(), market.BreakoutNone, ""},
+		{"healthy breakout unchanged", func() *market.BoxData {
+			b := healthy()
+			b.CurrentPrice = 112
+			return b
+		}(), market.BreakoutLong, "up"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			level, dir := detectBoxBreakout(tt.box)
+			if level != tt.level || dir != tt.dirWant {
+				t.Errorf("%s: got (%v, %q), want (%v, %q)", tt.name, level, dir, tt.level, tt.dirWant)
+			}
+		})
+	}
+}
+
+// Guarding detectBoxBreakout must not create a false CloseAll path:
+// an invalid box has to resolve to BreakoutNone, never BreakoutLong.
+func TestInvalidBoxDataDoesNotLiquidate(t *testing.T) {
+	box := &market.BoxData{CurrentPrice: 0}
+	if lvl, _ := detectBoxBreakout(box); lvl == market.BreakoutLong {
+		t.Fatalf("malformed box reported BreakoutLong, which maps to CloseAll")
+	}
+	state := &BreakoutState{}
+	for i := 0; i < BreakoutConfirmRequired+1; i++ {
+		lvl, dir := detectBoxBreakout(box)
+		if confirmBreakout(state, lvl, dir) {
+			t.Fatalf("breakout confirmed on malformed data at candle %d", i)
+		}
 	}
 }
 

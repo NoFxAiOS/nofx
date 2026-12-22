@@ -93,37 +93,53 @@ func getRegimePositionLimit(level market.RegimeLevel, config *store.GridConfigMo
 // Task 7: Breakout Detection
 // ============================================================================
 
+// validBoxTier reports whether a breakout tier has usable bounds.
+// Bounds coming from calculateBoxData are zero before the tier has enough
+// candles, an inverted pair (lower > upper) means the data is corrupt, and a
+// zero-width pair carries no range at all: every one of those would otherwise
+// fire a false breakout on any positive price.
+func validBoxTier(upper, lower float64) bool {
+	return upper > 0 && lower > 0 && upper > lower
+}
+
 // detectBoxBreakout checks if price has broken out of any box level
 // Returns the highest breakout level and direction
 func detectBoxBreakout(box *market.BoxData) (market.BreakoutLevel, string) {
-	if box == nil {
+	if box == nil || !(box.CurrentPrice > 0) {
+		// !(x > 0) also rejects NaN, which would otherwise compare false everywhere
 		return market.BreakoutNone, ""
 	}
 
 	price := box.CurrentPrice
 
 	// Check long box first (highest priority)
-	if price > box.LongUpper {
-		return market.BreakoutLong, "up"
-	}
-	if price < box.LongLower {
-		return market.BreakoutLong, "down"
+	if validBoxTier(box.LongUpper, box.LongLower) {
+		if price > box.LongUpper {
+			return market.BreakoutLong, "up"
+		}
+		if price < box.LongLower {
+			return market.BreakoutLong, "down"
+		}
 	}
 
 	// Check mid box
-	if price > box.MidUpper {
-		return market.BreakoutMid, "up"
-	}
-	if price < box.MidLower {
-		return market.BreakoutMid, "down"
+	if validBoxTier(box.MidUpper, box.MidLower) {
+		if price > box.MidUpper {
+			return market.BreakoutMid, "up"
+		}
+		if price < box.MidLower {
+			return market.BreakoutMid, "down"
+		}
 	}
 
 	// Check short box
-	if price > box.ShortUpper {
-		return market.BreakoutShort, "up"
-	}
-	if price < box.ShortLower {
-		return market.BreakoutShort, "down"
+	if validBoxTier(box.ShortUpper, box.ShortLower) {
+		if price > box.ShortUpper {
+			return market.BreakoutShort, "up"
+		}
+		if price < box.ShortLower {
+			return market.BreakoutShort, "down"
+		}
 	}
 
 	return market.BreakoutNone, ""
@@ -175,10 +191,10 @@ func confirmBreakout(state *BreakoutState, currentLevel market.BreakoutLevel, di
 type BreakoutAction int
 
 const (
-	BreakoutActionNone BreakoutAction = iota
-	BreakoutActionReducePosition // Short box breakout: reduce to 50%
-	BreakoutActionPauseGrid      // Mid box breakout: pause grid + cancel orders
-	BreakoutActionCloseAll       // Long box breakout: pause + cancel + close all
+	BreakoutActionNone           BreakoutAction = iota
+	BreakoutActionReducePosition                // Short box breakout: reduce to 50%
+	BreakoutActionPauseGrid                     // Mid box breakout: pause grid + cancel orders
+	BreakoutActionCloseAll                      // Long box breakout: pause + cancel + close all
 )
 
 // getBreakoutAction returns the appropriate action for a breakout level

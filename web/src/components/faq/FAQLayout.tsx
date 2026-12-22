@@ -12,13 +12,13 @@ export function FAQLayout() {
   const [activeItemId, setActiveItemId] = useState<string | null>(null)
 
   const filteredCategories = useMemo(() => {
-    if (!searchTerm.trim()) return faqCategories
+    const term = searchTerm.trim().toLowerCase()
+    if (!term) return faqCategories
 
-    const term = searchTerm.toLowerCase()
     const filtered: FAQCategory[] = []
     faqCategories.forEach((category) => {
       const matchingItems = category.items.filter((item) =>
-        faqItemSearchText(item).includes(term)
+        faqItemSearchText(item).toLowerCase().includes(term)
       )
       if (matchingItems.length > 0) {
         filtered.push({ ...category, items: matchingItems })
@@ -62,7 +62,7 @@ export function FAQLayout() {
                 </p>
               </div>
             </div>
-            <div className="w-full md:w-80">
+            <div className="w-full md:w-80" role="search" aria-label="FAQ search">
               <FAQSearchBar
                 searchTerm={searchTerm}
                 onSearchChange={setSearchTerm}
@@ -93,7 +93,11 @@ export function FAQLayout() {
                   No matching questions for “{searchTerm}”.
                 </p>
                 <button
-                  onClick={() => setSearchTerm('')}
+                  onClick={() => {
+                    setSearchTerm('')
+                    document.querySelector<HTMLInputElement>('input[type="text"]')?.focus()
+                  }}
+                  aria-label="Clear search results"
                   className="mt-4 rounded-lg border border-nofx-gold/30 bg-nofx-gold/10 px-5 py-2 font-sans text-xs font-bold tracking-normal text-nofx-gold hover:bg-nofx-gold/20"
                 >
                   Clear search

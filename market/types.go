@@ -6,11 +6,11 @@ import "time"
 type Data struct {
 	Symbol            string
 	CurrentPrice      float64
-	PriceChange1h     float64 // 1-hour price change percentage
-	PriceChange4h     float64 // 4-hour price change percentage
-	CurrentEMA20      float64
-	CurrentMACD       float64
-	CurrentRSI7       float64
+	PriceChange1h     float64  // 1-hour price change percentage
+	PriceChange4h     float64  // 4-hour price change percentage
+	CurrentEMA20      *float64 // nil when there are too few klines
+	CurrentMACD       *float64
+	CurrentRSI7       *float64
 	OpenInterest      *OIData
 	FundingRate       float64
 	IntradaySeries    *IntradayData
@@ -37,6 +37,7 @@ type TimeframeSeriesData struct {
 	EMA20Values []float64  `json:"ema20_values"` // EMA20 series
 	EMA50Values []float64  `json:"ema50_values"` // EMA50 series
 	MACDValues  []float64  `json:"macd_values"`  // MACD series
+	MACDSignal  []float64  `json:"macd_signal"`  // MACD signal series
 	RSI7Values  []float64  `json:"rsi7_values"`  // RSI7 series
 	RSI14Values []float64  `json:"rsi14_values"` // RSI14 series
 	Volume      []float64  `json:"volume"`       // Volume series (deprecated, use Klines)
@@ -66,8 +67,8 @@ type IntradayData struct {
 
 // LongerTermData longer-term data (4-hour timeframe)
 type LongerTermData struct {
-	EMA20         float64
-	EMA50         float64
+	EMA20         *float64
+	EMA50         *float64
 	ATR3          float64
 	ATR14         float64
 	CurrentVolume float64

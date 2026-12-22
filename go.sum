@@ -306,3 +306,5 @@ modernc.org/strutil v1.2.1 h1:UneZBkQA+DX2Rp35KcM69cSsNES9ly8mQWD71HKlOA0=
 modernc.org/strutil v1.2.1/go.mod h1:EHkiggD70koQxjVdSBM3JKM7k6L0FbGE5eymy9i3B9A=
 modernc.org/token v1.1.0 h1:Xl7Ap9dKaEs5kLoOQeQmPWevfnk/DM5qcLcYlA8ys6Y=
 modernc.org/token v1.1.0/go.mod h1:UGzOrNV1mAFSEB63lOFHIpNRUVMvYTc6yu1SMY/XTDM=
+ta-lib.github.io/go v0.8.4 h1:4/sN6VUugg1dXfRgd+BW9fz4ZtTxblQmvdnLV3HZpEI=
+ta-lib.github.io/go v0.8.4/go.mod h1:U/XHFieRrFVsXcVuWUQI5vjSWRG9uslgU5IhGXFu/PY=

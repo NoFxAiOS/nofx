@@ -14,6 +14,7 @@ Comprehensive guides to help you use NOFX effectively.
 |-------|-------------|--------|
 | [FAQ (English)](faq.en.md) | Frequently asked questions | ✅ Available |
 | [FAQ (中文)](faq.zh-CN.md) | 常见问题解答 | ✅ Available |
+| [FAQ (Bahasa Indonesia)](faq.id.md) | Pertanyaan yang sering diajukan | ✅ Available |
 | Configuration Guide | Advanced settings and options | 🚧 Coming Soon |
 | Trading Strategies | AI trading strategy examples | 🚧 Coming Soon |
 
@@ -123,6 +124,7 @@ Run multiple AI models simultaneously:
 - [Community](../community/README.md) - Contributing and bounties
 - [FAQ (English)](faq.en.md) - Common questions
 - [FAQ (中文)](faq.zh-CN.md) - 常见问题
+- [FAQ (Indonesian)](faq.id.md) - Pertanyaan umum
 
 ---
 

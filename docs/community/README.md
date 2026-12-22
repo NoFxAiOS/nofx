@@ -69,6 +69,7 @@ NOFX offers bounties for valuable contributions:
 |------|--------|------------|--------|
 | [Hyperliquid Integration](bounty-hyperliquid.md) | TBD | Hard | 🟡 Open |
 | [Aster DEX Integration](bounty-aster.md) | TBD | Medium | ✅ Completed |
+| [Trade-planning Guide (zh-CN)](../features/trade-planning.zh-CN.md) | $100 | Easy | 🟡 Open |
 
 ---
 

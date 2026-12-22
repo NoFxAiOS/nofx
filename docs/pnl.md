@@ -1,5 +1,7 @@
 # PNL计算重构方案 - 最终设计
 
+**语言：** [English](pnl.md) | [中文](pnl.zh-CN.md)
+
 ## 📋 核心问题与答案
 
 ### 1. **Initial Balance（初始余额）**

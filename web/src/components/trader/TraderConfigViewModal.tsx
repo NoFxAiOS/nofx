@@ -129,7 +129,7 @@ export function TraderConfigViewModal({
               <InfoRow
                 label={t('traderConfigView.scanIntervalLabel', language)}
                 value={t('traderConfigView.scanInterval', language, {
-                  minutes: traderData.scan_interval_minutes || 15,
+                  minutes: traderData.scan_interval_minutes ?? 15,
                 })}
               />
             </div>

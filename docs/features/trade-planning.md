@@ -1,4 +1,10 @@
-# NOFX one-time trade planning
+--- 
+lang: zh-CN
+---
+
+# NOFX one-time trade planning (Frontier 交易计划)
+
+*(See [English version](trade-planning.md))* 
 
 This feature integrates Vergex SI's deterministic mathematics and bounded LLM
 harness into NOFX. It is a user-initiated planning workspace, not a continuously

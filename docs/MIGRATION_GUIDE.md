@@ -1,3 +1,5 @@
+[English](MIGRATION_GUIDE.md) | [简体中文](MIGRATION_GUIDE.zh-CN.md)
+
 # 📦 Documentation Migration Guide
 
 ## What Changed?

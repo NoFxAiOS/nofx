@@ -83,6 +83,8 @@ def _ts(s):
 
 def load_dataset():
     cycles = []
+    if not os.path.exists(DATA) or not os.path.exists(os.path.join(DATA, "cycles.csv")):
+        return [], {}, {}, {}, {}
     with open(os.path.join(DATA, "cycles.csv")) as f:
         for r in csv.DictReader(f):
             cycles.append(
@@ -159,7 +161,7 @@ class Simulator:
         cycles = [c for c in self.cycles
                   if (start is None or c[1] >= start) and (end is None or c[1] < end)]
         if not cycles:
-            return None
+            return {"equity": equity, "trades": [], "curve": [], "bankrupt": False}
 
         def close_position(pos, price, ts, reason):
             nonlocal equity
@@ -167,7 +169,9 @@ class Simulator:
             if pos.side == "short":
                 move = -move
             gross = pos.notional * move
-            fees = (pos.notional + pos.qty * price) * FEE_RATE
+            entry_fee = pos.notional * FEE_RATE
+            exit_fee = (pos.qty * price) * FEE_RATE
+            fees = entry_fee + exit_fee
             equity += gross - fees
             trades.append(Trade(pos.symbol, pos.side, pos.entry_ts, ts,
                                 pos.entry, price, pos.notional, gross - fees,

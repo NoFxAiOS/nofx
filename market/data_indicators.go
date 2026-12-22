@@ -1,149 +1,107 @@
 package market
 
-import "math"
+import (
+	"fmt"
 
-// calculateEMA calculates EMA
-func calculateEMA(klines []Kline, period int) float64 {
-	if len(klines) < period {
-		return 0
+	talib "ta-lib.github.io/go"
+)
+
+// A Core is safe to share between goroutines once configured.
+var talibCore = talib.NewCore()
+
+// Each series below ends at the last kline and is empty when there are too few klines:
+// a TA-Lib call that fails returns an empty range.
+
+func closePrices(klines []Kline) []float64 {
+	closes := make([]float64, len(klines))
+	for i, k := range klines {
+		closes[i] = k.Close
 	}
-
-	// Calculate SMA as initial EMA
-	sum := 0.0
-	for i := 0; i < period; i++ {
-		sum += klines[i].Close
-	}
-	ema := sum / float64(period)
-
-	// Calculate EMA
-	multiplier := 2.0 / float64(period+1)
-	for i := period; i < len(klines); i++ {
-		ema = (klines[i].Close-ema)*multiplier + ema
-	}
-
-	return ema
+	return closes
 }
 
-// calculateMACD calculates MACD
-func calculateMACD(klines []Kline) float64 {
-	if len(klines) < 26 {
-		return 0
-	}
-
-	// Calculate 12-period and 26-period EMA
-	ema12 := calculateEMA(klines, 12)
-	ema26 := calculateEMA(klines, 26)
-
-	// MACD = EMA12 - EMA26
-	return ema12 - ema26
+func emaSeries(values []float64, period int) []float64 {
+	out := make([]float64, len(values))
+	r, _ := talibCore.EMA(0, len(values)-1, values, period, out)
+	return out[:r.NBElement]
 }
 
-// calculateRSI calculates RSI
-func calculateRSI(klines []Kline, period int) float64 {
-	if len(klines) <= period {
-		return 0
-	}
-
-	gains := 0.0
-	losses := 0.0
-
-	// Calculate initial average gain/loss
-	for i := 1; i <= period; i++ {
-		change := klines[i].Close - klines[i-1].Close
-		if change > 0 {
-			gains += change
-		} else {
-			losses += -change
-		}
-	}
-
-	avgGain := gains / float64(period)
-	avgLoss := losses / float64(period)
-
-	// Use Wilder smoothing method to calculate subsequent RSI
-	for i := period + 1; i < len(klines); i++ {
-		change := klines[i].Close - klines[i-1].Close
-		if change > 0 {
-			avgGain = (avgGain*float64(period-1) + change) / float64(period)
-			avgLoss = (avgLoss * float64(period-1)) / float64(period)
-		} else {
-			avgGain = (avgGain * float64(period-1)) / float64(period)
-			avgLoss = (avgLoss*float64(period-1) + (-change)) / float64(period)
-		}
-	}
-
-	if avgLoss == 0 {
-		return 100
-	}
-
-	rs := avgGain / avgLoss
-	rsi := 100 - (100 / (1 + rs))
-
-	return rsi
+// calculateEMA calculates the EMA series
+func calculateEMA(klines []Kline, period int) []float64 {
+	return emaSeries(closePrices(klines), period)
 }
 
-// calculateATR calculates ATR
+// calculateMACD calculates the MACD line, EMA12 - EMA26, available from 26 klines
+func calculateMACD(klines []Kline) []float64 {
+	slow := calculateEMA(klines, 26)
+	fast := lastN(calculateEMA(klines, 12), len(slow))
+	macd := make([]float64, len(slow))
+	for i := range macd {
+		macd[i] = fast[i] - slow[i]
+	}
+	return macd
+}
+
+// calculateMACDSignal calculates the signal line, the EMA9 of the MACD line
+func calculateMACDSignal(macd []float64) []float64 {
+	return emaSeries(macd, 9)
+}
+
+// calculateRSI calculates the RSI series
+func calculateRSI(klines []Kline, period int) []float64 {
+	out := make([]float64, len(klines))
+	r, _ := talibCore.RSI(0, len(klines)-1, closePrices(klines), period, out)
+	return out[:r.NBElement]
+}
+
+// calculateATR calculates the latest ATR, 0 when there are too few klines
 func calculateATR(klines []Kline, period int) float64 {
-	if len(klines) <= period {
+	highs := make([]float64, len(klines))
+	lows := make([]float64, len(klines))
+	for i, k := range klines {
+		highs[i], lows[i] = k.High, k.Low
+	}
+	out := make([]float64, len(klines))
+	r, _ := talibCore.ATR(0, len(klines)-1, highs, lows, closePrices(klines), period, out)
+	if r.NBElement == 0 {
 		return 0
 	}
-
-	trs := make([]float64, len(klines))
-	for i := 1; i < len(klines); i++ {
-		high := klines[i].High
-		low := klines[i].Low
-		prevClose := klines[i-1].Close
-
-		tr1 := high - low
-		tr2 := math.Abs(high - prevClose)
-		tr3 := math.Abs(low - prevClose)
-
-		trs[i] = math.Max(tr1, math.Max(tr2, tr3))
-	}
-
-	// Calculate initial ATR
-	sum := 0.0
-	for i := 1; i <= period; i++ {
-		sum += trs[i]
-	}
-	atr := sum / float64(period)
-
-	// Wilder smoothing
-	for i := period + 1; i < len(klines); i++ {
-		atr = (atr*float64(period-1) + trs[i]) / float64(period)
-	}
-
-	return atr
+	return out[r.NBElement-1]
 }
 
-// calculateBOLL calculates Bollinger Bands (upper, middle, lower)
+// calculateBOLL calculates the Bollinger Bands series (upper, middle, lower)
 // period: typically 20, multiplier: typically 2
-func calculateBOLL(klines []Kline, period int, multiplier float64) (upper, middle, lower float64) {
-	if len(klines) < period {
-		return 0, 0, 0
+func calculateBOLL(klines []Kline, period int, multiplier float64) (upper, middle, lower []float64) {
+	upper = make([]float64, len(klines))
+	middle = make([]float64, len(klines))
+	lower = make([]float64, len(klines))
+	r, _ := talibCore.BBANDS(0, len(klines)-1, closePrices(klines), period, multiplier, multiplier, talib.MATypeSMA, upper, middle, lower)
+	return upper[:r.NBElement], middle[:r.NBElement], lower[:r.NBElement]
+}
+
+// lastN returns the latest n values, or all of them when there are fewer
+func lastN(values []float64, n int) []float64 {
+	return values[max(0, len(values)-n):]
+}
+
+// Latest returns the last value, or nil when there is none
+func Latest(values []float64) *float64 {
+	if len(values) == 0 {
+		return nil
 	}
+	return &values[len(values)-1]
+}
 
-	// Calculate SMA (middle band)
-	sum := 0.0
-	for i := len(klines) - period; i < len(klines); i++ {
-		sum += klines[i].Close
+// FormatIndicators formats values, or reports them unavailable when one is missing
+func FormatIndicators(format string, values ...*float64) string {
+	args := make([]any, len(values))
+	for i, v := range values {
+		if v == nil {
+			return "unavailable"
+		}
+		args[i] = *v
 	}
-	sma := sum / float64(period)
-
-	// Calculate standard deviation
-	variance := 0.0
-	for i := len(klines) - period; i < len(klines); i++ {
-		diff := klines[i].Close - sma
-		variance += diff * diff
-	}
-	stdDev := math.Sqrt(variance / float64(period))
-
-	// Calculate bands
-	middle = sma
-	upper = sma + multiplier*stdDev
-	lower = sma - multiplier*stdDev
-
-	return upper, middle, lower
+	return fmt.Sprintf(format, args...)
 }
 
 // calculateDonchian calculates Donchian channel (highest high, lowest low) for given period
@@ -198,31 +156,6 @@ func calculateBoxData(klines []Kline, currentPrice float64) *BoxData {
 }
 
 // ========== Exported indicator calculation functions (for testing) ==========
-
-// ExportCalculateEMA exports calculateEMA for testing
-func ExportCalculateEMA(klines []Kline, period int) float64 {
-	return calculateEMA(klines, period)
-}
-
-// ExportCalculateMACD exports calculateMACD for testing
-func ExportCalculateMACD(klines []Kline) float64 {
-	return calculateMACD(klines)
-}
-
-// ExportCalculateRSI exports calculateRSI for testing
-func ExportCalculateRSI(klines []Kline, period int) float64 {
-	return calculateRSI(klines, period)
-}
-
-// ExportCalculateATR exports calculateATR for testing
-func ExportCalculateATR(klines []Kline, period int) float64 {
-	return calculateATR(klines, period)
-}
-
-// ExportCalculateBOLL exports calculateBOLL for testing
-func ExportCalculateBOLL(klines []Kline, period int, multiplier float64) (upper, middle, lower float64) {
-	return calculateBOLL(klines, period, multiplier)
-}
 
 // ExportCalculateDonchian exports calculateDonchian for testing
 func ExportCalculateDonchian(klines []Kline, period int) (float64, float64) {

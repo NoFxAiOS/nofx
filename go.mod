@@ -28,6 +28,7 @@ require (
 	gorm.io/driver/sqlite v1.6.0
 	gorm.io/gorm v1.31.1
 	modernc.org/sqlite v1.40.0
+	ta-lib.github.io/go v0.8.4
 )
 
 require (

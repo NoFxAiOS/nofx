@@ -91,6 +91,15 @@ func TestDetectBoxBreakoutRejectsInvalidData(t *testing.T) {
 			market.BreakoutNone, ""},
 		{"nan price", func() *market.BoxData { b := healthy(); b.CurrentPrice = math.NaN(); return b }(),
 			market.BreakoutNone, ""},
+		{"+inf price", func() *market.BoxData { b := healthy(); b.CurrentPrice = math.Inf(1); return b }(),
+			market.BreakoutNone, ""},
+		{"-inf price", func() *market.BoxData { b := healthy(); b.CurrentPrice = math.Inf(-1); return b }(),
+			market.BreakoutNone, ""},
+		{"inf bound", func() *market.BoxData {
+			b := healthy()
+			b.LongUpper, b.CurrentPrice = math.Inf(1), 112
+			return b
+		}(), market.BreakoutMid, "up"},
 		{"all bounds uninitialized", &market.BoxData{CurrentPrice: 95}, market.BreakoutNone, ""},
 		{"long tier zero, mid valid", func() *market.BoxData {
 			b := healthy()
@@ -143,6 +152,39 @@ func TestInvalidBoxDataDoesNotLiquidate(t *testing.T) {
 		if confirmBreakout(state, lvl, dir) {
 			t.Fatalf("breakout confirmed on malformed data at candle %d", i)
 		}
+	}
+}
+
+func TestRecoveryGuardsRejectInvalidShortBox(t *testing.T) {
+	zeroed := &market.BoxData{CurrentPrice: 0, ShortUpper: 0, ShortLower: 0}
+	if got := determineRecoveryDirection(0, zeroed, market.GridDirectionLong); got != market.GridDirectionLong {
+		t.Errorf("zeroed short box changed direction: got %v, want unchanged", got)
+	}
+	if shouldRecoverDirection(zeroed, market.GridDirectionLong) {
+		t.Errorf("zeroed short box reported the price as inside the box")
+	}
+
+	if got := determineRecoveryDirection(0, nil, market.GridDirectionShort); got != market.GridDirectionShort {
+		t.Errorf("nil box changed direction: got %v", got)
+	}
+	if shouldRecoverDirection(nil, market.GridDirectionShort) {
+		t.Errorf("nil box reported recovery")
+	}
+
+	inf := &market.BoxData{ShortUpper: 100, ShortLower: 90, CurrentPrice: math.Inf(1)}
+	if shouldRecoverDirection(inf, market.GridDirectionLong) {
+		t.Errorf("inf price reported recovery")
+	}
+	if got := determineRecoveryDirection(math.Inf(1), inf, market.GridDirectionLong); got != market.GridDirectionLong {
+		t.Errorf("inf price changed direction: got %v", got)
+	}
+
+	healthy := &market.BoxData{ShortUpper: 100, ShortLower: 90, CurrentPrice: 95}
+	if !shouldRecoverDirection(healthy, market.GridDirectionLong) {
+		t.Errorf("healthy box should still report recovery")
+	}
+	if got := determineRecoveryDirection(95, healthy, market.GridDirectionLong); got != market.GridDirectionLongBias {
+		t.Errorf("healthy recovery direction = %v, want LongBias", got)
 	}
 }
 

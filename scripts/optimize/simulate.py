@@ -172,7 +172,7 @@ class Simulator:
             entry_fee = pos.notional * FEE_RATE
             exit_fee = (pos.qty * price) * FEE_RATE
             fees = entry_fee + exit_fee
-            equity += gross - fees
+            equity += gross - exit_fee
             trades.append(Trade(pos.symbol, pos.side, pos.entry_ts, ts,
                                 pos.entry, price, pos.notional, gross - fees,
                                 fees, reason))

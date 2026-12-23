@@ -462,7 +462,21 @@ go build -o nofx
 - 🐦 **Twitter 私信：** [@Web3Tinkle](https://x.com/Web3Tinkle)
 
 **一般问题：**
+- 参阅 [CONTRIBUTING.md](CONTRIBUTING.md)
 - 加入 [Telegram 社区](https://t.me/nofx_dev_community)
+
+---
+
+## 📚 其他资源
+
+**安全文档：**
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [CWE Top 25](https://cwe.mitre.org/top25/)
+- [Binance API 安全最佳实践](https://www.binance.com/en/support/faq/360002502072)
+
+**审计报告：**
+- 尚未完成第三方审计
+- 自查清单：[TODO: Add link]
 
 ---
 

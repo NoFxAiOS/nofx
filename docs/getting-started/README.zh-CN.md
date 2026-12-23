@@ -42,6 +42,13 @@ cp config.json.example config.json
 
 ---
 
+## 🏦 交易所 API 配置指南
+
+- **中文：** [OKX](okx-api.zh-CN.md) | [Binance](binance-api.zh-CN.md) | [Bybit](bybit-api.zh-CN.md)
+- **English:** [OKX](okx-api.md) | [Binance](binance-api.md) | [Bybit](bybit-api.md)
+
+---
+
 ## 🔑 环境要求
 
 开始之前，请确保已安装：

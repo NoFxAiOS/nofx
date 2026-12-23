@@ -21,11 +21,17 @@ Choose the method that best fits your needs:
 - ✅ Easy to update and manage
 - ✅ Isolated environment
 
-**Quick Start:**
+**Quick Start (one-line installer):**
 ```bash
-cp config.json.example config.json
-./scripts/start.sh start --build
+curl -fsSL https://raw.githubusercontent.com/NoFxAiOS/nofx/main/install.sh | bash
 ```
+
+**Or from a source clone:**
+```bash
+./start.sh start --build
+```
+
+**Exchange setup guides in this directory:** [binance-api.md](binance-api.md) · [bybit-api.md](bybit-api.md) · [okx-api.md](okx-api.md) · [aster-api-wallet.md](aster-api-wallet.md) · [hyperliquid-agent-wallet.md](hyperliquid-agent-wallet.md) · [lighter-agent-wallet.md](lighter-agent-wallet.md)
 
 ---
 

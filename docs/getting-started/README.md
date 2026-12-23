@@ -36,6 +36,7 @@ cp config.json.example config.json
 
 - **English:** [custom-api.en.md](custom-api.en.md)
 - **中文:** [custom-api.md](custom-api.md)
+- **Indonesian:** [custom-api.id.md](custom-api.id.md)
 
 Use custom AI models or third-party OpenAI-compatible APIs:
 - Custom DeepSeek endpoints

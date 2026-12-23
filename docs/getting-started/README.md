@@ -1,6 +1,6 @@
 # 🚀 Getting Started with NOFX
 
-**Language:** [English](README.md) | [中文](README.zh-CN.md)
+**Language:** [English](README.md) | [中文](README.zh-CN.md) | [Deutsch](README.de.md)
 
 This section contains all the documentation you need to get NOFX up and running.
 
@@ -113,7 +113,7 @@ For single-tenant/self-hosted usage, you can enable strict admin-only access:
 4. **Frontend won't connect** → Check backend is running on port 8080
 
 **Need more help?**
-- 📖 [FAQ](../guides/faq.zh-CN.md)
+- 📖 [FAQ](../guides/faq.zh-CN.md) (or [Deutsch](../guides/faq.de.md))
 - 💬 [Telegram Community](https://t.me/nofx_dev_community)
 - 🐛 [GitHub Issues](https://github.com/NoFxAiOS/nofx/issues)
 

@@ -45,7 +45,7 @@ El installer genera las claves de entorno faltantes y arranca NOFX con imágenes
 
 ## Frontier
 
-Un gráfico, una conversación y un trade que puedes inspeccionar antes de placed.
+Un gráfico, una conversación y un trade que puedes inspeccionar antes de enviarla.
 
 1. **Elige un mercado.** Explora instrumentos de mayor volumen, busca símbolos nativos del exchange o usa la lista Binance AI500. Los mercados ligados a acciones aparecen donde el venue lo soporta.
 2. **Compara formas de entrar.** Pide planes market, limit, ladder ponderado y TWAP. Ve precios de entrada, stop loss, objetivos, apalancamiento, valor de posición y margen estimado juntos.
@@ -67,12 +67,12 @@ Las órdenes limit y las slice programadas pueden quedar sin llenar. [Detalles d
 
 Para estrategias que quieres ejecutar continuamente, configura un trader con modelo, cuenta de exchange y estrategia. Autopilot lee el mercado, toma decisiones y enruta órdenes por el runtime de exchange de NOFX. El Dashboard muestra posiciones, performance y histórico de decisiones.
 
-**Frontier requiere aprobación para cada trade. Autopilot puede placed trades mientras está corriendo.** Iniciar o detener Autopilot es una acción separada.
+**Frontier requiere aprobación para cada trade. Autopilot puede enviar trades mientras está corriendo.** Iniciar o detener Autopilot es una acción separada.
 
 | Workspace | Qué haces allí |
 | :-------- | :---------------- |
 | **Config** | Conecta modelos, financia el wallet de IA y gestiona cuentas de trading. |
-| **Frontier** | Explora mercados, compara planes de entrada y placed órdenes revisadas. |
+| **Frontier** | Explora mercados, compara planes de entrada y ordena revisadas. |
 | **Dashboard** | Sigue tus traders en ejecución, posiciones e histórico de decisiones. |
 | **Strategy** | Configura selección de mercado, indicadores, sizing e instrucciones de trading. |
 | **Leaderboard** | Compara performance de traders publicados. |
@@ -97,7 +97,7 @@ docker compose up -d
 
 Mantén `.env` y el directorio `data/` al actualizar; contienen configuración, material de cifrado y estado de aplicación guardado.
 
-Tras reiniciar, revisa posiciones y órdenes en el exchange y reconcilia cualquier ejecución marcada como needing attention antes de placed otro trade. Detener un proceso no cierra sus posiciones.
+Tras reiniciar, revisa posiciones y órdenes en el exchange y reconcilia cualquier ejecución marcada como que requieren atención antes de enviarla otro trade. Detener un proceso no cierra sus posiciones.
 
 ## Builds desde fuente y otras opciones
 
@@ -137,7 +137,7 @@ Usa Docker Desktop y un entorno Bash como WSL2, luego ejecuta el installer de un
 
 **Despliegues remotos**
 
-Todas las configuraciones Compose (fuente, producción y estable) linkean frontend y API a `127.0.0.1` por defecto. Para acceso remoto, usa un túnel SSH (`ssh -N -L 3000:127.0.0.1:3000 user@your-server`, luego abre `http://127.0.0.1:3000`) o un reverse proxy HTTPS autenticado. Para HTTPS con certificados automáticos, añade el overlay `docker-compose.https.yml` (mira [Acceso remoto, HTTPS y setup first-run](docs/getting-started/https.md)). Crear la primera cuenta (owner) requiere el token de setup impreso en el log del servidor (`docker compose logs nofx | grep "Setup token"`) o el `NOFX_SETUP_TOKEN` que configuraste, así una instancia no puede reclamarse solo alcanzándola.
+Todas las configuraciones Compose (fuente, producción y estable) vinculan frontend y API a y la API a `127.0.0.1` por defecto. Para acceso remoto, usa un túnel SSH (`ssh -N -L 3000:127.0.0.1:3000 user@your-server`, luego abre `http://127.0.0.1:3000`) o un reverse proxy HTTPS autenticado. Para HTTPS con certificados automáticos, añade el overlay `docker-compose.https.yml` (mira [Acceso remoto, HTTPS y setup first-run](docs/getting-started/https.md)). Crear la primera cuenta (owner) requiere el token de setup impreso en el log del servidor (`docker compose logs nofx | grep "Setup token"`) o el `NOFX_SETUP_TOKEN` que configuraste, así una instancia no puede reclamarse solo alcanzándola.
 
 El servidor Go nativo también usa `127.0.0.1` por defecto (`NOFX_API_BIND_ADDRESS`). Docker escucha explícitamente en su interfaz interna para que el proxy del frontend lo alcance; `NOFX_BIND_ADDRESS` controla independientemente los puertos publicados en el host.
 
@@ -173,13 +173,13 @@ Frontier y Autopilot reusan modelos configurados en NOFX. [Claw402](https://claw
 
 Los precios y velas del exchange vienen del venue elegido. AI500 y las analíticas de holders soportadas usan rutas Claw402 de pago. La disponibilidad de datos depende del mercado y proveedor: un dataset de holders de Hyperliquid no sustituye datos de Binance, OKX o Bitget. El stream de actividad muestra lecturas de datos y progreso de planificación.
 
-Comisiones de IA, comisiones de datos de pago y fondos de trading del exchange son separados. Las peticiones de modelo pueden incurcar cargos aunque no se placed trade.
+Comisiones de IA, comisiones de datos de pago y fondos de trading del exchange son separados. Las peticiones de modelo pueden puede generar cargos aunque no se se ejecute un trade.
 
 ## Exchanges
 
 Frontier expone actualmente Binance, Hyperliquid, OKX y Bitget. El runtime NOFX más amplio incluye también Bybit, Gate, KuCoin, Aster y Lighter. Los productos disponibles, tipos de orden y permisos de cuenta dependen del exchange.
 
-Los enlaces abajo son enlaces de registro de partners que soporte el desarrollo. Las ofertas de fee las fija cada exchange.
+Los enlaces abajo son enlaces de registro de partners que apoyan el desarrollo. Las ofertas de fee las fija cada exchange.
 
 | Exchange | Estado | Enlace de partner |
 | :---- | :----: | :---- |
@@ -199,7 +199,7 @@ Los planes y decisiones de estrategia usan los adapters de exchange NOFX existen
 
 - **Órdenes revisables.** Frontier muestra cuenta, sizing, entrada y salida antes de la aprobación. Autopilot sigue su estrategia configurada y límites del runtime.
 - **Sizing consciente de cuenta.** Frontier usa el apalancamiento seleccionado y el margen disponible actual, con costes de ejecución reservados. Cantidad, tick size y límites del venue siguen aplicando.
-- **Salidas lado exchange.** El runtime placed órdenes stop-loss y take-profit soportadas a medida que se observan fills. Entrada y protección no son atómicas; inspecciona el exchange si la protección falla.
+- **Salidas lado exchange.** El runtime ordena stop-loss y take-profit soportadas a medida que se observan fills. Entrada y protección no son atómicas; inspecciona el exchange si la protección falla.
 - **Reconciliación de órdenes.** Resultados de envío inciertos se comprueban contra el exchange en vez de reenviarse a ciegas. Ejecuciones no resueltas pueden pausar más entradas.
 - **Configuración local.** Las credenciales del exchange se guardan cifradas por el servidor NOFX. Tu instalación también contiene material de firma, así protege sus archivos y backups.
 
@@ -259,7 +259,7 @@ https://github.com/user-attachments/assets/3310f495-14c5-4586-a1cc-3d32e44aa505
 
 Código, documentación, traducciones y reportes de bugs son bienvenidos — mira la [Guía de Contribución](CONTRIBUTING.md), el [Código de Conducta](CODE_OF_CONDUCT.md) y la [Política de Seguridad](SECURITY.md).
 
-NOFX rastrea contribuciones significativas e intends premiar a contribuidores a medida que el ecosistema crece. Los issues prioritarios llevan mayor peso.
+NOFX rastrea contribuciones significativas e tiene la intención de premiar a contribuidores a medida que el ecosistema crece. Los issues prioritarios llevan mayor peso.
 
 | Contribución | Peso |
 | :---------------- | :----: |

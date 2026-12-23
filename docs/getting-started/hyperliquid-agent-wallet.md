@@ -1,5 +1,7 @@
 # Hyperliquid Agent Wallet Setup Guide
 
+**Language:** [English](hyperliquid-agent-wallet.md) | [中文](hyperliquid-agent-wallet.zh-CN.md)
+
 This guide explains how to create and configure an Agent Wallet for secure trading on Hyperliquid.
 
 ## Why Use Agent Wallet?

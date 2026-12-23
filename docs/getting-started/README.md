@@ -59,6 +59,13 @@ Before starting, ensure you have:
 
 ---
 
+## 🔐 DEX Wallet Setup Guides
+
+- **English:** [Aster DEX](aster-api-wallet.md) | [Hyperliquid Agent Wallet](hyperliquid-agent-wallet.md)
+- **中文:** [Aster DEX](aster-api-wallet.zh-CN.md) | [Hyperliquid 代理钱包](hyperliquid-agent-wallet.zh-CN.md)
+
+---
+
 ## 📚 Next Steps
 
 After deployment:

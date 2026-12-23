@@ -108,17 +108,34 @@ func parseKline(kr KlineResponse) (Kline, error) {
 	}
 
 	// Parse each field
+	var err error
 	kline.OpenTime = int64(kr[0].(float64))
-	kline.Open, _ = strconv.ParseFloat(kr[1].(string), 64)
-	kline.High, _ = strconv.ParseFloat(kr[2].(string), 64)
-	kline.Low, _ = strconv.ParseFloat(kr[3].(string), 64)
-	kline.Close, _ = strconv.ParseFloat(kr[4].(string), 64)
-	kline.Volume, _ = strconv.ParseFloat(kr[5].(string), 64)
+	if kline.Open, err = strconv.ParseFloat(kr[1].(string), 64); err != nil {
+		return kline, fmt.Errorf("parse kline open: %w", err)
+	}
+	if kline.High, err = strconv.ParseFloat(kr[2].(string), 64); err != nil {
+		return kline, fmt.Errorf("parse kline high: %w", err)
+	}
+	if kline.Low, err = strconv.ParseFloat(kr[3].(string), 64); err != nil {
+		return kline, fmt.Errorf("parse kline low: %w", err)
+	}
+	if kline.Close, err = strconv.ParseFloat(kr[4].(string), 64); err != nil {
+		return kline, fmt.Errorf("parse kline close: %w", err)
+	}
+	if kline.Volume, err = strconv.ParseFloat(kr[5].(string), 64); err != nil {
+		return kline, fmt.Errorf("parse kline volume: %w", err)
+	}
 	kline.CloseTime = int64(kr[6].(float64))
-	kline.QuoteVolume, _ = strconv.ParseFloat(kr[7].(string), 64)
+	if kline.QuoteVolume, err = strconv.ParseFloat(kr[7].(string), 64); err != nil {
+		return kline, fmt.Errorf("parse kline quoteVolume: %w", err)
+	}
 	kline.Trades = int(kr[8].(float64))
-	kline.TakerBuyBaseVolume, _ = strconv.ParseFloat(kr[9].(string), 64)
-	kline.TakerBuyQuoteVolume, _ = strconv.ParseFloat(kr[10].(string), 64)
+	if kline.TakerBuyBaseVolume, err = strconv.ParseFloat(kr[9].(string), 64); err != nil {
+		return kline, fmt.Errorf("parse kline takerBuyBaseVolume: %w", err)
+	}
+	if kline.TakerBuyQuoteVolume, err = strconv.ParseFloat(kr[10].(string), 64); err != nil {
+		return kline, fmt.Errorf("parse kline takerBuyQuoteVolume: %w", err)
+	}
 
 	return kline, nil
 }

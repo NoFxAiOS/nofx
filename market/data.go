@@ -341,7 +341,10 @@ func getFundingRate(symbol string) (float64, error) {
 		return 0, err
 	}
 
-	rate, _ := strconv.ParseFloat(result.LastFundingRate, 64)
+	rate, err := strconv.ParseFloat(result.LastFundingRate, 64)
+	if err != nil {
+		return 0, fmt.Errorf("parse lastFundingRate: %w", err)
+	}
 
 	// Update cache
 	fundingRateMap.Store(symbol, &FundingRateCache{

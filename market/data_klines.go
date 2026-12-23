@@ -132,11 +132,26 @@ func getKlinesFromHyperliquid(symbol, interval string, limit int) ([]Kline, erro
 	// Convert to market.Kline format
 	klines := make([]Kline, len(candles))
 	for i, c := range candles {
-		open, _ := strconv.ParseFloat(c.Open, 64)
-		high, _ := strconv.ParseFloat(c.High, 64)
-		low, _ := strconv.ParseFloat(c.Low, 64)
-		closePrice, _ := strconv.ParseFloat(c.Close, 64)
-		volume, _ := strconv.ParseFloat(c.Volume, 64)
+		open, err := strconv.ParseFloat(c.Open, 64)
+		if err != nil {
+			return nil, fmt.Errorf("parse hyperliquid candle %d open: %w", i, err)
+		}
+		high, err := strconv.ParseFloat(c.High, 64)
+		if err != nil {
+			return nil, fmt.Errorf("parse hyperliquid candle %d high: %w", i, err)
+		}
+		low, err := strconv.ParseFloat(c.Low, 64)
+		if err != nil {
+			return nil, fmt.Errorf("parse hyperliquid candle %d low: %w", i, err)
+		}
+		closePrice, err := strconv.ParseFloat(c.Close, 64)
+		if err != nil {
+			return nil, fmt.Errorf("parse hyperliquid candle %d close: %w", i, err)
+		}
+		volume, err := strconv.ParseFloat(c.Volume, 64)
+		if err != nil {
+			return nil, fmt.Errorf("parse hyperliquid candle %d volume: %w", i, err)
+		}
 
 		klines[i] = Kline{
 			OpenTime:  c.OpenTime,

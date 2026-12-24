@@ -14,6 +14,7 @@ Comprehensive guides to help you use NOFX effectively.
 |-------|-------------|--------|
 | [FAQ (English)](faq.en.md) | Frequently asked questions | ✅ Available |
 | [FAQ (中文)](faq.zh-CN.md) | 常见问题解答 | ✅ Available |
+| [AI Model & Cost Control](ai-model-cost-control.md) | Choose a provider and control AI-model spend | ✅ Available |
 | Configuration Guide | Advanced settings and options | 🚧 Coming Soon |
 | Trading Strategies | AI trading strategy examples | 🚧 Coming Soon |
 

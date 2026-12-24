@@ -12,6 +12,7 @@
 
 | 指南 | 描述 | 状态 |
 |------|------|------|
+| [故障排除与报告指南](issue-reporting.zh-CN.md) | 提交可复现的问题报告 | ✅ 可用 |
 | [FAQ (中文)](faq.zh-CN.md) | 常见问题解答 | ✅ 可用 |
 | [FAQ (English)](faq.en.md) | Frequently asked questions | ✅ 可用 |
 | 配置指南 | 高级设置和选项 | 🚧 即将推出 |

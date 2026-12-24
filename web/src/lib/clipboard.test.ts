@@ -90,8 +90,11 @@ describe('copyWithToast', () => {
 
     expect(result).toBe(false)
     expect(notify.error).toHaveBeenCalledWith('Copy failed')
+    expect(notify.success).not.toHaveBeenCalled()
     expect(appendChildSpy).toHaveBeenCalled()
     expect(removeChildSpy).toHaveBeenCalled()
+    // No textarea should be left behind in the DOM
+    expect(document.body.querySelectorAll('textarea').length).toBe(0)
   })
 
   it('should return false and show error toast when execCommand throws', async () => {
@@ -106,7 +109,25 @@ describe('copyWithToast', () => {
 
     expect(result).toBe(false)
     expect(notify.error).toHaveBeenCalledWith('Copy failed')
+    expect(notify.success).not.toHaveBeenCalled()
     expect(appendChildSpy).toHaveBeenCalled()
     expect(removeChildSpy).toHaveBeenCalled()
+    // No textarea should be left behind in the DOM
+    expect(document.body.querySelectorAll('textarea').length).toBe(0)
+  })
+
+  it('should not leak the textarea when appendChild throws', async () => {
+    // @ts-ignore
+    document.execCommand.mockReturnValue(true)
+    vi.spyOn(document.body, 'appendChild').mockImplementation(() => {
+      throw new Error('append failed')
+    })
+
+    const result = await copyWithToast('hello append failure')
+
+    expect(result).toBe(false)
+    expect(notify.error).toHaveBeenCalledWith('Copy failed')
+    expect(notify.success).not.toHaveBeenCalled()
+    expect(document.body.querySelectorAll('textarea').length).toBe(0)
   })
 })

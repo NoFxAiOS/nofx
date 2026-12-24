@@ -30,6 +30,7 @@ describe('copyWithToast', () => {
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
     if (typeof navigator !== 'undefined') {
       Object.defineProperty(navigator, 'clipboard', {
         value: originalClipboard,
@@ -37,9 +38,8 @@ describe('copyWithToast', () => {
       })
     }
     if (typeof document !== 'undefined') {
-      document.execCommand = originalExecCommand as any
+      document.execCommand = originalExecCommand as typeof document.execCommand
     }
-    vi.restoreAllMocks()
   })
 
   it('should use navigator.clipboard.writeText when available', async () => {
@@ -57,9 +57,8 @@ describe('copyWithToast', () => {
   })
 
   it('should use execCommand fallback when navigator.clipboard is unavailable', async () => {
-    // @ts-ignore
-    document.execCommand.mockReturnValue(true)
-    
+    vi.mocked(document.execCommand).mockReturnValue(true)
+
     const mockTextarea = document.createElement('textarea')
     const selectSpy = vi.spyOn(mockTextarea, 'select')
     const setSelectionRangeSpy = vi.spyOn(mockTextarea, 'setSelectionRange')
@@ -81,8 +80,7 @@ describe('copyWithToast', () => {
   })
 
   it('should return false and show error toast when execCommand returns false', async () => {
-    // @ts-ignore
-    document.execCommand.mockReturnValue(false)
+    vi.mocked(document.execCommand).mockReturnValue(false)
     const appendChildSpy = vi.spyOn(document.body, 'appendChild')
     const removeChildSpy = vi.spyOn(document.body, 'removeChild')
 
@@ -98,8 +96,7 @@ describe('copyWithToast', () => {
   })
 
   it('should return false and show error toast when execCommand throws', async () => {
-    // @ts-ignore
-    document.execCommand.mockImplementation(() => {
+    vi.mocked(document.execCommand).mockImplementation(() => {
       throw new Error('unexpected error')
     })
     const appendChildSpy = vi.spyOn(document.body, 'appendChild')
@@ -117,8 +114,7 @@ describe('copyWithToast', () => {
   })
 
   it('should not leak the textarea when appendChild throws', async () => {
-    // @ts-ignore
-    document.execCommand.mockReturnValue(true)
+    vi.mocked(document.execCommand).mockReturnValue(true)
     vi.spyOn(document.body, 'appendChild').mockImplementation(() => {
       throw new Error('append failed')
     })

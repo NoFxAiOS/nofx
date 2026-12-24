@@ -564,6 +564,9 @@ func IsXyzDexAsset(symbol string) bool {
 			break
 		}
 	}
+	// The suffix is often preceded by a separator ("EUR-USD" → "EUR-").
+	// Trim trailing separators so the map lookup sees the clean ticker.
+	base = strings.TrimRight(base, "-_")
 	return xyzDexAssets[base] || hyperliquid.IsXYZAsset(base)
 }
 
@@ -576,21 +579,62 @@ func Normalize(symbol string) string {
 		return hyperliquid.FormatCoinForAPI(symbol)
 	}
 
-	// Check if this is an xyz dex asset
-	if IsXyzDexAsset(symbol) {
-		return hyperliquid.FormatCoinForAPI(symbol)
+	// Remove exchange-specific separators (Gate uses BTC_USDT, OKX uses
+	// BTC-USDT-SWAP) BEFORE the xyz heuristic so the lookup sees a
+	// canonical ticker on the first pass.
+	canonical := symbol
+	canonical = strings.ReplaceAll(canonical, "_", "")
+	canonical = strings.ReplaceAll(canonical, "-SWAP", "")
+	canonical = strings.ReplaceAll(canonical, "-", "")
+
+	// Check if this is an xyz dex asset.
+	if IsXyzDexAsset(canonical) {
+		// Option B: pass a canonicalized symbol to FormatCoinForAPI.
+		//
+		// FormatCoinForAPI natively understands the "-USDC" suffix and the
+		// already-prefixed "xyz:" form, but not "-USD" or "_USD": it strips
+		// the suffix and leaves the separator behind ("EUR-USD" → "EUR-").
+		// Try the original symbol first (preserves alias handling such as
+		// SAMSUNG → SMSN); if the result is mangled, retry with the
+		// canonical "-USDC" form, then fall back to an explicit "xyz:"
+		// prefix as a last resort.
+		result := hyperliquid.FormatCoinForAPI(symbol)
+		if isMangledXYZResult(result) {
+			base := stripQuoteSuffix(canonical)
+			result = hyperliquid.FormatCoinForAPI(base + "-USDC")
+			if isMangledXYZResult(result) {
+				result = "xyz:" + base
+			}
+		}
+		return result
 	}
 
-	// Remove exchange-specific separators (Gate uses BTC_USDT, OKX uses BTC-USDT-SWAP)
-	symbol = strings.ReplaceAll(symbol, "_", "")
-	symbol = strings.ReplaceAll(symbol, "-SWAP", "")
-	symbol = strings.ReplaceAll(symbol, "-", "")
-
-	// For regular crypto assets
-	if strings.HasSuffix(symbol, "USDT") {
-		return symbol
+	// For regular crypto assets.
+	if strings.HasSuffix(canonical, "USDT") {
+		return canonical
 	}
-	return symbol + "USDT"
+	return canonical + "USDT"
+}
+
+// isMangledXYZResult reports whether FormatCoinForAPI returned a broken
+// symbol — empty, or with a stray trailing separator left over from a
+// quote suffix it could not strip ("EUR-USD" → "EUR-").
+func isMangledXYZResult(s string) bool {
+	if s == "" {
+		return true
+	}
+	return strings.HasSuffix(s, "-") || strings.HasSuffix(s, "_")
+}
+
+// stripQuoteSuffix removes the trailing quote currency from an already
+// canonicalized symbol (separators already removed).
+func stripQuoteSuffix(symbol string) string {
+	for _, suffix := range []string{"USDT", "USDC", "USD"} {
+		if strings.HasSuffix(symbol, suffix) {
+			return strings.TrimSuffix(symbol, suffix)
+		}
+	}
+	return symbol
 }
 
 // parseFloat parses float value

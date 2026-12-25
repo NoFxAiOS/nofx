@@ -22,7 +22,8 @@
   <a href="docs/i18n/ko/README.md">한국어</a> ·
   <a href="docs/i18n/ru/README.md">Русский</a> ·
   <a href="docs/i18n/uk/README.md">Українська</a> ·
-  <a href="docs/i18n/vi/README.md">Tiếng Việt</a>
+<a href="docs/i18n/vi/README.md">Tiếng Việt</a> ·
+  <a href="docs/i18n/id/README.md">Bahasa Indonesia</a>
 </p>
 
 NOFX is an open-source trading system you run on your own machine. Use **Frontier** to work through a trade with AI, compare entries on a chart and approve the order yourself. Use **Autopilot** to run a strategy continuously. Both use your configured models and exchange accounts.

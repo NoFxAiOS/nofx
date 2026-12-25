@@ -411,6 +411,39 @@ func fixMissingQuotes(jsonStr string) string {
 	return jsonStr
 }
 
+// stripJSONStrings removes the content of all JSON string literals from s,
+// replacing each string value with an empty placeholder "". This allows
+// structural checks (e.g. for ~ or thousand-separator commas) to ignore
+// characters that appear inside string values like "reasoning" text.
+func stripJSONStrings(s string) string {
+	var b strings.Builder
+	b.Grow(len(s))
+	i := 0
+	for i < len(s) {
+		if s[i] == '"' {
+			// Start of a JSON string literal
+			b.WriteByte('"')
+			i++
+			for i < len(s) {
+				if s[i] == '\\' && i+1 < len(s) {
+					i += 2 // skip escaped character
+					continue
+				}
+				if s[i] == '"' {
+					i++
+					break
+				}
+				i++
+			}
+			b.WriteByte('"')
+		} else {
+			b.WriteByte(s[i])
+			i++
+		}
+	}
+	return b.String()
+}
+
 func validateJSONFormat(jsonStr string) error {
 	trimmed := strings.TrimSpace(jsonStr)
 
@@ -421,17 +454,21 @@ func validateJSONFormat(jsonStr string) error {
 		return fmt.Errorf("JSON must start with [{ (whitespace allowed), actual: %s", trimmed[:min(20, len(trimmed))])
 	}
 
-	if strings.Contains(jsonStr, "~") {
+	// Strip string literals before checking for invalid patterns
+	// This allows ~ and thousand separators in string values like "reasoning"
+	structural := stripJSONStrings(jsonStr)
+
+	if strings.Contains(structural, "~") {
 		return fmt.Errorf("JSON cannot contain range symbol ~, all numbers must be precise single values")
 	}
 
-	for i := 0; i < len(jsonStr)-4; i++ {
-		if jsonStr[i] >= '0' && jsonStr[i] <= '9' &&
-			jsonStr[i+1] == ',' &&
-			jsonStr[i+2] >= '0' && jsonStr[i+2] <= '9' &&
-			jsonStr[i+3] >= '0' && jsonStr[i+3] <= '9' &&
-			jsonStr[i+4] >= '0' && jsonStr[i+4] <= '9' {
-			return fmt.Errorf("JSON numbers cannot contain thousand separator comma, found: %s", jsonStr[i:min(i+10, len(jsonStr))])
+	for i := 0; i < len(structural)-4; i++ {
+		if structural[i] >= '0' && structural[i] <= '9' &&
+			structural[i+1] == ',' &&
+			structural[i+2] >= '0' && structural[i+2] <= '9' &&
+			structural[i+3] >= '0' && structural[i+3] <= '9' &&
+			structural[i+4] >= '0' && structural[i+4] <= '9' {
+			return fmt.Errorf("JSON numbers cannot contain thousand separator comma, found: %s", structural[i:min(i+10, len(structural))])
 		}
 	}
 

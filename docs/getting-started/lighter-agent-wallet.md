@@ -1,5 +1,7 @@
 # Lighter Agent Wallet Setup Guide
 
+**Language:** [English](lighter-agent-wallet.md) | [中文](lighter-agent-wallet.zh-CN.md)
+
 This guide explains how to create and configure an Agent Wallet for secure trading on Lighter.
 
 ## Why Use Agent Wallet?

@@ -501,6 +501,44 @@ func TestIsStaleData_EmptyKlines(t *testing.T) {
 	}
 }
 
+// TestIsStaleData_ZeroClosePrice: a zero close (feed glitch / delisting
+// placeholder) must be treated as stale. Before the guard, 0/0 produced
+// NaN, NaN > tolerance is false, and with normal volume the window was
+// reported as healthy.
+func TestIsStaleData_ZeroClosePrice(t *testing.T) {
+	klines := []Kline{
+		{Close: 0, Volume: 1000},
+		{Close: 0, Volume: 1200},
+		{Close: 0, Volume: 900},
+		{Close: 0, Volume: 1100},
+		{Close: 0, Volume: 950},
+	}
+	if !isStaleData(klines, "DELISTEDUSDT") {
+		t.Error("Expected true for zero close prices, got false")
+	}
+}
+
+// TestIsStaleData_InvalidClosePrice covers negative, NaN and +Inf closes
+// anywhere in the window, not only in the first position.
+func TestIsStaleData_InvalidClosePrice(t *testing.T) {
+	for name, bad := range map[string]float64{
+		"negative": -1,
+		"nan":      math.NaN(),
+		"inf":      math.Inf(1),
+	} {
+		klines := []Kline{
+			{Close: 100.0, Volume: 1000},
+			{Close: 100.1, Volume: 1000},
+			{Close: bad, Volume: 1000},
+			{Close: 100.0, Volume: 1000},
+			{Close: 100.2, Volume: 1000},
+		}
+		if !isStaleData(klines, "TESTUSDT") {
+			t.Errorf("Expected true for %s close price, got false", name)
+		}
+	}
+}
+
 func TestCalculateDonchian(t *testing.T) {
 	// Create test klines with known high/low values
 	klines := []Kline{

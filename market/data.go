@@ -673,6 +673,17 @@ func isStaleData(klines []Kline, symbol string) bool {
 	recentKlines := klines[len(klines)-stalePriceThreshold:]
 	firstPrice := recentKlines[0].Close
 
+	// A non-positive or non-finite close price means the feed itself is
+	// broken (glitch, delisting, placeholder zeros). Dividing by it would
+	// produce NaN/+Inf and silently disable the freeze check below, so
+	// treat the window as stale instead of normal.
+	for _, k := range recentKlines {
+		if k.Close <= 0 || math.IsNaN(k.Close) || math.IsInf(k.Close, 0) {
+			logger.Infof("⚠️  %s stale data confirmed: invalid close price %v", symbol, k.Close)
+			return true
+		}
+	}
+
 	// Check if all prices are within tolerance
 	for i := 1; i < len(recentKlines); i++ {
 		priceDiff := math.Abs(recentKlines[i].Close-firstPrice) / firstPrice

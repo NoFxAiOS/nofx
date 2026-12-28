@@ -293,9 +293,11 @@ class Simulator:
             if mtm <= 0:
                 return self._metrics(equity, trades, curve, bankrupt=True)
 
+        final_cycle_id, final_ts, _ = cycles[-1]
         for pos in list(positions.values()):
-            close_position(pos, pos.last_price or pos.entry,
-                           cycles[-1][1], "end_of_data")
+            price = self.price_at(pos.symbol, final_cycle_id, final_ts)
+            close_position(pos, price or pos.last_price or pos.entry,
+                           final_ts, "end_of_data")
         curve.append((cycles[-1][1], equity))
         return self._metrics(equity, trades, curve, bankrupt=False)
 

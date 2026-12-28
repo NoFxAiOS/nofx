@@ -19,11 +19,17 @@
 - ✅ 易于更新和管理
 - ✅ 隔离环境
 
-**快速开始：**
+**快速开始（一行安装器）：**
 ```bash
-cp config.json.example config.json
-./scripts/start.sh start --build
+curl -fsSL https://raw.githubusercontent.com/NoFxAiOS/nofx/main/install.sh | bash
 ```
+
+**或从源码克隆：**
+```bash
+./start.sh start --build
+```
+
+**本目录的交易所配置指南：** [binance-api.md](binance-api.md) · [bybit-api.md](bybit-api.md) · [okx-api.md](okx-api.md) · [aster-api-wallet.md](aster-api-wallet.md) · [hyperliquid-agent-wallet.md](hyperliquid-agent-wallet.md) · [lighter-agent-wallet.md](lighter-agent-wallet.md)
 
 ---
 

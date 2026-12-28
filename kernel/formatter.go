@@ -114,9 +114,13 @@ func formatAccountZH(ctx *Context) string {
 	acc := ctx.Account
 	var sb strings.Builder
 
+	balancePct := 0.0
+	if acc.TotalEquity > 0 {
+		balancePct = (acc.AvailableBalance / acc.TotalEquity) * 100
+	}
 	sb.WriteString("## Account Status\n\n")
 	sb.WriteString(fmt.Sprintf("Total Equity: %.2f USDT | ", acc.TotalEquity))
-	sb.WriteString(fmt.Sprintf("Available Balance: %.2f USDT (%.1f%%) | ", acc.AvailableBalance, (acc.AvailableBalance/acc.TotalEquity)*100))
+	sb.WriteString(fmt.Sprintf("Available Balance: %.2f USDT (%.1f%%) | ", acc.AvailableBalance, balancePct))
 	sb.WriteString(fmt.Sprintf("Total PnL: %+.2f%% | ", acc.TotalPnLPct))
 	sb.WriteString(fmt.Sprintf("Margin Usage: %.1f%% | ", acc.MarginUsedPct))
 	sb.WriteString(fmt.Sprintf("Position Count: %d\n\n", acc.PositionCount))
@@ -382,9 +386,13 @@ func formatAccountEN(ctx *Context) string {
 	acc := ctx.Account
 	var sb strings.Builder
 
+	balancePct := 0.0
+	if acc.TotalEquity > 0 {
+		balancePct = (acc.AvailableBalance / acc.TotalEquity) * 100
+	}
 	sb.WriteString("## Account Status\n\n")
 	sb.WriteString(fmt.Sprintf("Total Equity: %.2f USDT | ", acc.TotalEquity))
-	sb.WriteString(fmt.Sprintf("Available Balance: %.2f USDT (%.1f%%) | ", acc.AvailableBalance, (acc.AvailableBalance/acc.TotalEquity)*100))
+	sb.WriteString(fmt.Sprintf("Available Balance: %.2f USDT (%.1f%%) | ", acc.AvailableBalance, balancePct))
 	sb.WriteString(fmt.Sprintf("Total PnL: %+.2f%% | ", acc.TotalPnLPct))
 	sb.WriteString(fmt.Sprintf("Margin Usage: %.1f%% | ", acc.MarginUsedPct))
 	sb.WriteString(fmt.Sprintf("Positions: %d\n\n", acc.PositionCount))

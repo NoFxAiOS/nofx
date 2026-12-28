@@ -14,7 +14,7 @@ export function FAQLayout() {
   const filteredCategories = useMemo(() => {
     if (!searchTerm.trim()) return faqCategories
 
-    const term = searchTerm.toLowerCase()
+    const term = searchTerm.trim().toLowerCase()
     const filtered: FAQCategory[] = []
     faqCategories.forEach((category) => {
       const matchingItems = category.items.filter((item) =>
@@ -90,7 +90,7 @@ export function FAQLayout() {
             ) : (
               <div className="rounded-xl border border-nofx-gold/20 bg-nofx-bg-lighter py-16 text-center">
                 <p className="font-sans text-sm text-nofx-text-muted">
-                  No matching questions for “{searchTerm}”.
+                  No matching questions for "{searchTerm}".
                 </p>
                 <button
                   onClick={() => setSearchTerm('')}

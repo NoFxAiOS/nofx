@@ -14,6 +14,8 @@
 |------|------|------|
 | [FAQ (中文)](faq.zh-CN.md) | 常见问题解答 | ✅ 可用 |
 | [FAQ (English)](faq.en.md) | Frequently asked questions | ✅ 可用 |
+| [故障排除 (中文)](TROUBLESHOOTING.zh-CN.md) | 常见故障排查步骤 | ✅ 可用 |
+| [问题报告指南 (中文)](issue-reporting.zh-CN.md) | 如何准备脱敏、可复现的 Issue 报告 | ✅ 可用 |
 | 配置指南 | 高级设置和选项 | 🚧 即将推出 |
 | 交易策略 | AI 交易策略示例 | 🚧 即将推出 |
 
@@ -122,6 +124,8 @@ sudo apt-get install libta-lib0-dev
 - [社区](../community/README.md) - 贡献和悬赏
 - [FAQ 中文](faq.zh-CN.md) - 常见问题
 - [FAQ English](faq.en.md) - Common questions
+- [故障排除 (中文)](TROUBLESHOOTING.zh-CN.md) - 常见故障排查步骤
+- [问题报告指南 (中文)](issue-reporting.zh-CN.md) - 准备脱敏、可复现的 Issue 报告
 
 ---
 

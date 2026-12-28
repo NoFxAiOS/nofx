@@ -1,5 +1,7 @@
 # Binance API Setup Guide
 
+**Language:** [English](binance-api.md) | [中文](binance-api.zh-CN.md)
+
 This guide explains how to create and configure Binance API keys for use with NOFX.
 
 ## Create API Key

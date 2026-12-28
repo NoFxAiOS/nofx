@@ -1,5 +1,7 @@
 # OKX API Setup Guide
 
+**Language:** [English](okx-api.md) | [中文](okx-api.zh-CN.md)
+
 This guide explains how to create and configure OKX API keys for use with NOFX.
 
 ## Create API Key

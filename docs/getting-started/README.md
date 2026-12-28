@@ -44,6 +44,13 @@ Use custom AI models or third-party OpenAI-compatible APIs:
 
 ---
 
+## 🏦 Exchange API Setup Guides
+
+- **English:** [OKX](okx-api.md) | [Binance](binance-api.md) | [Bybit](bybit-api.md)
+- **中文:** [OKX](okx-api.zh-CN.md) | [Binance](binance-api.zh-CN.md) | [Bybit](bybit-api.zh-CN.md)
+
+---
+
 ## 🔑 Prerequisites
 
 Before starting, ensure you have:

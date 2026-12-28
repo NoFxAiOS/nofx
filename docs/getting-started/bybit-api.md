@@ -1,5 +1,7 @@
 # Bybit API Setup Guide
 
+**Language:** [English](bybit-api.md) | [中文](bybit-api.zh-CN.md)
+
 This guide explains how to create and configure Bybit API keys for use with NOFX.
 
 ## Create API Key

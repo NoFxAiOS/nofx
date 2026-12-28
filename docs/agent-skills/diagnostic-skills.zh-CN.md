@@ -1,3 +1,5 @@
+[English](diagnostic-skills.en.md) | 简体中文
+
 # NOFXi 诊断与配置 Skills（第一批）
 
 这份文档用于沉淀交易智能助手的第一批高频诊断与配置 skill。

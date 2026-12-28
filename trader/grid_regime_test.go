@@ -1,6 +1,7 @@
 package trader
 
 import (
+	"math"
 	"nofx/market"
 	"testing"
 )
@@ -64,6 +65,126 @@ func TestDetectBoxBreakout(t *testing.T) {
 	level, direction = detectBoxBreakout(box)
 	if level != market.BreakoutLong || direction != "up" {
 		t.Errorf("Expected long breakout up, got %v %v", level, direction)
+	}
+}
+
+func TestDetectBoxBreakoutRejectsInvalidData(t *testing.T) {
+	healthy := func() *market.BoxData {
+		return &market.BoxData{
+			ShortUpper: 100, ShortLower: 90,
+			MidUpper: 105, MidLower: 85,
+			LongUpper: 110, LongLower: 80,
+			CurrentPrice: 95,
+		}
+	}
+
+	tests := []struct {
+		name    string
+		box     *market.BoxData
+		level   market.BreakoutLevel
+		dirWant string
+	}{
+		{"nil box", nil, market.BreakoutNone, ""},
+		{"zero price", func() *market.BoxData { b := healthy(); b.CurrentPrice = 0; return b }(),
+			market.BreakoutNone, ""},
+		{"negative price", func() *market.BoxData { b := healthy(); b.CurrentPrice = -1; return b }(),
+			market.BreakoutNone, ""},
+		{"nan price", func() *market.BoxData { b := healthy(); b.CurrentPrice = math.NaN(); return b }(),
+			market.BreakoutNone, ""},
+		{"+inf price", func() *market.BoxData { b := healthy(); b.CurrentPrice = math.Inf(1); return b }(),
+			market.BreakoutNone, ""},
+		{"-inf price", func() *market.BoxData { b := healthy(); b.CurrentPrice = math.Inf(-1); return b }(),
+			market.BreakoutNone, ""},
+		{"inf bound", func() *market.BoxData {
+			b := healthy()
+			b.LongUpper, b.CurrentPrice = math.Inf(1), 112
+			return b
+		}(), market.BreakoutMid, "up"},
+		{"all bounds uninitialized", &market.BoxData{CurrentPrice: 95}, market.BreakoutNone, ""},
+		{"long tier zero, mid valid", func() *market.BoxData {
+			b := healthy()
+			b.LongUpper, b.LongLower, b.CurrentPrice = 0, 0, 112
+			return b
+		}(), market.BreakoutMid, "up"},
+		{"inverted long bounds skipped", func() *market.BoxData {
+			b := healthy()
+			b.LongUpper, b.LongLower, b.CurrentPrice = 80, 110, 112
+			return b
+		}(), market.BreakoutMid, "up"},
+		{"inverted short bounds skipped", func() *market.BoxData {
+			b := healthy()
+			b.ShortUpper, b.ShortLower, b.CurrentPrice = 90, 100, 89
+			return b
+		}(), market.BreakoutNone, ""},
+		{"equal bounds never fire", func() *market.BoxData {
+			b := healthy()
+			b.ShortUpper, b.ShortLower, b.MidUpper, b.MidLower, b.LongUpper, b.LongLower = 100, 100, 100, 100, 100, 100
+			b.CurrentPrice = 100.5
+			return b
+		}(), market.BreakoutNone, ""},
+		{"healthy breakout unchanged", func() *market.BoxData {
+			b := healthy()
+			b.CurrentPrice = 112
+			return b
+		}(), market.BreakoutLong, "up"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			level, dir := detectBoxBreakout(tt.box)
+			if level != tt.level || dir != tt.dirWant {
+				t.Errorf("%s: got (%v, %q), want (%v, %q)", tt.name, level, dir, tt.level, tt.dirWant)
+			}
+		})
+	}
+}
+
+// Guarding detectBoxBreakout must not create a false CloseAll path:
+// an invalid box has to resolve to BreakoutNone, never BreakoutLong.
+func TestInvalidBoxDataDoesNotLiquidate(t *testing.T) {
+	box := &market.BoxData{CurrentPrice: 0}
+	if lvl, _ := detectBoxBreakout(box); lvl == market.BreakoutLong {
+		t.Fatalf("malformed box reported BreakoutLong, which maps to CloseAll")
+	}
+	state := &BreakoutState{}
+	for i := 0; i < BreakoutConfirmRequired+1; i++ {
+		lvl, dir := detectBoxBreakout(box)
+		if confirmBreakout(state, lvl, dir) {
+			t.Fatalf("breakout confirmed on malformed data at candle %d", i)
+		}
+	}
+}
+
+func TestRecoveryGuardsRejectInvalidShortBox(t *testing.T) {
+	zeroed := &market.BoxData{CurrentPrice: 0, ShortUpper: 0, ShortLower: 0}
+	if got := determineRecoveryDirection(0, zeroed, market.GridDirectionLong); got != market.GridDirectionLong {
+		t.Errorf("zeroed short box changed direction: got %v, want unchanged", got)
+	}
+	if shouldRecoverDirection(zeroed, market.GridDirectionLong) {
+		t.Errorf("zeroed short box reported the price as inside the box")
+	}
+
+	if got := determineRecoveryDirection(0, nil, market.GridDirectionShort); got != market.GridDirectionShort {
+		t.Errorf("nil box changed direction: got %v", got)
+	}
+	if shouldRecoverDirection(nil, market.GridDirectionShort) {
+		t.Errorf("nil box reported recovery")
+	}
+
+	inf := &market.BoxData{ShortUpper: 100, ShortLower: 90, CurrentPrice: math.Inf(1)}
+	if shouldRecoverDirection(inf, market.GridDirectionLong) {
+		t.Errorf("inf price reported recovery")
+	}
+	if got := determineRecoveryDirection(math.Inf(1), inf, market.GridDirectionLong); got != market.GridDirectionLong {
+		t.Errorf("inf price changed direction: got %v", got)
+	}
+
+	healthy := &market.BoxData{ShortUpper: 100, ShortLower: 90, CurrentPrice: 95}
+	if !shouldRecoverDirection(healthy, market.GridDirectionLong) {
+		t.Errorf("healthy box should still report recovery")
+	}
+	if got := determineRecoveryDirection(95, healthy, market.GridDirectionLong); got != market.GridDirectionLongBias {
+		t.Errorf("healthy recovery direction = %v, want LongBias", got)
 	}
 }
 

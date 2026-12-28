@@ -1,6 +1,7 @@
 package trader
 
 import (
+	"math"
 	"nofx/market"
 	"nofx/store"
 	"time"
@@ -93,37 +94,59 @@ func getRegimePositionLimit(level market.RegimeLevel, config *store.GridConfigMo
 // Task 7: Breakout Detection
 // ============================================================================
 
+// validBoxPrice reports whether a price is usable for side comparisons.
+// NaN fails every comparison silently, +Inf satisfies the wrong one, and both
+// reach us from malformed candles: neither may drive a breakout decision.
+func validBoxPrice(p float64) bool {
+	return p > 0 && !math.IsNaN(p) && !math.IsInf(p, 0)
+}
+
+// validBoxTier reports whether a breakout tier has usable bounds.
+// Bounds coming from calculateBoxData are zero before the tier has enough
+// candles, an inverted pair (lower > upper) means the data is corrupt, and a
+// zero-width pair carries no range at all: every one of those would otherwise
+// fire a false breakout on any positive price.
+func validBoxTier(upper, lower float64) bool {
+	return validBoxPrice(upper) && validBoxPrice(lower) && upper > lower
+}
+
 // detectBoxBreakout checks if price has broken out of any box level
 // Returns the highest breakout level and direction
 func detectBoxBreakout(box *market.BoxData) (market.BreakoutLevel, string) {
-	if box == nil {
+	if box == nil || !validBoxPrice(box.CurrentPrice) {
 		return market.BreakoutNone, ""
 	}
 
 	price := box.CurrentPrice
 
 	// Check long box first (highest priority)
-	if price > box.LongUpper {
-		return market.BreakoutLong, "up"
-	}
-	if price < box.LongLower {
-		return market.BreakoutLong, "down"
+	if validBoxTier(box.LongUpper, box.LongLower) {
+		if price > box.LongUpper {
+			return market.BreakoutLong, "up"
+		}
+		if price < box.LongLower {
+			return market.BreakoutLong, "down"
+		}
 	}
 
 	// Check mid box
-	if price > box.MidUpper {
-		return market.BreakoutMid, "up"
-	}
-	if price < box.MidLower {
-		return market.BreakoutMid, "down"
+	if validBoxTier(box.MidUpper, box.MidLower) {
+		if price > box.MidUpper {
+			return market.BreakoutMid, "up"
+		}
+		if price < box.MidLower {
+			return market.BreakoutMid, "down"
+		}
 	}
 
 	// Check short box
-	if price > box.ShortUpper {
-		return market.BreakoutShort, "up"
-	}
-	if price < box.ShortLower {
-		return market.BreakoutShort, "down"
+	if validBoxTier(box.ShortUpper, box.ShortLower) {
+		if price > box.ShortUpper {
+			return market.BreakoutShort, "up"
+		}
+		if price < box.ShortLower {
+			return market.BreakoutShort, "down"
+		}
 	}
 
 	return market.BreakoutNone, ""
@@ -175,10 +198,10 @@ func confirmBreakout(state *BreakoutState, currentLevel market.BreakoutLevel, di
 type BreakoutAction int
 
 const (
-	BreakoutActionNone BreakoutAction = iota
-	BreakoutActionReducePosition // Short box breakout: reduce to 50%
-	BreakoutActionPauseGrid      // Mid box breakout: pause grid + cancel orders
-	BreakoutActionCloseAll       // Long box breakout: pause + cancel + close all
+	BreakoutActionNone           BreakoutAction = iota
+	BreakoutActionReducePosition                // Short box breakout: reduce to 50%
+	BreakoutActionPauseGrid                     // Mid box breakout: pause grid + cancel orders
+	BreakoutActionCloseAll                      // Long box breakout: pause + cancel + close all
 )
 
 // getBreakoutAction returns the appropriate action for a breakout level
@@ -250,6 +273,12 @@ func determineGridDirection(box *market.BoxData, currentDirection market.GridDir
 // determineRecoveryDirection determines if grid direction should recover toward neutral
 // This implements the gradual recovery logic: long → long_bias → neutral ← short_bias ← short
 func determineRecoveryDirection(price float64, box *market.BoxData, currentDirection market.GridDirection) market.GridDirection {
+	// Uninitialized or corrupt short-box bounds mean "unknown range", not
+	// "inside": 0 >= 0 && 0 <= 0 would otherwise start a recovery on zeroed data.
+	if box == nil || !validBoxPrice(price) || !validBoxTier(box.ShortUpper, box.ShortLower) {
+		return currentDirection
+	}
+
 	// Check if price is back inside the short box
 	insideShortBox := price >= box.ShortLower && price <= box.ShortUpper
 
@@ -307,6 +336,9 @@ func shouldRecoverDirection(box *market.BoxData, currentDirection market.GridDir
 	}
 
 	price := box.CurrentPrice
+	if !validBoxPrice(price) || !validBoxTier(box.ShortUpper, box.ShortLower) {
+		return false
+	}
 	// Check if price is back inside the short box
 	return price >= box.ShortLower && price <= box.ShortUpper
 }

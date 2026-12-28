@@ -1,6 +1,7 @@
 package trader
 
 import (
+	"math"
 	"nofx/market"
 	"nofx/store"
 	"time"
@@ -93,37 +94,51 @@ func getRegimePositionLimit(level market.RegimeLevel, config *store.GridConfigMo
 // Task 7: Breakout Detection
 // ============================================================================
 
+func isValidPrice(v float64) bool {
+	return !math.IsNaN(v) && !math.IsInf(v, 0) && v > 0
+}
+
+func isValidBoxBounds(lower, upper float64) bool {
+	return isValidPrice(lower) && isValidPrice(upper) && upper > lower
+}
+
 // detectBoxBreakout checks if price has broken out of any box level
 // Returns the highest breakout level and direction
 func detectBoxBreakout(box *market.BoxData) (market.BreakoutLevel, string) {
-	if box == nil {
+	if box == nil || !isValidPrice(box.CurrentPrice) {
 		return market.BreakoutNone, ""
 	}
 
 	price := box.CurrentPrice
 
 	// Check long box first (highest priority)
-	if price > box.LongUpper {
-		return market.BreakoutLong, "up"
-	}
-	if price < box.LongLower {
-		return market.BreakoutLong, "down"
+	if isValidBoxBounds(box.LongLower, box.LongUpper) {
+		if price > box.LongUpper {
+			return market.BreakoutLong, "up"
+		}
+		if price < box.LongLower {
+			return market.BreakoutLong, "down"
+		}
 	}
 
 	// Check mid box
-	if price > box.MidUpper {
-		return market.BreakoutMid, "up"
-	}
-	if price < box.MidLower {
-		return market.BreakoutMid, "down"
+	if isValidBoxBounds(box.MidLower, box.MidUpper) {
+		if price > box.MidUpper {
+			return market.BreakoutMid, "up"
+		}
+		if price < box.MidLower {
+			return market.BreakoutMid, "down"
+		}
 	}
 
 	// Check short box
-	if price > box.ShortUpper {
-		return market.BreakoutShort, "up"
-	}
-	if price < box.ShortLower {
-		return market.BreakoutShort, "down"
+	if isValidBoxBounds(box.ShortLower, box.ShortUpper) {
+		if price > box.ShortUpper {
+			return market.BreakoutShort, "up"
+		}
+		if price < box.ShortLower {
+			return market.BreakoutShort, "down"
+		}
 	}
 
 	return market.BreakoutNone, ""
@@ -250,6 +265,10 @@ func determineGridDirection(box *market.BoxData, currentDirection market.GridDir
 // determineRecoveryDirection determines if grid direction should recover toward neutral
 // This implements the gradual recovery logic: long → long_bias → neutral ← short_bias ← short
 func determineRecoveryDirection(price float64, box *market.BoxData, currentDirection market.GridDirection) market.GridDirection {
+	if box == nil || !isValidPrice(price) || !isValidBoxBounds(box.ShortLower, box.ShortUpper) {
+		return currentDirection
+	}
+
 	// Check if price is back inside the short box
 	insideShortBox := price >= box.ShortLower && price <= box.ShortUpper
 
@@ -307,6 +326,10 @@ func shouldRecoverDirection(box *market.BoxData, currentDirection market.GridDir
 	}
 
 	price := box.CurrentPrice
+	if !isValidPrice(price) || !isValidBoxBounds(box.ShortLower, box.ShortUpper) {
+		return false
+	}
+
 	// Check if price is back inside the short box
 	return price >= box.ShortLower && price <= box.ShortUpper
 }

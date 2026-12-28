@@ -1,6 +1,7 @@
 package trader
 
 import (
+	"math"
 	"nofx/market"
 	"testing"
 )
@@ -64,6 +65,179 @@ func TestDetectBoxBreakout(t *testing.T) {
 	level, direction = detectBoxBreakout(box)
 	if level != market.BreakoutLong || direction != "up" {
 		t.Errorf("Expected long breakout up, got %v %v", level, direction)
+	}
+}
+
+func TestDetectBoxBreakoutInvalidInputs(t *testing.T) {
+	tests := []struct {
+		name      string
+		box       *market.BoxData
+		wantLevel market.BreakoutLevel
+		wantDir   string
+	}{
+		{
+			name:      "nil_box",
+			box:       nil,
+			wantLevel: market.BreakoutNone,
+			wantDir:   "",
+		},
+		{
+			name: "zero_current_price_with_valid_bounds",
+			box: &market.BoxData{
+				ShortUpper:   100,
+				ShortLower:   90,
+				MidUpper:     105,
+				MidLower:     85,
+				LongUpper:    110,
+				LongLower:    80,
+				CurrentPrice: 0,
+			},
+			wantLevel: market.BreakoutNone,
+			wantDir:   "",
+		},
+		{
+			name: "negative_current_price",
+			box: &market.BoxData{
+				ShortUpper:   100,
+				ShortLower:   90,
+				MidUpper:     105,
+				MidLower:     85,
+				LongUpper:    110,
+				LongLower:    80,
+				CurrentPrice: -10,
+			},
+			wantLevel: market.BreakoutNone,
+			wantDir:   "",
+		},
+		{
+			name: "nan_current_price",
+			box: &market.BoxData{
+				ShortUpper:   100,
+				ShortLower:   90,
+				MidUpper:     105,
+				MidLower:     85,
+				LongUpper:    110,
+				LongLower:    80,
+				CurrentPrice: math.NaN(),
+			},
+			wantLevel: market.BreakoutNone,
+			wantDir:   "",
+		},
+		{
+			name: "pos_inf_current_price",
+			box: &market.BoxData{
+				ShortUpper:   100,
+				ShortLower:   90,
+				MidUpper:     105,
+				MidLower:     85,
+				LongUpper:    110,
+				LongLower:    80,
+				CurrentPrice: math.Inf(1),
+			},
+			wantLevel: market.BreakoutNone,
+			wantDir:   "",
+		},
+		{
+			name: "neg_inf_current_price",
+			box: &market.BoxData{
+				ShortUpper:   100,
+				ShortLower:   90,
+				MidUpper:     105,
+				MidLower:     85,
+				LongUpper:    110,
+				LongLower:    80,
+				CurrentPrice: math.Inf(-1),
+			},
+			wantLevel: market.BreakoutNone,
+			wantDir:   "",
+		},
+		{
+			name: "zero_bounds_with_positive_price",
+			box: &market.BoxData{
+				CurrentPrice: 95,
+			},
+			wantLevel: market.BreakoutNone,
+			wantDir:   "",
+		},
+		{
+			name: "inverted_long_bounds_with_valid_mid_and_short",
+			box: &market.BoxData{
+				ShortUpper:   100,
+				ShortLower:   90,
+				MidUpper:     105,
+				MidLower:     85,
+				LongUpper:    80,
+				LongLower:    110,
+				CurrentPrice: 106,
+			},
+			wantLevel: market.BreakoutMid,
+			wantDir:   "up",
+		},
+		{
+			name: "equal_bounds_ignored",
+			box: &market.BoxData{
+				ShortUpper:   95,
+				ShortLower:   95,
+				MidUpper:     95,
+				MidLower:     95,
+				LongUpper:    95,
+				LongLower:    95,
+				CurrentPrice: 120,
+			},
+			wantLevel: market.BreakoutNone,
+			wantDir:   "",
+		},
+		{
+			name: "nan_and_inf_bounds_skipped_valid_short_still_detects",
+			box: &market.BoxData{
+				ShortUpper:   100,
+				ShortLower:   90,
+				MidUpper:     math.Inf(1),
+				MidLower:     85,
+				LongUpper:    math.NaN(),
+				LongLower:    80,
+				CurrentPrice: 101,
+			},
+			wantLevel: market.BreakoutShort,
+			wantDir:   "up",
+		},
+		{
+			name: "partial_uninitialized_long_box_does_not_trigger_close_all",
+			box: &market.BoxData{
+				ShortUpper:   100,
+				ShortLower:   90,
+				MidUpper:     105,
+				MidLower:     85,
+				LongUpper:    0,
+				LongLower:    0,
+				CurrentPrice: 95,
+			},
+			wantLevel: market.BreakoutNone,
+			wantDir:   "",
+		},
+		{
+			name: "valid_long_breakout_down_preserved",
+			box: &market.BoxData{
+				ShortUpper:   100,
+				ShortLower:   90,
+				MidUpper:     105,
+				MidLower:     85,
+				LongUpper:    110,
+				LongLower:    80,
+				CurrentPrice: 79,
+			},
+			wantLevel: market.BreakoutLong,
+			wantDir:   "down",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			level, dir := detectBoxBreakout(tt.box)
+			if level != tt.wantLevel || dir != tt.wantDir {
+				t.Errorf("detectBoxBreakout() = (%v, %q), want (%v, %q)", level, dir, tt.wantLevel, tt.wantDir)
+			}
+		})
 	}
 }
 
@@ -338,5 +512,20 @@ func TestShouldRecoverDirection(t *testing.T) {
 					tt.price, tt.direction, result, tt.expected)
 			}
 		})
+	}
+
+	// Zero/invalid box data must not trigger spurious recovery
+	invalidBoxes := []*market.BoxData{
+		{CurrentPrice: 0, ShortLower: 0, ShortUpper: 0},
+		{CurrentPrice: 95, ShortLower: 100, ShortUpper: 90},
+		{CurrentPrice: math.NaN(), ShortLower: 90, ShortUpper: 100},
+	}
+	for i, b := range invalidBoxes {
+		if shouldRecoverDirection(b, market.GridDirectionLong) {
+			t.Errorf("case %d: shouldRecoverDirection returned true for invalid box %+v", i, b)
+		}
+		if got := determineRecoveryDirection(b.CurrentPrice, b, market.GridDirectionLong); got != market.GridDirectionLong {
+			t.Errorf("case %d: determineRecoveryDirection returned %v for invalid box, want %v", i, got, market.GridDirectionLong)
+		}
 	}
 }

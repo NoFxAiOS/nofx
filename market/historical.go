@@ -71,11 +71,26 @@ func GetKlinesRange(symbol string, timeframe string, start, end time.Time) ([]Kl
 		batch := make([]Kline, len(raw))
 		for i, item := range raw {
 			openTime := int64(item[0].(float64))
-			open, _ := parseFloat(item[1])
-			high, _ := parseFloat(item[2])
-			low, _ := parseFloat(item[3])
-			close, _ := parseFloat(item[4])
-			volume, _ := parseFloat(item[5])
+			open, err := parseFloat(item[1])
+			if err != nil {
+				return nil, fmt.Errorf("failed to parse open price at index %d: %w", i, err)
+			}
+			high, err := parseFloat(item[2])
+			if err != nil {
+				return nil, fmt.Errorf("failed to parse high price at index %d: %w", i, err)
+			}
+			low, err := parseFloat(item[3])
+			if err != nil {
+				return nil, fmt.Errorf("failed to parse low price at index %d: %w", i, err)
+			}
+			close, err := parseFloat(item[4])
+			if err != nil {
+				return nil, fmt.Errorf("failed to parse close price at index %d: %w", i, err)
+			}
+			volume, err := parseFloat(item[5])
+			if err != nil {
+				return nil, fmt.Errorf("failed to parse volume at index %d: %w", i, err)
+			}
 			closeTime := int64(item[6].(float64))
 
 			batch[i] = Kline{

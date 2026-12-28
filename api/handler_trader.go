@@ -519,7 +519,7 @@ func (s *Server) handleCreateTrader(c *gin.Context) {
 
 	// Save to database
 	logger.Infof("🔧 DEBUG: Preparing to call CreateTrader")
-	err = s.store.Trader().Create(traderRecord)
+	err = s.store.Trader().CreateExact(traderRecord)
 	if err != nil {
 		logger.Infof("❌ Failed to create trader: %v", err)
 		publicMsg := SanitizeError(err, formatTraderCreationError("The bot configuration was not saved successfully", "Please check the name, model, strategy, and exchange configuration, then try again"))

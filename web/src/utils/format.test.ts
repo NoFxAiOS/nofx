@@ -212,3 +212,92 @@ describe('formatPercent', () => {
     }
   )
 })
+
+// ── Hardening tests: Infinity, exponential notation, out-of-range decimals ──
+
+describe('Infinity / -Infinity fallback', () => {
+  it.each([
+    { label: 'Infinity', value: Infinity },
+    { label: '-Infinity', value: -Infinity },
+  ])('formatPrice returns "0" for $label', ({ value }) => {
+    expect(formatPrice(value)).toBe('0')
+  })
+
+  it.each([
+    { label: 'Infinity', value: Infinity },
+    { label: '-Infinity', value: -Infinity },
+  ])('formatQuantity returns "0" for $label', ({ value }) => {
+    expect(formatQuantity(value)).toBe('0')
+  })
+
+  it.each([
+    { label: 'Infinity', value: Infinity },
+    { label: '-Infinity', value: -Infinity },
+  ])('formatPercent returns "0.00" for $label', ({ value }) => {
+    expect(formatPercent(value)).toBe('0.00')
+  })
+})
+
+describe('exponential notation expansion (>= 1e21)', () => {
+  it('formatPrice(1e21) returns a plain decimal string', () => {
+    const result = formatPrice(1e21)
+    expect(result).not.toMatch(/e/i)
+    expect(result).toBe('1000000000000000000000.00')
+  })
+
+  it('formatPrice(-1e21) returns a plain negative decimal string', () => {
+    const result = formatPrice(-1e21)
+    expect(result).not.toMatch(/e/i)
+    expect(result).toBe('-1000000000000000000000.00')
+  })
+
+  it('formatQuantity(1e21) returns a plain decimal string', () => {
+    const result = formatQuantity(1e21)
+    expect(result).not.toMatch(/e/i)
+    expect(result).toBe('1000000000000000000000.00')
+  })
+
+  it('formatQuantity(-1e21) returns a plain negative decimal string', () => {
+    const result = formatQuantity(-1e21)
+    expect(result).not.toMatch(/e/i)
+    expect(result).toBe('-1000000000000000000000.00')
+  })
+})
+
+describe('out-of-range decimals are clamped', () => {
+  it('formatPrice does not throw for decimals=101', () => {
+    expect(() => formatPrice(1.5, 101)).not.toThrow()
+    const result = formatPrice(1.5, 101)
+    expect(result).not.toMatch(/e/i)
+    expect(result.startsWith('1.5')).toBe(true)
+  })
+
+  it('formatPrice does not throw for decimals=-1', () => {
+    expect(() => formatPrice(1.5, -1)).not.toThrow()
+    expect(formatPrice(1.5, -1)).toBe('1.5')
+  })
+
+  it('formatQuantity does not throw for decimals=101', () => {
+    expect(() => formatQuantity(1.5, 101)).not.toThrow()
+    const result = formatQuantity(1.5, 101)
+    expect(result).not.toMatch(/e/i)
+    expect(result.startsWith('1.5')).toBe(true)
+  })
+
+  it('formatQuantity does not throw for decimals=-1', () => {
+    expect(() => formatQuantity(1.5, -1)).not.toThrow()
+    expect(formatQuantity(1.5, -1)).toBe('1.5')
+  })
+
+  it('formatPercent does not throw for decimals=101', () => {
+    expect(() => formatPercent(1.5, 101)).not.toThrow()
+    const result = formatPercent(1.5, 101)
+    expect(result).not.toMatch(/e/i)
+    expect(result.startsWith('1.5')).toBe(true)
+  })
+
+  it('formatPercent does not throw for decimals=-1', () => {
+    expect(() => formatPercent(1.5, -1)).not.toThrow()
+    expect(formatPercent(1.5, -1)).toBe('2')
+  })
+})

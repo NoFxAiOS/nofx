@@ -20,9 +20,18 @@
 - ✅ 隔离环境
 
 **快速开始：**
+
+推荐使用[根目录 README](../../README.md) 中的一键安装脚本：
+
 ```bash
-cp config.json.example config.json
-./scripts/start.sh start --build
+curl -fsSL https://raw.githubusercontent.com/NoFxAiOS/nofx/main/install.sh | bash
+```
+
+如果从克隆的仓库手动启动 Docker：
+
+```bash
+cp .env.example .env
+./start.sh start --build
 ```
 
 ---
@@ -51,8 +60,8 @@ cp config.json.example config.json
 - ✅ Docker Compose V2
 
 ### 手动部署方式：
-- ✅ Go 1.21+
-- ✅ Node.js 18+
+- ✅ Go 1.26.10（参见 [go.mod](../../go.mod)）
+- ✅ Node.js 24
 - ✅ TA-Lib 库
 
 ---
@@ -65,6 +74,19 @@ cp config.json.example config.json
 2. **设置交易所** → 添加 Binance/Hyperliquid 凭证
 3. **创建交易员** → 将 AI 模型与交易所结合
 4. **开始交易** → 在仪表板中监控表现
+
+### 🔐 首次运行设置令牌
+
+创建首个（所有者）账户需要一个设置令牌，这样仅访问端口不足以接管新实例。
+
+- 如果在首次启动前在 `.env` 文件中设置了 `NOFX_SETUP_TOKEN`，请使用该值。
+- 如果将 `NOFX_SETUP_TOKEN` 留空，系统会在启动时生成一个随机令牌并打印到服务器日志。可通过以下命令获取：
+  ```bash
+  docker compose logs nofx | grep "Setup token"
+  ```
+- 设置令牌仅在所有者账户创建之前需要；账户创建后将被忽略。
+
+详见[根目录 README](../../README.md) 和 [.env.example](../../.env.example)。
 
 ---
 

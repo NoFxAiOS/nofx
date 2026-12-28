@@ -22,9 +22,18 @@ Choose the method that best fits your needs:
 - ✅ Isolated environment
 
 **Quick Start:**
+
+The recommended path is the one-line installer from the [root README](../../README.md):
+
 ```bash
-cp config.json.example config.json
-./scripts/start.sh start --build
+curl -fsSL https://raw.githubusercontent.com/NoFxAiOS/nofx/main/install.sh | bash
+```
+
+For a manual Docker start from a cloned repository:
+
+```bash
+cp .env.example .env
+./start.sh start --build
 ```
 
 ---
@@ -53,8 +62,8 @@ Before starting, ensure you have:
 - ✅ Docker Compose V2
 
 ### For Manual Method:
-- ✅ Go 1.21+
-- ✅ Node.js 18+
+- ✅ Go 1.26.10 (see [go.mod](../../go.mod))
+- ✅ Node.js 24
 - ✅ TA-Lib library
 
 ---
@@ -68,22 +77,18 @@ After deployment:
 3. **Create Traders** → Combine AI models with exchanges
 4. **Start Trading** → Monitor performance in dashboard
 
-### 🔐 Optional: Enable Admin Mode (Single-User)
+### 🔐 First-Run Setup Token
 
-For single-tenant/self-hosted usage, you can enable strict admin-only access:
+Creating the first (owner) account requires a setup token, so that reaching the port is not enough to claim a fresh instance.
 
-1) In `config.json` set the 2 fields below:
-```jsonc
-{
-	"admin_mode": true,
-  ...
-  "jwt_secret": "YOUR_JWT_SCR"
-}
-```
-2) Set environment variables (Docker compose already wired):
-- `NOFX_ADMIN_PASSWORD` — admin password (plaintext; hashed on startup)
+- If you set `NOFX_SETUP_TOKEN` in your `.env` file before first start, use that value.
+- If you leave `NOFX_SETUP_TOKEN` empty, a random token is generated at startup and printed to the server log. Retrieve it with:
+  ```bash
+  docker compose logs nofx | grep "Setup token"
+  ```
+- The setup token is only required until an owner account exists; it is ignored afterwards.
 
-3) Login at `/login` using the admin password. All non-essential endpoints are blocked to unauthenticated users while admin mode is enabled.
+See the [root README](../../README.md) and [.env.example](../../.env.example) for full details.
 
 ---
 

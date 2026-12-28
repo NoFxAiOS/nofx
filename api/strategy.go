@@ -244,7 +244,7 @@ func (s *Server) handleCreateStrategy(c *gin.Context) {
 		Config:        string(configJSON),
 	}
 
-	if err := s.store.Strategy().Create(strategy); err != nil {
+	if err := s.store.Strategy().CreateExact(strategy); err != nil {
 		SafeInternalError(c, "Failed to create strategy", err)
 		return
 	}

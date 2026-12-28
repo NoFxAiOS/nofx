@@ -1125,6 +1125,27 @@ func (s *StrategyStore) Create(strategy *Strategy) error {
 	return s.db.Create(strategy).Error
 }
 
+// CreateExact creates a strategy and stores ConfigVisible exactly as the
+// caller set it. Create alone cannot store false: GORM leaves a zero-valued
+// field that carries a default: tag out of the INSERT, so the column default
+// (true) is stored, and a strategy published with its configuration hidden
+// shows the configuration. Use CreateExact wherever the value is a user's choice.
+func (s *StrategyStore) CreateExact(strategy *Strategy) error {
+	configVisible := strategy.ConfigVisible
+	return s.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(strategy).Error; err != nil {
+			return err
+		}
+		// Create writes the stored default back into the struct.
+		strategy.ConfigVisible = configVisible
+		if configVisible {
+			return nil
+		}
+		return tx.Model(&Strategy{}).Where("id = ?", strategy.ID).
+			Update("config_visible", false).Error
+	})
+}
+
 // Update update a strategy
 func (s *StrategyStore) Update(strategy *Strategy) error {
 	return s.db.Model(&Strategy{}).

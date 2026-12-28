@@ -78,6 +78,29 @@ func (s *TraderStore) Create(trader *Trader) error {
 	return s.db.Create(trader).Error
 }
 
+// CreateExact creates a trader and stores IsCrossMargin and ShowInCompetition
+// exactly as the caller set them. Create alone cannot store false for either:
+// GORM leaves a zero-valued field that carries a default: tag out of the
+// INSERT, so the column default (true) is stored, and a trader created as
+// hidden is public. Use CreateExact wherever the two values are a user's choice.
+func (s *TraderStore) CreateExact(trader *Trader) error {
+	isCrossMargin, showInCompetition := trader.IsCrossMargin, trader.ShowInCompetition
+	return s.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(trader).Error; err != nil {
+			return err
+		}
+		// Create writes the stored defaults back into the struct.
+		trader.IsCrossMargin, trader.ShowInCompetition = isCrossMargin, showInCompetition
+		if isCrossMargin && showInCompetition {
+			return nil
+		}
+		return tx.Model(&Trader{}).Where("id = ?", trader.ID).Updates(map[string]interface{}{
+			"is_cross_margin":     isCrossMargin,
+			"show_in_competition": showInCompetition,
+		}).Error
+	})
+}
+
 // List gets user's trader list
 func (s *TraderStore) List(userID string) ([]*Trader, error) {
 	var traders []*Trader

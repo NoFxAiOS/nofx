@@ -1,6 +1,6 @@
 # NOFX Architecture Documentation
 
-**Language:** [English](README.md) | [中文](README.zh-CN.md)
+**Language:** [English](README.md) | [中文](README.zh-CN.md) | [Indonesian](README.id.md)
 
 Technical documentation for developers who want to understand NOFX internals.
 

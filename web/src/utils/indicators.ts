@@ -30,6 +30,8 @@ export function calculateSMA(data: Kline[], period: number): Array<{ time: numbe
 // Exponential Moving Average (EMA)
 export function calculateEMA(data: Kline[], period: number): Array<{ time: number; value: number }> {
   const result: Array<{ time: number; value: number }> = []
+
+  if (period <= 0 || data.length < period) return []
   const multiplier = 2 / (period + 1)
 
   // Use SMA for the first EMA value
@@ -162,8 +164,15 @@ export function calculateRSI(data: Kline[], period = 14): Array<{ time: number; 
       avgLoss = (avgLoss * (period - 1) + Math.abs(currentChange)) / period
     }
 
-    const rs = avgGain / avgLoss
-    const rsi = 100 - 100 / (1 + rs)
+    // Flat series (avgGain === avgLoss === 0) would yield NaN; an
+    // all-gains series (avgLoss === 0) is RSI 100 by definition.
+    let rsi: number
+    if (avgLoss === 0) {
+      rsi = avgGain > 0 ? 100 : 50
+    } else {
+      const rs = avgGain / avgLoss
+      rsi = 100 - 100 / (1 + rs)
+    }
 
     result.push({
       time: data[i + 1].time,

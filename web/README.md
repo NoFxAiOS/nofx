@@ -18,6 +18,8 @@
 npm install
 ```
 
+前端开发完整指南（子模块、依赖与检查命令）：[frontend-development.zh-CN.md](../docs/getting-started/frontend-development.zh-CN.md)
+
 ## 运行开发服务器
 
 ```bash

@@ -10,9 +10,11 @@ Run:  .venv/bin/python extract.py [--db ../../data/data.db]
 """
 
 import argparse
+from contextlib import closing
 import csv
 import json
 import os
+from pathlib import Path
 import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
@@ -38,7 +40,10 @@ def parse_cycle_ts(raw):
 
 def candle_ts(cycle_ts, month, day, hour, minute):
     """Candle rows carry no year; anchor to the cycle timestamp."""
-    ts = datetime(cycle_ts.year, month, day, hour, minute, tzinfo=timezone.utc)
+    try:
+        ts = datetime(cycle_ts.year, month, day, hour, minute, tzinfo=timezone.utc)
+    except ValueError:
+        ts = datetime(cycle_ts.year - 1, month, day, hour, minute, tzinfo=timezone.utc)
     if ts > cycle_ts + timedelta(days=2):
         ts = ts.replace(year=cycle_ts.year - 1)
     return ts
@@ -106,48 +111,49 @@ def main():
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
-    conn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
-    rows = conn.execute(
-        "SELECT id, timestamp, input_prompt, decisions FROM decision_records"
-        " ORDER BY timestamp"
-    )
+    db_uri = f"{Path(args.db).resolve().as_uri()}?mode=ro"
+    with closing(sqlite3.connect(db_uri, uri=True)) as conn:
+        rows = conn.execute(
+            "SELECT id, timestamp, input_prompt, decisions FROM decision_records"
+            " ORDER BY timestamp"
+        )
 
-    cycles, decisions = [], []
-    candle_map = {}  # (symbol, ts) -> row, latest observation wins
-    price_rows = []
-    skipped = 0
+        cycles, decisions = [], []
+        candle_map = {}  # (symbol, ts) -> row, latest observation wins
+        price_rows = []
+        skipped = 0
 
-    for rec_id, ts_raw, prompt, decisions_raw in rows:
-        cycle_ts = parse_cycle_ts(str(ts_raw))
-        if cycle_ts is None:
-            skipped += 1
-            continue
-        equity, prices, candles = parse_prompt(prompt or "", cycle_ts)
-        cycles.append((rec_id, cycle_ts.isoformat(), equity if equity is not None else ""))
-        for sym, price in prices.items():
-            price_rows.append((rec_id, cycle_ts.isoformat(), sym, price))
-        for sym, cts, o, h, low, c, v in candles:
-            candle_map[(sym, cts)] = (sym, cts.isoformat(), o, h, low, c, v)
-        for d in parse_decisions(decisions_raw):
-            decisions.append(
-                (
-                    rec_id,
-                    cycle_ts.isoformat(),
-                    d["action"],
-                    d["symbol"],
-                    d["leverage"],
-                    d["price"],
-                    d["stop_loss"],
-                    d["take_profit"],
-                    d["confidence"],
-                    int(d["recorded_success"]),
-                    d["recorded_error"],
+        for rec_id, ts_raw, prompt, decisions_raw in rows:
+            cycle_ts = parse_cycle_ts(str(ts_raw))
+            if cycle_ts is None:
+                skipped += 1
+                continue
+            equity, prices, candles = parse_prompt(prompt or "", cycle_ts)
+            cycles.append((rec_id, cycle_ts.isoformat(), equity if equity is not None else ""))
+            for sym, price in prices.items():
+                price_rows.append((rec_id, cycle_ts.isoformat(), sym, price))
+            for sym, cts, o, h, low, c, v in candles:
+                candle_map[(sym, cts)] = (sym, cts.isoformat(), o, h, low, c, v)
+            for d in parse_decisions(decisions_raw):
+                decisions.append(
+                    (
+                        rec_id,
+                        cycle_ts.isoformat(),
+                        d["action"],
+                        d["symbol"],
+                        d["leverage"],
+                        d["price"],
+                        d["stop_loss"],
+                        d["take_profit"],
+                        d["confidence"],
+                        int(d["recorded_success"]),
+                        d["recorded_error"],
+                    )
                 )
-            )
 
     def write(name, header, data):
         path = os.path.join(args.out, name)
-        with open(path, "w", newline="") as f:
+        with open(path, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(header)
             w.writerows(data)

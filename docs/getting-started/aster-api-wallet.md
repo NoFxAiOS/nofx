@@ -1,5 +1,7 @@
 # Aster DEX API Wallet Setup Guide
 
+**Language:** [English](aster-api-wallet.md) | [中文](aster-api-wallet.zh-CN.md)
+
 This guide explains how to create and configure an API Wallet for secure trading on Aster DEX.
 
 ## Why Use API Wallet?

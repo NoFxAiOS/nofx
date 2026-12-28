@@ -57,6 +57,13 @@ cp config.json.example config.json
 
 ---
 
+## 🔐 DEX 钱包配置指南
+
+- **中文：** [Aster DEX](aster-api-wallet.zh-CN.md) | [Hyperliquid 代理钱包](hyperliquid-agent-wallet.zh-CN.md)
+- **English:** [Aster DEX](aster-api-wallet.md) | [Hyperliquid Agent Wallet](hyperliquid-agent-wallet.md)
+
+---
+
 ## 📚 下一步
 
 部署完成后：

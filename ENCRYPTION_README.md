@@ -1,5 +1,7 @@
 # 🔐 End-to-End Encryption System
 
+**Language:** [English](ENCRYPTION_README.md) | [中文](ENCRYPTION_README.zh-CN.md)
+
 ## Quick Start (5 Minutes)
 
 ```bash

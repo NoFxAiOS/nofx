@@ -30,6 +30,13 @@ cp config.json.example config.json
 ---
 
 
+## 🔒 Remote Access & HTTPS
+
+- English: https.md
+- 中文: https.zh-CN.md
+
+---
+
 ## 🤖 AI Configuration
 
 ### Custom AI Providers

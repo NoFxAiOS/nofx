@@ -421,16 +421,35 @@ func validateJSONFormat(jsonStr string) error {
 		return fmt.Errorf("JSON must start with [{ (whitespace allowed), actual: %s", trimmed[:min(20, len(trimmed))])
 	}
 
-	if strings.Contains(jsonStr, "~") {
-		return fmt.Errorf("JSON cannot contain range symbol ~, all numbers must be precise single values")
-	}
-
-	for i := 0; i < len(jsonStr)-4; i++ {
-		if jsonStr[i] >= '0' && jsonStr[i] <= '9' &&
+	// Scan the JSON structurally instead of searching the raw text: "~" and
+	// thousand-separator commas are only invalid when they appear in numeric
+	// literals outside quoted strings. Inside string values (for example
+	// reasoning like "price near ~67,500 resistance, volume 1,250 rising")
+	// they are ordinary prose and must not reject the whole decision.
+	inString := false
+	for i := 0; i < len(jsonStr); i++ {
+		c := jsonStr[i]
+		if inString {
+			if c == '\\' {
+				// Skip the escaped character (handles \" and \\).
+				i++
+				continue
+			}
+			if c == '"' {
+				inString = false
+			}
+			continue
+		}
+		switch {
+		case c == '"':
+			inString = true
+		case c == '~':
+			return fmt.Errorf("JSON cannot contain range symbol ~, all numbers must be precise single values")
+		case c >= '0' && c <= '9' && i+4 < len(jsonStr) &&
 			jsonStr[i+1] == ',' &&
 			jsonStr[i+2] >= '0' && jsonStr[i+2] <= '9' &&
 			jsonStr[i+3] >= '0' && jsonStr[i+3] <= '9' &&
-			jsonStr[i+4] >= '0' && jsonStr[i+4] <= '9' {
+			jsonStr[i+4] >= '0' && jsonStr[i+4] <= '9':
 			return fmt.Errorf("JSON numbers cannot contain thousand separator comma, found: %s", jsonStr[i:min(i+10, len(jsonStr))])
 		}
 	}

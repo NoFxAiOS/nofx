@@ -10,13 +10,23 @@ export async function copyWithToast(text: string, successMsg = 'Copied') {
     } else {
       // Fallback: create temporary textarea for copy
       const el = document.createElement('textarea')
-      el.value = text
-      el.style.position = 'fixed'
-      el.style.left = '-9999px'
-      document.body.appendChild(el)
-      el.select()
-      document.execCommand('copy')
-      document.body.removeChild(el)
+      try {
+        el.value = text
+        el.readOnly = true // Mobile Safari compatibility
+        el.style.position = 'fixed'
+        el.style.left = '-9999px'
+        document.body.appendChild(el)
+        el.select()
+        el.setSelectionRange(0, text.length) // Mobile Safari compatibility
+        const success = document.execCommand('copy')
+        if (!success) {
+          throw new Error('execCommand copy failed')
+        }
+      } finally {
+        if (el.parentNode) {
+          el.parentNode.removeChild(el)
+        }
+      }
     }
     notify.success(successMsg)
     return true

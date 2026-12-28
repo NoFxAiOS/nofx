@@ -1,3 +1,5 @@
+[English](OFFICIAL_ACCOUNTS.md) | [简体中文](OFFICIAL_ACCOUNTS.zh-CN.md)
+
 # ⚠️ Official Accounts & Anti-Impersonation Notice
 
 ## Legal Entity

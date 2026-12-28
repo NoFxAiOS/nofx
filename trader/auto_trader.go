@@ -1,6 +1,7 @@
 package trader
 
 import (
+	"errors"
 	"fmt"
 	"github.com/ethereum/go-ethereum/crypto"
 	"nofx/kernel"
@@ -474,13 +475,49 @@ func (at *AutoTrader) reloadStrategyConfigIfChanged() error {
 	return nil
 }
 
+// ErrAlreadyRunning is returned by Run when this trader already has a
+// running (or starting) main loop.
+var ErrAlreadyRunning = errors.New("trader is already running")
+
+// claimRun atomically marks the trader as running and installs a fresh
+// stop channel. Exactly one concurrent caller wins; the rest get
+// ErrAlreadyRunning. This guards every launch path (API start, manager
+// auto-start on load, update-restart), which can otherwise start two
+// main loops for the same trader.
+func (at *AutoTrader) claimRun() (chan struct{}, error) {
+	at.isRunningMutex.Lock()
+	defer at.isRunningMutex.Unlock()
+	if at.isRunning {
+		return nil, ErrAlreadyRunning
+	}
+	at.isRunning = true
+	at.stopMonitorCh = make(chan struct{})
+	return at.stopMonitorCh, nil
+}
+
+// releaseRun clears the running flag after a failed start, but only if
+// stopCh is still the installed channel, so a stale Run cannot clobber
+// a newer run that claimed the trader in the meantime.
+func (at *AutoTrader) releaseRun(stopCh chan struct{}) {
+	at.isRunningMutex.Lock()
+	defer at.isRunningMutex.Unlock()
+	if at.stopMonitorCh == stopCh {
+		at.isRunning = false
+	}
+}
+
 // Run runs the automatic trading main loop
 func (at *AutoTrader) Run() error {
+	stopCh, err := at.claimRun()
+	if err != nil {
+		return err
+	}
 	// All launch paths (API, restoration and manager) respect a planning lease.
 	var unlock func()
 	if at.store != nil && at.exchangeID != "" {
 		ex, err := at.store.Exchange().GetByID(at.userID, at.exchangeID)
 		if err != nil {
+			at.releaseRun(stopCh)
 			return fmt.Errorf("cannot verify planning account ownership: %w", err)
 		}
 		key := planning.AccountIdentity(ex.ExchangeType, string(ex.APIKey), ex.HyperliquidWalletAddr)
@@ -490,19 +527,16 @@ func (at *AutoTrader) Run() error {
 			err = at.store.GormDB().Model(&live.Lease{}).Where("account_key = ?", key).Count(&count).Error
 			if err != nil || count != 0 {
 				unlock()
+				at.releaseRun(stopCh)
 				return fmt.Errorf("account has an unresolved planning lease or lease lookup failed")
 			}
 		}
 	}
 
-	at.isRunningMutex.Lock()
-	at.isRunning = true
-	at.isRunningMutex.Unlock()
 	if unlock != nil {
 		unlock()
 	}
 
-	at.stopMonitorCh = make(chan struct{})
 	at.startTime = time.Now()
 
 	logger.Info("🚀 AI-driven automatic trading system started")
@@ -510,18 +544,26 @@ func (at *AutoTrader) Run() error {
 	at.logInfof("⚙️  Scan interval: %v", at.config.ScanInterval)
 	logger.Info("🤖 AI will make full decisions on leverage, position size, stop loss/take profit, etc.")
 
+	// Stop may have landed while the lease check was in flight; do not
+	// start monitors or a first cycle for a run that is already stopped.
+	select {
+	case <-stopCh:
+		return nil
+	default:
+	}
+
 	// Pre-launch checks for claw402 users
 	at.runPreLaunchChecks()
 	at.monitorWg.Add(1)
 	defer at.monitorWg.Done()
 
 	// Start drawdown monitoring
-	at.startDrawdownMonitor()
+	at.startDrawdownMonitor(stopCh)
 
 	// Start Lighter order sync if using Lighter exchange
 	if at.exchange == "lighter" {
 		if lighterTrader, ok := at.trader.(*lighter.LighterTraderV2); ok && at.store != nil {
-			lighterTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			lighterTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, stopCh)
 			at.logInfof("🔄 Lighter order+position sync enabled (every 30s)")
 		}
 	}
@@ -529,7 +571,7 @@ func (at *AutoTrader) Run() error {
 	// Start Hyperliquid order sync if using Hyperliquid exchange
 	if at.exchange == "hyperliquid" {
 		if hyperliquidTrader, ok := at.trader.(*hyperliquid.HyperliquidTrader); ok && at.store != nil {
-			hyperliquidTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			hyperliquidTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, stopCh)
 			at.logInfof("🔄 Hyperliquid order+position sync enabled (every 30s)")
 		}
 	}
@@ -537,7 +579,7 @@ func (at *AutoTrader) Run() error {
 	// Start Bybit order sync if using Bybit exchange
 	if at.exchange == "bybit" {
 		if bybitTrader, ok := at.trader.(*bybit.BybitTrader); ok && at.store != nil {
-			bybitTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			bybitTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, stopCh)
 			at.logInfof("🔄 Bybit order+position sync enabled (every 30s)")
 		}
 	}
@@ -545,7 +587,7 @@ func (at *AutoTrader) Run() error {
 	// Start OKX order sync if using OKX exchange
 	if at.exchange == "okx" {
 		if okxTrader, ok := at.trader.(*okx.OKXTrader); ok && at.store != nil {
-			okxTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			okxTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, stopCh)
 			at.logInfof("🔄 OKX order+position sync enabled (every 30s)")
 		}
 	}
@@ -553,7 +595,7 @@ func (at *AutoTrader) Run() error {
 	// Start Bitget order sync if using Bitget exchange
 	if at.exchange == "bitget" {
 		if bitgetTrader, ok := at.trader.(*bitget.BitgetTrader); ok && at.store != nil {
-			bitgetTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			bitgetTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, stopCh)
 			at.logInfof("🔄 Bitget order+position sync enabled (every 30s)")
 		}
 	}
@@ -561,7 +603,7 @@ func (at *AutoTrader) Run() error {
 	// Start Aster order sync if using Aster exchange
 	if at.exchange == "aster" {
 		if asterTrader, ok := at.trader.(*aster.AsterTrader); ok && at.store != nil {
-			asterTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			asterTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, stopCh)
 			at.logInfof("🔄 Aster order+position sync enabled (every 30s)")
 		}
 	}
@@ -569,7 +611,7 @@ func (at *AutoTrader) Run() error {
 	// Start Binance order sync if using Binance exchange
 	if at.exchange == "binance" {
 		if binanceTrader, ok := at.trader.(*binance.FuturesTrader); ok && at.store != nil {
-			binanceTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			binanceTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, stopCh)
 			at.logInfof("🔄 Binance order+position sync enabled (every 30s)")
 		}
 	}
@@ -577,7 +619,7 @@ func (at *AutoTrader) Run() error {
 	// Start Gate order sync if using Gate exchange
 	if at.exchange == "gate" {
 		if gateTrader, ok := at.trader.(*gate.GateTrader); ok && at.store != nil {
-			gateTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			gateTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, stopCh)
 			at.logInfof("🔄 Gate order+position sync enabled (every 30s)")
 		}
 	}
@@ -585,7 +627,7 @@ func (at *AutoTrader) Run() error {
 	// Start KuCoin order sync if using KuCoin exchange
 	if at.exchange == "kucoin" {
 		if kucoinTrader, ok := at.trader.(*kucoin.KuCoinTrader); ok && at.store != nil {
-			kucoinTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, at.stopMonitorCh)
+			kucoinTrader.StartOrderSync(at.id, at.exchangeID, at.exchange, at.store, 30*time.Second, stopCh)
 			at.logInfof("🔄 KuCoin order+position sync enabled (every 30s)")
 		}
 	}
@@ -596,6 +638,7 @@ func (at *AutoTrader) Run() error {
 		at.logInfof("🔲 Grid trading strategy detected, initializing grid...")
 		if err := at.InitializeGrid(); err != nil {
 			at.logErrorf("❌ Failed to initialize grid: %v", err)
+			at.releaseRun(stopCh)
 			return fmt.Errorf("grid initialization failed: %w", err)
 		}
 	}
@@ -635,7 +678,7 @@ func (at *AutoTrader) Run() error {
 					at.logErrorf("❌ Execution failed: %v", err)
 				}
 			}
-		case <-at.stopMonitorCh:
+		case <-stopCh:
 			at.logInfof("⏹ Stop signal received, exiting automatic trading main loop")
 			return nil
 		}
@@ -652,10 +695,11 @@ func (at *AutoTrader) Stop() {
 		return
 	}
 	at.isRunning = false
+	stopCh := at.stopMonitorCh
 	at.isRunningMutex.Unlock()
 
-	close(at.stopMonitorCh) // Notify monitoring goroutine to stop
-	at.monitorWg.Wait()     // Wait for monitoring goroutine to finish
+	close(stopCh)       // Notify monitoring goroutine to stop
+	at.monitorWg.Wait() // Wait for monitoring goroutine to finish
 	logger.Info("⏹ Automatic trading system stopped")
 }
 

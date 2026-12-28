@@ -31,7 +31,7 @@ func shouldDrawdownClose(pricePnLPct, drawdownPct float64) bool {
 }
 
 // startDrawdownMonitor starts drawdown monitoring
-func (at *AutoTrader) startDrawdownMonitor() {
+func (at *AutoTrader) startDrawdownMonitor(stopCh <-chan struct{}) {
 	at.monitorWg.Add(1)
 	go func() {
 		defer at.monitorWg.Done()
@@ -45,7 +45,7 @@ func (at *AutoTrader) startDrawdownMonitor() {
 			select {
 			case <-ticker.C:
 				at.checkPositionDrawdown()
-			case <-at.stopMonitorCh:
+			case <-stopCh:
 				logger.Info("⏹ Stopped position drawdown monitoring")
 				return
 			}

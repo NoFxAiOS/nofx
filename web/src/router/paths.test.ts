@@ -3,6 +3,7 @@ import {
   buildDashboardPath,
   getCurrentPageForPath,
   LEGACY_HASH_ROUTES,
+  PAGE_PATHS,
   ROUTES,
 } from './paths'
 
@@ -31,5 +32,17 @@ describe('router paths helpers', () => {
     expect(LEGACY_HASH_ROUTES.trader).toBe(ROUTES.dashboard)
     expect(LEGACY_HASH_ROUTES.details).toBe(ROUTES.dashboard)
     expect(LEGACY_HASH_ROUTES.strategy).toBe(ROUTES.strategy)
+  })
+
+  it('normalizes trailing-slash routes to their page', () => {
+    // Every PAGE_PATHS route with a trailing slash should resolve to its page
+    for (const [page, path] of Object.entries(PAGE_PATHS)) {
+      expect(getCurrentPageForPath(`${path}/`)).toBe(page)
+    }
+    // Root "/" stays undefined (no page for home)
+    expect(getCurrentPageForPath('/')).toBeUndefined()
+    // Unknown paths stay undefined
+    expect(getCurrentPageForPath('/unknown/')).toBeUndefined()
+    expect(getCurrentPageForPath('/unknown')).toBeUndefined()
   })
 })

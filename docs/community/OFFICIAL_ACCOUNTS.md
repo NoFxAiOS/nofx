@@ -1,5 +1,7 @@
 # ⚠️ Official Accounts & Anti-Impersonation Notice
 
+**Language:** [English](OFFICIAL_ACCOUNTS.md) | [中文](OFFICIAL_ACCOUNTS.zh-CN.md)
+
 ## Legal Entity
 
 | Field | Details |

@@ -1,5 +1,7 @@
 # Claw402 model payments without Base ETH
 
+**Language:** [English](claw402-gasless-payment.md) | [中文](claw402-gasless-payment.zh-CN.md)
+
 The configured **fee wallet** pays in Base USDC using native x402 `upto`.
 This wallet is separate from the Hyperliquid trading/agent wallet. No ETH top-up
 or user-funded approval transaction is needed when the gateway advertises the

@@ -21,6 +21,7 @@ The six translated project READMEs follow the [English README](../../README.md):
 | 🇷🇺 **Russian (Русский)** | [README.md](ru/README.md) | ✅ Complete | Community |
 | 🇺🇦 **Ukrainian (Українська)** | [README.md](uk/README.md) | ✅ Complete | Community |
 | 🇻🇳 **Vietnamese (Tiếng Việt)** | [README.md](vi/README.md) | ✅ Complete | Community |
+| 🇫🇷 **French (Français)** | [README.md](fr/README.md) | ✅ Complete | Community |
 
 ---
 
@@ -61,6 +62,12 @@ The six translated project READMEs follow the [English README](../../README.md):
 - **README chính:** [vi/README.md](vi/README.md)
 - **Contributing:** [../../CONTRIBUTING.md](../../CONTRIBUTING.md)
 - **Security:** [../../SECURITY.md](../../SECURITY.md)
+
+### Français 🇫🇷
+- **README principal:** [fr/README.md](fr/README.md)
+- **Contributing:** [../../CONTRIBUTING.md](../../CONTRIBUTING.md)
+- **Security:** [../../SECURITY.md](../../SECURITY.md)
+- **FAQ:** [../guides/faq.fr.md](../guides/faq.fr.md)
 
 ---
 
@@ -121,6 +128,7 @@ faq.zh-CN.md                 → Chinese FAQ
 - `ru` - Russian
 - `uk` - Ukrainian
 - `vi` - Vietnamese
+- `fr` - French
 
 ### Quality Standards / 质量标准
 

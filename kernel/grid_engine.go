@@ -51,23 +51,23 @@ type GridContext struct {
 	FilledLevelCount int             `json:"filled_level_count"`
 	IsPaused         bool            `json:"is_paused"`
 
-	// Market data
-	ATR14           float64 `json:"atr14"`
-	BollingerUpper  float64 `json:"bollinger_upper"`
-	BollingerMiddle float64 `json:"bollinger_middle"`
-	BollingerLower  float64 `json:"bollinger_lower"`
-	BollingerWidth  float64 `json:"bollinger_width"` // Percentage
-	EMA20           float64 `json:"ema20"`
-	EMA50           float64 `json:"ema50"`
-	EMADistance     float64 `json:"ema_distance"` // Percentage
-	RSI14           float64 `json:"rsi14"`
-	MACD            float64 `json:"macd"`
-	MACDSignal      float64 `json:"macd_signal"`
-	MACDHistogram   float64 `json:"macd_histogram"`
-	FundingRate     float64 `json:"funding_rate"`
-	Volume24h       float64 `json:"volume_24h"`
-	PriceChange1h   float64 `json:"price_change_1h"`
-	PriceChange4h   float64 `json:"price_change_4h"`
+	// Market data (a nil indicator had too few klines)
+	ATR14           float64  `json:"atr14"`
+	BollingerUpper  *float64 `json:"bollinger_upper"`
+	BollingerMiddle *float64 `json:"bollinger_middle"`
+	BollingerLower  *float64 `json:"bollinger_lower"`
+	BollingerWidth  *float64 `json:"bollinger_width"` // Percentage
+	EMA20           *float64 `json:"ema20"`
+	EMA50           *float64 `json:"ema50"`
+	EMADistance     *float64 `json:"ema_distance"` // Percentage
+	RSI14           *float64 `json:"rsi14"`
+	MACD            *float64 `json:"macd"`
+	MACDSignal      *float64 `json:"macd_signal"`
+	MACDHistogram   *float64 `json:"macd_histogram"`
+	FundingRate     float64  `json:"funding_rate"`
+	Volume24h       float64  `json:"volume_24h"`
+	PriceChange1h   float64  `json:"price_change_1h"`
+	PriceChange4h   float64  `json:"price_change_4h"`
 
 	// Account info
 	TotalEquity      float64 `json:"total_equity"`
@@ -223,12 +223,12 @@ func buildGridUserPromptZh(ctx *GridContext) string {
 	sb.WriteString(fmt.Sprintf("- Current Price: $%.2f\n", ctx.CurrentPrice))
 	sb.WriteString(fmt.Sprintf("- 1h Change: %.2f%%\n", ctx.PriceChange1h))
 	sb.WriteString(fmt.Sprintf("- 4h Change: %.2f%%\n", ctx.PriceChange4h))
-	sb.WriteString(fmt.Sprintf("- ATR14: $%.2f (%.2f%%)\n", ctx.ATR14, ctx.ATR14/ctx.CurrentPrice*100))
-	sb.WriteString(fmt.Sprintf("- Bollinger Bands: Upper $%.2f, Middle $%.2f, Lower $%.2f\n", ctx.BollingerUpper, ctx.BollingerMiddle, ctx.BollingerLower))
-	sb.WriteString(fmt.Sprintf("- Bollinger Width: %.2f%%\n", ctx.BollingerWidth))
-	sb.WriteString(fmt.Sprintf("- EMA20: $%.2f, EMA50: $%.2f, Distance: %.2f%%\n", ctx.EMA20, ctx.EMA50, ctx.EMADistance))
-	sb.WriteString(fmt.Sprintf("- RSI14: %.1f\n", ctx.RSI14))
-	sb.WriteString(fmt.Sprintf("- MACD: %.4f, Signal: %.4f, Histogram: %.4f\n", ctx.MACD, ctx.MACDSignal, ctx.MACDHistogram))
+	sb.WriteString("- ATR14: " + formatATR(ctx) + "\n")
+	sb.WriteString("- Bollinger Bands: " + market.FormatIndicators("Upper $%.2f, Middle $%.2f, Lower $%.2f", ctx.BollingerUpper, ctx.BollingerMiddle, ctx.BollingerLower) + "\n")
+	sb.WriteString("- Bollinger Width: " + market.FormatIndicators("%.2f%%", ctx.BollingerWidth) + "\n")
+	sb.WriteString(fmt.Sprintf("- EMA20: %s, EMA50: %s, Distance: %s\n", market.FormatIndicators("$%.2f", ctx.EMA20), market.FormatIndicators("$%.2f", ctx.EMA50), market.FormatIndicators("%.2f%%", ctx.EMADistance)))
+	sb.WriteString("- RSI14: " + market.FormatIndicators("%.1f", ctx.RSI14) + "\n")
+	sb.WriteString(fmt.Sprintf("- MACD: %s, Signal: %s, Histogram: %s\n", market.FormatIndicators("%.4f", ctx.MACD), market.FormatIndicators("%.4f", ctx.MACDSignal), market.FormatIndicators("%.4f", ctx.MACDHistogram)))
 	sb.WriteString(fmt.Sprintf("- Funding Rate: %.4f%%\n", ctx.FundingRate*100))
 	sb.WriteString("\n")
 
@@ -334,12 +334,12 @@ func buildGridUserPromptEn(ctx *GridContext) string {
 	sb.WriteString(fmt.Sprintf("- Current Price: $%.2f\n", ctx.CurrentPrice))
 	sb.WriteString(fmt.Sprintf("- 1h Change: %.2f%%\n", ctx.PriceChange1h))
 	sb.WriteString(fmt.Sprintf("- 4h Change: %.2f%%\n", ctx.PriceChange4h))
-	sb.WriteString(fmt.Sprintf("- ATR14: $%.2f (%.2f%%)\n", ctx.ATR14, ctx.ATR14/ctx.CurrentPrice*100))
-	sb.WriteString(fmt.Sprintf("- Bollinger Bands: Upper $%.2f, Middle $%.2f, Lower $%.2f\n", ctx.BollingerUpper, ctx.BollingerMiddle, ctx.BollingerLower))
-	sb.WriteString(fmt.Sprintf("- Bollinger Width: %.2f%%\n", ctx.BollingerWidth))
-	sb.WriteString(fmt.Sprintf("- EMA20: $%.2f, EMA50: $%.2f, Distance: %.2f%%\n", ctx.EMA20, ctx.EMA50, ctx.EMADistance))
-	sb.WriteString(fmt.Sprintf("- RSI14: %.1f\n", ctx.RSI14))
-	sb.WriteString(fmt.Sprintf("- MACD: %.4f, Signal: %.4f, Histogram: %.4f\n", ctx.MACD, ctx.MACDSignal, ctx.MACDHistogram))
+	sb.WriteString("- ATR14: " + formatATR(ctx) + "\n")
+	sb.WriteString("- Bollinger Bands: " + market.FormatIndicators("Upper $%.2f, Middle $%.2f, Lower $%.2f", ctx.BollingerUpper, ctx.BollingerMiddle, ctx.BollingerLower) + "\n")
+	sb.WriteString("- Bollinger Width: " + market.FormatIndicators("%.2f%%", ctx.BollingerWidth) + "\n")
+	sb.WriteString(fmt.Sprintf("- EMA20: %s, EMA50: %s, Distance: %s\n", market.FormatIndicators("$%.2f", ctx.EMA20), market.FormatIndicators("$%.2f", ctx.EMA50), market.FormatIndicators("%.2f%%", ctx.EMADistance)))
+	sb.WriteString("- RSI14: " + market.FormatIndicators("%.1f", ctx.RSI14) + "\n")
+	sb.WriteString(fmt.Sprintf("- MACD: %s, Signal: %s, Histogram: %s\n", market.FormatIndicators("%.4f", ctx.MACD), market.FormatIndicators("%.4f", ctx.MACDSignal), market.FormatIndicators("%.4f", ctx.MACDHistogram)))
 	sb.WriteString(fmt.Sprintf("- Funding Rate: %.4f%%\n", ctx.FundingRate*100))
 	sb.WriteString("\n")
 
@@ -575,38 +575,43 @@ func BuildGridContextFromMarketData(mktData *market.Data, config *store.GridStra
 	// Extract indicators from timeframe data
 	if mktData.TimeframeData != nil {
 		if tf5m, ok := mktData.TimeframeData["5m"]; ok {
-			if len(tf5m.BOLLUpper) > 0 {
-				ctx.BollingerUpper = tf5m.BOLLUpper[len(tf5m.BOLLUpper)-1]
-				ctx.BollingerMiddle = tf5m.BOLLMiddle[len(tf5m.BOLLMiddle)-1]
-				ctx.BollingerLower = tf5m.BOLLLower[len(tf5m.BOLLLower)-1]
-				if ctx.BollingerMiddle > 0 {
-					ctx.BollingerWidth = (ctx.BollingerUpper - ctx.BollingerLower) / ctx.BollingerMiddle * 100
-				}
+			ctx.BollingerUpper = market.Latest(tf5m.BOLLUpper)
+			ctx.BollingerMiddle = market.Latest(tf5m.BOLLMiddle)
+			ctx.BollingerLower = market.Latest(tf5m.BOLLLower)
+			if ctx.BollingerMiddle != nil && *ctx.BollingerMiddle > 0 {
+				width := (*ctx.BollingerUpper - *ctx.BollingerLower) / *ctx.BollingerMiddle * 100
+				ctx.BollingerWidth = &width
 			}
 			ctx.ATR14 = tf5m.ATR14
-			if len(tf5m.RSI14Values) > 0 {
-				ctx.RSI14 = tf5m.RSI14Values[len(tf5m.RSI14Values)-1]
+			ctx.EMA20 = market.Latest(tf5m.EMA20Values)
+			ctx.EMA50 = market.Latest(tf5m.EMA50Values)
+			if ctx.EMA20 != nil && ctx.EMA50 != nil && *ctx.EMA50 > 0 {
+				distance := (*ctx.EMA20 - *ctx.EMA50) / *ctx.EMA50 * 100
+				ctx.EMADistance = &distance
+			}
+			ctx.RSI14 = market.Latest(tf5m.RSI14Values)
+			ctx.MACD = market.Latest(tf5m.MACDValues)
+			ctx.MACDSignal = market.Latest(tf5m.MACDSignal)
+			if ctx.MACD != nil && ctx.MACDSignal != nil {
+				histogram := *ctx.MACD - *ctx.MACDSignal
+				ctx.MACDHistogram = &histogram
 			}
 		}
 	}
 
 	// Extract longer term context
-	if mktData.LongerTermContext != nil {
-		if ctx.ATR14 == 0 {
-			ctx.ATR14 = mktData.LongerTermContext.ATR14
-		}
-		ctx.EMA50 = mktData.LongerTermContext.EMA50
-	}
-
-	ctx.EMA20 = mktData.CurrentEMA20
-	ctx.MACD = mktData.CurrentMACD
-
-	// Calculate EMA distance
-	if ctx.EMA50 > 0 {
-		ctx.EMADistance = (ctx.EMA20 - ctx.EMA50) / ctx.EMA50 * 100
+	if mktData.LongerTermContext != nil && ctx.ATR14 == 0 {
+		ctx.ATR14 = mktData.LongerTermContext.ATR14
 	}
 
 	return ctx
+}
+
+func formatATR(ctx *GridContext) string {
+	if ctx.ATR14 <= 0 {
+		return "unavailable"
+	}
+	return fmt.Sprintf("$%.2f (%.2f%%)", ctx.ATR14, ctx.ATR14/ctx.CurrentPrice*100)
 }
 
 // Helper function for max

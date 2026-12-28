@@ -162,16 +162,23 @@ func calculateTimeframeSeries(klines []Kline, timeframe string, count int) *Time
 		Timeframe:   timeframe,
 		Klines:      make([]KlineBar, 0, count),
 		MidPrices:   make([]float64, 0, count),
-		EMA20Values: make([]float64, 0, count),
-		EMA50Values: make([]float64, 0, count),
-		MACDValues:  make([]float64, 0, count),
-		RSI7Values:  make([]float64, 0, count),
-		RSI14Values: make([]float64, 0, count),
+		EMA20Values: lastN(calculateEMA(klines, 20), count),
+		EMA50Values: lastN(calculateEMA(klines, 50), count),
+		RSI7Values:  lastN(calculateRSI(klines, 7), count),
+		RSI14Values: lastN(calculateRSI(klines, 14), count),
 		Volume:      make([]float64, 0, count),
-		BOLLUpper:   make([]float64, 0, count),
-		BOLLMiddle:  make([]float64, 0, count),
-		BOLLLower:   make([]float64, 0, count),
+		ATR14:       calculateATR(klines, 14),
 	}
+
+	macd := calculateMACD(klines)
+	data.MACDValues = lastN(macd, count)
+	data.MACDSignal = lastN(calculateMACDSignal(macd), count)
+
+	// Bollinger Bands (period 20, std dev multiplier 2)
+	upper, middle, lower := calculateBOLL(klines, 20, 2.0)
+	data.BOLLUpper = lastN(upper, count)
+	data.BOLLMiddle = lastN(middle, count)
+	data.BOLLLower = lastN(lower, count)
 
 	// Get latest N data points based on count from config
 	start := len(klines) - count
@@ -193,46 +200,7 @@ func calculateTimeframeSeries(klines []Kline, timeframe string, count int) *Time
 		// Keep MidPrices and Volume for backward compatibility
 		data.MidPrices = append(data.MidPrices, klines[i].Close)
 		data.Volume = append(data.Volume, klines[i].Volume)
-
-		// Calculate EMA20 for each point
-		if i >= 19 {
-			ema20 := calculateEMA(klines[:i+1], 20)
-			data.EMA20Values = append(data.EMA20Values, ema20)
-		}
-
-		// Calculate EMA50 for each point
-		if i >= 49 {
-			ema50 := calculateEMA(klines[:i+1], 50)
-			data.EMA50Values = append(data.EMA50Values, ema50)
-		}
-
-		// Calculate MACD for each point
-		if i >= 25 {
-			macd := calculateMACD(klines[:i+1])
-			data.MACDValues = append(data.MACDValues, macd)
-		}
-
-		// Calculate RSI for each point
-		if i >= 7 {
-			rsi7 := calculateRSI(klines[:i+1], 7)
-			data.RSI7Values = append(data.RSI7Values, rsi7)
-		}
-		if i >= 14 {
-			rsi14 := calculateRSI(klines[:i+1], 14)
-			data.RSI14Values = append(data.RSI14Values, rsi14)
-		}
-
-		// Calculate Bollinger Bands (period 20, std dev multiplier 2)
-		if i >= 19 {
-			upper, middle, lower := calculateBOLL(klines[:i+1], 20, 2.0)
-			data.BOLLUpper = append(data.BOLLUpper, upper)
-			data.BOLLMiddle = append(data.BOLLMiddle, middle)
-			data.BOLLLower = append(data.BOLLLower, lower)
-		}
 	}
-
-	// Calculate ATR14
-	data.ATR14 = calculateATR(klines, 14)
 
 	return data
 }
@@ -308,11 +276,12 @@ func parseTimeframeToMinutes(tf string) int {
 func calculateIntradaySeries(klines []Kline) *IntradayData {
 	data := &IntradayData{
 		MidPrices:   make([]float64, 0, 10),
-		EMA20Values: make([]float64, 0, 10),
-		MACDValues:  make([]float64, 0, 10),
-		RSI7Values:  make([]float64, 0, 10),
-		RSI14Values: make([]float64, 0, 10),
+		EMA20Values: lastN(calculateEMA(klines, 20), 10),
+		MACDValues:  lastN(calculateMACD(klines), 10),
+		RSI7Values:  lastN(calculateRSI(klines, 7), 10),
+		RSI14Values: lastN(calculateRSI(klines, 14), 10),
 		Volume:      make([]float64, 0, 10),
+		ATR14:       calculateATR(klines, 14), // 3m ATR14
 	}
 
 	// Get latest 10 data points
@@ -324,32 +293,7 @@ func calculateIntradaySeries(klines []Kline) *IntradayData {
 	for i := start; i < len(klines); i++ {
 		data.MidPrices = append(data.MidPrices, klines[i].Close)
 		data.Volume = append(data.Volume, klines[i].Volume)
-
-		// Calculate EMA20 for each point
-		if i >= 19 {
-			ema20 := calculateEMA(klines[:i+1], 20)
-			data.EMA20Values = append(data.EMA20Values, ema20)
-		}
-
-		// Calculate MACD for each point
-		if i >= 25 {
-			macd := calculateMACD(klines[:i+1])
-			data.MACDValues = append(data.MACDValues, macd)
-		}
-
-		// Calculate RSI for each point
-		if i >= 7 {
-			rsi7 := calculateRSI(klines[:i+1], 7)
-			data.RSI7Values = append(data.RSI7Values, rsi7)
-		}
-		if i >= 14 {
-			rsi14 := calculateRSI(klines[:i+1], 14)
-			data.RSI14Values = append(data.RSI14Values, rsi14)
-		}
 	}
-
-	// Calculate 3m ATR14
-	data.ATR14 = calculateATR(klines, 14)
 
 	return data
 }
@@ -357,17 +301,13 @@ func calculateIntradaySeries(klines []Kline) *IntradayData {
 // calculateLongerTermData calculates longer-term data
 func calculateLongerTermData(klines []Kline) *LongerTermData {
 	data := &LongerTermData{
-		MACDValues:  make([]float64, 0, 10),
-		RSI14Values: make([]float64, 0, 10),
+		EMA20:       Latest(calculateEMA(klines, 20)),
+		EMA50:       Latest(calculateEMA(klines, 50)),
+		ATR3:        calculateATR(klines, 3),
+		ATR14:       calculateATR(klines, 14),
+		MACDValues:  lastN(calculateMACD(klines), 10),
+		RSI14Values: lastN(calculateRSI(klines, 14), 10),
 	}
-
-	// Calculate EMA
-	data.EMA20 = calculateEMA(klines, 20)
-	data.EMA50 = calculateEMA(klines, 50)
-
-	// Calculate ATR
-	data.ATR3 = calculateATR(klines, 3)
-	data.ATR14 = calculateATR(klines, 14)
 
 	// Calculate volume
 	if len(klines) > 0 {
@@ -378,23 +318,6 @@ func calculateLongerTermData(klines []Kline) *LongerTermData {
 			sum += k.Volume
 		}
 		data.AverageVolume = sum / float64(len(klines))
-	}
-
-	// Calculate MACD and RSI series
-	start := len(klines) - 10
-	if start < 0 {
-		start = 0
-	}
-
-	for i := start; i < len(klines); i++ {
-		if i >= 25 {
-			macd := calculateMACD(klines[:i+1])
-			data.MACDValues = append(data.MACDValues, macd)
-		}
-		if i >= 14 {
-			rsi14 := calculateRSI(klines[:i+1], 14)
-			data.RSI14Values = append(data.RSI14Values, rsi14)
-		}
 	}
 
 	return data

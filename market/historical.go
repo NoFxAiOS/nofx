@@ -29,6 +29,7 @@ func GetKlinesRange(symbol string, timeframe string, start, end time.Time) ([]Kl
 
 	var all []Kline
 	cursor := startMs
+	batchIndex := 0
 
 	client := &http.Client{Timeout: 15 * time.Second}
 
@@ -71,11 +72,26 @@ func GetKlinesRange(symbol string, timeframe string, start, end time.Time) ([]Kl
 		batch := make([]Kline, len(raw))
 		for i, item := range raw {
 			openTime := int64(item[0].(float64))
-			open, _ := parseFloat(item[1])
-			high, _ := parseFloat(item[2])
-			low, _ := parseFloat(item[3])
-			close, _ := parseFloat(item[4])
-			volume, _ := parseFloat(item[5])
+			open, err := parseFloat(item[1])
+			if err != nil {
+				return nil, fmt.Errorf("parse kline batch %d index %d open: %w", batchIndex, i, err)
+			}
+			high, err := parseFloat(item[2])
+			if err != nil {
+				return nil, fmt.Errorf("parse kline batch %d index %d high: %w", batchIndex, i, err)
+			}
+			low, err := parseFloat(item[3])
+			if err != nil {
+				return nil, fmt.Errorf("parse kline batch %d index %d low: %w", batchIndex, i, err)
+			}
+			close, err := parseFloat(item[4])
+			if err != nil {
+				return nil, fmt.Errorf("parse kline batch %d index %d close: %w", batchIndex, i, err)
+			}
+			volume, err := parseFloat(item[5])
+			if err != nil {
+				return nil, fmt.Errorf("parse kline batch %d index %d volume: %w", batchIndex, i, err)
+			}
 			closeTime := int64(item[6].(float64))
 
 			batch[i] = Kline{
@@ -88,6 +104,7 @@ func GetKlinesRange(symbol string, timeframe string, start, end time.Time) ([]Kl
 				CloseTime: closeTime,
 			}
 		}
+		batchIndex++
 
 		all = append(all, batch...)
 

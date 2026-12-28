@@ -4,6 +4,11 @@ export const translations = {
   en: {
     // Header
     appTitle: 'NOFX',
+    loggingIn: 'Signing in...',
+    loadingChartData: 'Loading chart data...',
+    leadPnL: 'Lead PnL',
+    loadingError: 'Failed to load data',
+    lighterApiKeyImported: 'Lighter API key imported',
     subtitle: 'Multi-AI Model Trading Platform',
     aiTraders: 'AI Traders',
     details: 'Details',
@@ -1137,6 +1142,11 @@ export const translations = {
   zh: {
     // Header
     appTitle: 'NOFX',
+    loggingIn: '登录中...',
+    loadingChartData: '正在加载图表数据...',
+    leadPnL: '领先盈亏',
+    loadingError: '加载数据失败',
+    lighterApiKeyImported: 'Lighter API 密钥已导入',
     subtitle: '多AI模型交易平台',
     aiTraders: 'AI交易员',
     details: '详情',
@@ -2196,6 +2206,11 @@ export const translations = {
   id: {
     // Header
     appTitle: 'NOFX',
+    loggingIn: 'Sedang masuk...',
+    loadingChartData: 'Memuat data grafik...',
+    leadPnL: 'PnL Terkemuka',
+    loadingError: 'Gagal memuat data',
+    lighterApiKeyImported: 'Kunci API Lighter diimpor',
     subtitle: 'Platform Trading Multi-AI',
     aiTraders: 'Trader AI',
     details: 'Detail',

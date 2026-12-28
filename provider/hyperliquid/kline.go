@@ -347,7 +347,7 @@ func MapTimeframe(interval string) string {
 	case "1m":
 		return "1m"
 	case "3m":
-		return "5m" // Hyperliquid doesn't have 3m, use 5m
+		return "3m" // Hyperliquid supports 3m natively
 	case "5m":
 		return "5m"
 	case "15m":
@@ -357,7 +357,7 @@ func MapTimeframe(interval string) string {
 	case "1h":
 		return "1h"
 	case "2h":
-		return "1h" // Hyperliquid doesn't have 2h, use 1h
+		return "2h" // Hyperliquid supports 2h natively
 	case "4h":
 		return "4h"
 	case "6h":
@@ -369,7 +369,7 @@ func MapTimeframe(interval string) string {
 	case "1d":
 		return "1d"
 	case "3d":
-		return "1d" // Hyperliquid doesn't have 3d, use 1d
+		return "3d" // Hyperliquid supports 3d natively
 	case "1w":
 		return "1w"
 	case "1M":
@@ -384,6 +384,8 @@ func getIntervalDuration(interval string) time.Duration {
 	switch interval {
 	case "1m":
 		return time.Minute
+	case "3m":
+		return 3 * time.Minute
 	case "5m":
 		return 5 * time.Minute
 	case "15m":
@@ -392,6 +394,8 @@ func getIntervalDuration(interval string) time.Duration {
 		return 30 * time.Minute
 	case "1h":
 		return time.Hour
+	case "2h":
+		return 2 * time.Hour
 	case "4h":
 		return 4 * time.Hour
 	case "8h":
@@ -400,6 +404,8 @@ func getIntervalDuration(interval string) time.Duration {
 		return 12 * time.Hour
 	case "1d":
 		return 24 * time.Hour
+	case "3d":
+		return 3 * 24 * time.Hour
 	case "1w":
 		return 7 * 24 * time.Hour
 	case "1M":

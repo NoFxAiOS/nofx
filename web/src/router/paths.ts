@@ -52,10 +52,15 @@ export const LEGACY_HASH_ROUTES: Record<string, string> = {
 }
 
 export function getCurrentPageForPath(pathname: string): Page | undefined {
-  switch (pathname) {
+  // Shared/bookmarked links and some proxies append a trailing slash;
+  // '/frontier/' serves the same page as '/frontier'.
+  const normalized =
+    pathname.length > 1 && pathname.endsWith('/')
+      ? pathname.slice(0, -1)
+      : pathname
+  switch (normalized) {
     case ROUTES.planning:
     case '/planning':
-    case '/planning/':
       return 'planning'
     case ROUTES.welcome:
     case ROUTES.traders:

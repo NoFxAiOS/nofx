@@ -1,5 +1,7 @@
 # Security Policy
 
+**Language:** [English](SECURITY.md) | [简体中文](SECURITY.zh-CN.md)
+
 ## 🔒 Security at NOFX
 
 We take the security of NOFX seriously. This document outlines our security policy and procedures for reporting vulnerabilities.

@@ -19,6 +19,8 @@ Welcome to the NOFX documentation! This page helps you find the right documentat
 | [Docker Deployment (中文)](getting-started/docker-deploy.zh-CN.md) | Docker 部署指南（中文） | Docker deployment guide |
 | [Custom API (EN)](getting-started/custom-api.en.md) | Connect custom AI API providers | 连接自定义 AI API |
 | [Custom API (中文)](getting-started/custom-api.md) | 连接自定义 AI API 提供商 | Custom AI provider guide |
+| [.env Safety Checker (EN)](getting-started/env-safety.md) | Pre-flight checks for .env configuration | .env 配置预检 |
+| [.env 安全检查（中文）](getting-started/env-safety.zh-CN.md) | .env 配置预检 | Pre-flight checks for .env configuration |
 
 **Quick Links:**
 - 📖 See all options → [Getting Started](getting-started/README.md) / [快速开始](getting-started/README.zh-CN.md)

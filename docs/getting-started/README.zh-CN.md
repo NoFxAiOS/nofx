@@ -42,6 +42,18 @@ cp config.json.example config.json
 
 ---
 
+## 🛡️ 检查 .env
+
+启动前运行预检脚本，找出不安全的配置值：
+
+```bash
+python3 scripts/check_env_safety.py .env
+```
+
+它会报告错误和警告，且不会输出密钥值。检查项和退出码见 [.env 安全检查](env-safety.zh-CN.md)。
+
+---
+
 ## 🔑 环境要求
 
 开始之前，请确保已安装：

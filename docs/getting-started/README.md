@@ -44,6 +44,18 @@ Use custom AI models or third-party OpenAI-compatible APIs:
 
 ---
 
+## 🛡️ Check Your .env
+
+Before starting, run the pre-flight checker to find unsafe configuration values:
+
+```bash
+python3 scripts/check_env_safety.py .env
+```
+
+It reports errors and warnings without printing secret values. See the [.env safety checker](env-safety.md) for the checks and exit codes.
+
+---
+
 ## 🔑 Prerequisites
 
 Before starting, ensure you have:

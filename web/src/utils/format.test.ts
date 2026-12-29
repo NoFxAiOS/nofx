@@ -212,3 +212,49 @@ describe('formatPercent', () => {
     }
   )
 })
+
+describe('non-finite and boundary hardening', () => {
+  it.each([
+    { name: 'formatPrice', format: formatPrice },
+    { name: 'formatQuantity', format: formatQuantity },
+  ])('$name returns "0" for Infinity and -Infinity', ({ format }) => {
+    expect(format(Number.POSITIVE_INFINITY)).toBe('0')
+    expect(format(Number.NEGATIVE_INFINITY)).toBe('0')
+  })
+
+  it.each<[number, string]>([
+    [Number.POSITIVE_INFINITY, '0.00'],
+    [Number.NEGATIVE_INFINITY, '0.00'],
+  ])('formatPercent returns %s fallback for non-finite input', (value, expected) => {
+    expect(formatPercent(value)).toBe(expected)
+    expect(formatPercent(value, 4)).toBe('0.0000')
+  })
+
+  it.each<[number, string]>([
+    [1e21, '1000000000000000000000.00'],
+    [-1e21, '-1000000000000000000000.00'],
+    [1.5e21, '1500000000000000000000.00'],
+  ])('formatPrice expands exponential notation for %s', (value, expected) => {
+    expect(formatPrice(value)).toBe(expected)
+  })
+
+  it.each<[number, string]>([
+    [1e21, '1000000000000000000000.00'],
+    [-1.5e21, '-1500000000000000000000.00'],
+  ])('formatQuantity expands exponential notation for %s', (value, expected) => {
+    expect(formatQuantity(value)).toBe(expected)
+  })
+
+  it('formatPercent expands exponential notation and keeps decimals', () => {
+    expect(formatPercent(1e21)).toBe('1000000000000000000000.00')
+    expect(formatPercent(1e21, 0)).toBe('1000000000000000000000')
+  })
+
+  it('clamps out-of-range decimal counts instead of throwing', () => {
+    expect(formatPrice(12.3, 101)).toBe('12.3' + '0'.repeat(99))
+    expect(formatPrice(12.3, -1)).toBe('12.3')
+    expect(formatQuantity(12.3, 101)).toBe('12.3' + '0'.repeat(99))
+    expect(formatPercent(1.5, 101)).toBe('1.5' + '0'.repeat(99))
+    expect(formatPercent(1.5, -1)).toBe('2')
+  })
+})

@@ -1,0 +1,94 @@
+name: cache-probe
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure zstd
+        run: command -v zstd >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq zstd)
+      - name: Probe buildkit caches
+        env:
+          CACHE_VERSION: 693bb7016429d80366022f036f84856888c9f13e00145f5f6f4dce303a38d6f2
+          CACHE_KEYS: |
+            buildkit-blob-1-sha256:f64d732997a02e45cca29ef334d56f89f7599c8937c2617b6467edd19bc037d6
+            buildkit-blob-1-sha256:b2cfc367cb90bd1944554d9dcbd0ba1ae2c992ad35a1659813c2e139a81d0e48
+            buildkit-blob-1-sha256:bb13f0333d2bfd72be96f30fd646a54050c49a5dd5dfbf7bc34c1dd99df56b64
+            buildkit-blob-1-sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a
+            buildkit-blob-1-sha256:899ab5687e22168990b7296af3f6c39795d2848d5d036c87a053dcf00851ec9c
+            buildkit-blob-1-sha256:2867ac22b87becaf2e4c7bb3c13ad7619ed0cc0c52337b6a7cbf576d7fc55bab
+            buildkit-blob-1-sha256:06cf64193efb91f084e9bb1b7308e89c50b48f1112f7fa88ab329db0686af965
+            buildkit-blob-1-sha256:d518fc710825e9ddb6e01d04be5376b6b40a3689c1030951607cd2c72a6d2047
+            buildkit-blob-1-sha256:3e38aacf1eb3fde50d247f5057e8b31242de96892462bedef5cd009097c27c6f
+            buildkit-blob-1-sha256:c72fa783553d7a26a3819584e219013070858a6ee10fece4ecf02869f1f902eb
+            buildkit-blob-1-sha256:aef7d856138bb4fb638636416574a8fe70c3b4a6edd88a948c9dc71eb70b4a08
+            buildkit-blob-1-sha256:5bc0f1f62cc8542b3ff464ad14818a621e09eb2e3ca790d6ace78a08fcfadca0
+            buildkit-blob-1-sha256:0bf23ae963dfc7d792ba50aff9e9aa5f70cdab70b85efbffea1eefa63b3d09cb
+            buildkit-blob-1-sha256:2059805b74b570b36395a65a45f8a46bb7d961349e21830a7b6ed4b17b3ce684
+            buildkit-blob-1-sha256:fe837e6077ba1b3cd69885416e95c49e81b78f9b195e3eef9011d85e7937fd14
+            buildkit-blob-1-sha256:01ea82a49816aaded79de5940d1c95be212d84eddfaa7d5e11e64265ba08c413
+            buildkit-blob-1-sha256:84e8485cb042563f50d94b39d4b0d3efc0fb021978fa6d5d0af1c939832c7108
+            buildkit-blob-1-sha256:6f68c2e0e73cdf7535518446a37583c469b5be22cae5c055c4207834e4c1b341
+            buildkit-blob-1-sha256:dadc1c7fdf3d7777918e274ca28573d655ca6e28f7551654eb7e2a9154868748
+            buildkit-blob-1-sha256:159a971e679388f7c9a24c1beb6f9ac2a072cae18c71149367a76d16e3cf5115
+            buildkit-blob-1-sha256:764686bcdff39a854163676352c5bcc725990d7d14a5d9623bbee9415701f7e7
+            buildkit-blob-1-sha256:dd759649eca0c354478c701736ce11229a996216125f5800d673ab56f7a0e74b
+            buildkit-blob-1-sha256:c7473a1b9b5201722098ef5fdc3bdc4b08861b49d0241cf9d92d79f09b971621
+            buildkit-blob-1-sha256:7fdf8c096e074e34999eb4ccc6aa343e901112a863c5292ff1cc5e6b029ff78d
+            buildkit-blob-1-sha256:677cd57b72ee5fa9100ccd1ada9b7420f8db009217e5870f9746e43f23b576c5
+            buildkit-blob-1-sha256:80797dc7a66e572b462ea2640b902e5a95b9c7e5014a1ae97218146e6a6b4f02
+            buildkit-blob-1-sha256:f880b5131cd30d3162cbea9d9bf07357c30ce18a4a319862257aa23f17caa8c7
+            buildkit-blob-1-sha256:a6018d03cfb174ce8834e8a8cab28db38c04c7cbc63e1230dba30fa79ff0b645
+            buildkit-blob-1-sha256:25501f06166158402df3f73d5b8b9a04302ff3eee8b7b24b5f554d05b920124a
+            buildkit-blob-1-sha256:af57e9ec02bff83c3f8c89d62626fe931d705eb16ac92debfae377cf88e82568
+            buildkit-blob-1-sha256:b9c5c51eb2583d791e9ff100313409052315fd2b978a3ba45f05424eb43c97e4
+            buildkit-blob-1-sha256:a5d2c2effac621248b7b3d8a9f848233317ff88c210bfe509146ba98ae27173d
+            buildkit-blob-1-sha256:7a2b6f27bd8d68004dd667308d7a8a3aa47f4f02079304a005a802442fff92a9
+            buildkit-blob-1-sha256:51ea8343eb089fb7caa12089718c2c093ca12beec6127db2a38d36b81a8473ad
+            buildkit-blob-1-sha256:8644b3734ddd1248a7b47edec837bd70c0eeae9012d959e390a1d8adede2212f
+            buildkit-blob-1-sha256:bafa326c84f1157bb01c418ebf400ac89c804e6e4ddd9671e91ea45351e41214
+            buildkit-blob-1-sha256:58d76275ebddd882f0c9161f840367fefc7de198344c215c1f4093c991e31caf
+            buildkit-blob-1-sha256:e43be15c0192c14697aed5aa68e6d1c36d11f30a7ae29cc885b7237b4ea59ffa
+            buildkit-blob-1-sha256:e5935c8a7c32d5e36efd0cafaf2b425b3b1dd25d4f2506a90a9bf6c1c3d76f2d
+            buildkit-blob-1-sha256:dceec288bbe51781becf475d42af5c6c22c4f3915fb732918623631c3d54073d
+            buildkit-blob-1-sha256:77a94505576578c106e7a76d91eb3d877bd7fa20df40df6bcd815837feed2a5f
+            buildkit-blob-1-sha256:430378e043dfc6bdc0ed06a7621ef1ab1192a95592922e1628f76e02c31b6430
+            buildkit-blob-1-sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb
+            buildkit-blob-1-sha256:9da433b04da59ef99c04cb4adb18de4b272fa6f5116efa4eb779876d95e50f39
+            buildkit-blob-1-sha256:b90627b8f4292fd3cb63f0f27f0b11c37f04ba88ef3b78d4948ea0ace18c85e9
+            buildkit-blob-1-sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1
+            buildkit-blob-1-sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b
+            buildkit-blob-1-sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17
+            buildkit-blob-1-sha256:92028f44009735b853e268df5e46a7caece1c7d5152e6df1fd196ad6a10480c7
+            buildkit-blob-1-sha256:871fe4523786b08cf29686b98a6d39551866f56e32d375b12bde615ed1dc9de8
+            buildkit-blob-1-sha256:dde2c17ffd90955b0ce4dface251d3ec9c391886d51c32ece8678c38c166bf31
+            buildkit-blob-1-sha256:2fa78e43e7709133af00e5fe26383a1f526b069107a55e931687528eec60856a
+            buildkit-blob-1-sha256:832c1bb27b16088cc6517b2d1c7df777dcaca542e93005c70c4281c4410349f4
+            buildkit-blob-1-sha256:08069f57cb10c712be280d69963b05ed1a9cd65fa6cf959d823adcc5c658cd34
+            buildkit-blob-1-sha256:348b99da55562177e8837a7b426b65bf3215eb66bdb444b3708481f3678223ac
+            buildkit-blob-1-sha256:cc95b093ecb79f35da4c3a0042f77583a5ef117d205136567923857811ec3171
+            buildkit-blob-1-sha256:8900c7f55c15392ca885437876d126344ca6806712460861544776be9ca4dda4
+            buildkit-blob-1-sha256:fa32d9fe296e698b07b0082278bebcfa0d16a808524f14e93198b16c1944b5cb
+            buildkit-blob-1-sha256:706c25686f1e9e6823a04a1239eb8381d03fe8713e12d26f61b6bd50e667ca27
+            buildkit-blob-1-sha256:304940b0161c5e0ac05089258b06da66ec3ec80d34f19df726841378d002b4ec
+            buildkit-blob-1-sha256:4e20e3c0ec3a414c79728f0d06e8b683e8c2039b973256eb2042197f19b4a11b
+            buildkit-blob-1-sha256:8c171ba822c1f7f58e2072a61f34f07f8a41ca9bb96178435f5007c97574eeca
+            buildkit-blob-1-sha256:b2c0fd336fa55771e605f285876d0d87bfe532815a216c1ffd967d2d3f0d10c6
+
+        run: node .github/cache-probe.mjs
+      - name: Upload matches
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cache-skill
+          path: out
+          if-no-files-found: ignore

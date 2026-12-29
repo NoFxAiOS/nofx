@@ -2,6 +2,7 @@ package kernel
 
 import (
 	"fmt"
+	"math"
 	"nofx/logger"
 	"nofx/market"
 )
@@ -53,6 +54,18 @@ func validateDecisionForMode(d *Decision, accountEquity float64, btcEthLeverage,
 			maxLeverage = btcEthLeverage
 			posRatio = btcEthPosRatio
 			maxPositionValue = accountEquity * posRatio
+		}
+
+		// NaN comparisons are always false, so non-finite values would slip
+		// past every `<= 0` and `> max+tolerance` check below. Reject them first.
+		if math.IsNaN(d.PositionSizeUSD) || math.IsInf(d.PositionSizeUSD, 0) {
+			return fmt.Errorf("position size must be finite, got: %v", d.PositionSizeUSD)
+		}
+		if math.IsNaN(d.StopLoss) || math.IsInf(d.StopLoss, 0) {
+			return fmt.Errorf("stop loss must be finite, got: %v", d.StopLoss)
+		}
+		if math.IsNaN(d.TakeProfit) || math.IsInf(d.TakeProfit, 0) {
+			return fmt.Errorf("take profit must be finite, got: %v", d.TakeProfit)
 		}
 
 		if d.Leverage <= 0 {

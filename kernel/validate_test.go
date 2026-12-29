@@ -1,6 +1,7 @@
 package kernel
 
 import (
+	"math"
 	"testing"
 )
 
@@ -173,4 +174,45 @@ func stringContains(s, substr string) bool {
 		}
 	}
 	return false
+}
+
+// TestNaNBypassesValidation: NaN values must be rejected, not silently pass.
+// NaN comparisons are always false, so PositionSizeUSD/StopLoss/TakeProfit of
+// NaN used to skip every `<= 0` and `> max+tolerance` check (issue #1842).
+func TestNaNBypassesValidation(t *testing.T) {
+	base := Decision{
+		Symbol:          "SOLUSDT",
+		Action:          "open_long",
+		Leverage:        5,
+		PositionSizeUSD: 100,
+		StopLoss:        50,
+		TakeProfit:      200,
+	}
+
+	cases := []struct {
+		name  string
+		mutate func(d *Decision)
+	}{
+		{"NaN position size", func(d *Decision) { d.PositionSizeUSD = math.NaN() }},
+		{"NaN stop loss", func(d *Decision) { d.StopLoss = math.NaN() }},
+		{"NaN take profit", func(d *Decision) { d.TakeProfit = math.NaN() }},
+		{"+Inf position size", func(d *Decision) { d.PositionSizeUSD = math.Inf(1) }},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			d := base
+			tc.mutate(&d)
+			err := validateDecision(&d, 1000, 10, 5, 5.0, 1.0)
+			if err == nil {
+				t.Fatalf("%s: expected validation error for non-finite value, got nil", tc.name)
+			}
+		})
+	}
+
+	// A valid decision still passes.
+	d := base
+	if err := validateDecision(&d, 1000, 10, 5, 5.0, 1.0); err != nil {
+		t.Fatalf("valid decision unexpectedly rejected: %v", err)
+	}
 }

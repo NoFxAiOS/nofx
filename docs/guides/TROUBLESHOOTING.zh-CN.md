@@ -403,14 +403,23 @@ docker compose up -d
 #### ❌ 交易员配置无法保存
 
 **检查:**
-1. **PostgreSQL 容器状态**
+1. **数据库状态**
    ```bash
+   # 默认（SQLite）：确认数据库文件存在
+   docker compose exec nofx ls -l /app/data/data.db
+
+   # 如果你使用 PostgreSQL（DB_TYPE=postgres），请检查该服务器：
    docker compose ps postgres
    docker compose exec postgres pg_isready -U nofx -d nofx
    ```
 
 2. **直接检查数据库数据**
    ```bash
+   # 默认（SQLite）
+   docker compose exec nofx \
+     sqlite3 /app/data/data.db "SELECT COUNT(*) FROM traders;"
+
+   # 如果你使用 PostgreSQL
    ./scripts/view_pg_data.sh                        # 快速总览
    docker compose exec postgres \
      psql -U nofx -d nofx -c "SELECT COUNT(*) FROM traders;"
@@ -526,6 +535,22 @@ docker compose restart frontend
 
 ### 数据库查询
 
+**默认（SQLite）**——NOFX 容器内已内置 `sqlite3` 命令行工具：
+```bash
+# 检查数据库中的交易员
+docker compose exec nofx \
+  sqlite3 /app/data/data.db "SELECT id, name, ai_model_id, exchange_id, is_running FROM traders;"
+
+# 检查 AI 模型
+docker compose exec nofx \
+  sqlite3 /app/data/data.db "SELECT id, name, provider, enabled FROM ai_models;"
+
+# 检查系统配置
+docker compose exec nofx \
+  sqlite3 /app/data/data.db "SELECT key, value FROM system_config;"
+```
+
+**如果你使用 PostgreSQL**（`DB_TYPE=postgres`）：
 ```bash
 # 检查数据库中的交易员
 docker compose exec postgres \
@@ -571,9 +596,12 @@ docker compose exec postgres \
 # 停止所有服务
 docker compose down
 
-# 可选：备份 PostgreSQL 数据
-docker compose exec postgres \
-  pg_dump -U nofx -d nofx > backup_nofx.sql
+# 可选：备份你的数据
+# 默认（SQLite）：
+docker compose exec nofx \
+  sqlite3 /app/data/data.db ".dump" > backup_nofx.sql
+# 如果你使用 PostgreSQL（DB_TYPE=postgres）：
+# docker compose exec postgres pg_dump -U nofx -d nofx > backup_nofx.sql
 
 # 删除所有持久化卷（全新开始）
 docker compose down -v

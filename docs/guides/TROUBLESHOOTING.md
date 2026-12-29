@@ -403,14 +403,23 @@ docker compose up -d
 #### ❌ Trader Configuration Not Saving
 
 **Check:**
-1. **PostgreSQL container health**
+1. **Database health**
    ```bash
+   # Default (SQLite): confirm the database file exists
+   docker compose exec nofx ls -l /app/data/data.db
+
+   # If you use PostgreSQL (DB_TYPE=postgres), check that server instead:
    docker compose ps postgres
    docker compose exec postgres pg_isready -U nofx -d nofx
    ```
 
 2. **Inspect data directly**
    ```bash
+   # Default (SQLite)
+   docker compose exec nofx \
+     sqlite3 /app/data/data.db "SELECT COUNT(*) FROM traders;"
+
+   # If you use PostgreSQL
    ./scripts/view_pg_data.sh                        # quick overview
    docker compose exec postgres \
      psql -U nofx -d nofx -c "SELECT COUNT(*) FROM traders;"
@@ -526,6 +535,22 @@ docker compose restart frontend
 
 ### Database Queries
 
+**Default (SQLite)** — the `sqlite3` CLI is installed inside the NOFX container:
+```bash
+# Check traders in database
+docker compose exec nofx \
+  sqlite3 /app/data/data.db "SELECT id, name, ai_model_id, exchange_id, is_running FROM traders;"
+
+# Check AI models
+docker compose exec nofx \
+  sqlite3 /app/data/data.db "SELECT id, name, provider, enabled FROM ai_models;"
+
+# Check system config
+docker compose exec nofx \
+  sqlite3 /app/data/data.db "SELECT key, value FROM system_config;"
+```
+
+**If you use PostgreSQL** (`DB_TYPE=postgres`):
 ```bash
 # Check traders in database
 docker compose exec postgres \
@@ -571,9 +596,12 @@ If you've tried all the above and still have problems:
 # Stop everything
 docker compose down
 
-# Optional: back up PostgreSQL data
-docker compose exec postgres \
-  pg_dump -U nofx -d nofx > backup_nofx.sql
+# Optional: back up your data
+# Default (SQLite):
+docker compose exec nofx \
+  sqlite3 /app/data/data.db ".dump" > backup_nofx.sql
+# If you use PostgreSQL (DB_TYPE=postgres):
+# docker compose exec postgres pg_dump -U nofx -d nofx > backup_nofx.sql
 
 # Remove all persisted volumes (fresh start)
 docker compose down -v

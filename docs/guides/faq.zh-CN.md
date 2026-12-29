@@ -152,17 +152,32 @@ docker compose up -d
 ## 数据与隐私
 
 ### 我的数据存储在哪里？
-所有数据都**本地存储**在 PostgreSQL（Docker 卷 `postgres_data`）中，另有：
+所有数据都**本地存储**。默认情况下，NOFX 使用内置的 **SQLite** 数据库，文件为 `data/data.db`（绑定挂载到宿主机的 `./data` 目录），另有：
 - `decision_logs/` - AI 决策记录
+
+如果你配置了 PostgreSQL（`DB_TYPE=postgres` 以及 `DB_HOST`/`DB_USER`/`DB_NAME` 等），数据则会存储在那台 PostgreSQL 服务器中。请注意：随附的 `docker-compose.yml` 只定义了 `nofx` 和 `nofx-frontend` 两个服务，默认并没有 `postgres` 服务。
 
 ### API 密钥安全吗？
 API 密钥存储在本地数据库中。永远不要分享您的数据库或 `.env` 文件。我们建议使用带 IP 白名单限制的 API 密钥。
 
 ### 可以导出交易历史吗？
-可以！使用 `pg_dump` 或 `psql` 导出数据：
+可以！
+
+**默认（SQLite）：** 数据库为 `data/data.db`，NOFX 容器内已内置 `sqlite3` 命令行工具：
 ```bash
-docker compose exec postgres \
-  psql -U nofx -d nofx -c "SELECT * FROM trades;"
+# 查询交易记录
+docker compose exec nofx \
+  sqlite3 /app/data/data.db "SELECT * FROM trades;"
+
+# 或生成完整备份
+docker compose exec nofx \
+  sqlite3 /app/data/data.db ".dump" > backup_nofx.sql
+```
+
+**如果你使用 PostgreSQL**（`DB_TYPE=postgres`），请改用 `psql`/`pg_dump` 连接你的服务器导出：
+```bash
+psql -U nofx -d nofx -c "SELECT * FROM trades;"
+pg_dump -U nofx -d nofx > backup_nofx.sql
 ```
 
 ---

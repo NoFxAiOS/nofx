@@ -145,6 +145,15 @@ export interface IndicatorConfig {
   atr_periods?: number[];
   boll_periods?: number[];
   external_data_sources?: ExternalDataSource[];
+  enable_adanos_sentiment?: boolean
+  adanos_source?:
+    | 'reddit_crypto'
+    | 'reddit_stocks'
+    | 'x_stocks'
+    | 'news_stocks'
+    | 'polymarket_stocks'
+  adanos_days?: number
+  adanos_max_symbols?: number
 
   // ========== Unified NofxOS data source configuration ==========
   // Unified NofxOS API Key - used for all NofxOS data sources

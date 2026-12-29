@@ -2,22 +2,19 @@ package binance
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"nofx/logger"
 	"nofx/trader/execution"
 	"nofx/trader/types"
 	"strconv"
+	"strings"
 
 	"github.com/adshao/go-binance/v2/futures"
 )
 
 // OpenLong opens a long position
 func (t *FuturesTrader) OpenLong(symbol string, quantity float64, leverage int) (map[string]interface{}, error) {
-	// First cancel all pending orders for this symbol (clean up old stop-loss and take-profit orders)
-	if err := t.CancelAllOrders(symbol); err != nil {
-		logger.Infof("  ⚠ Failed to cancel old pending orders (may not have any): %v", err)
-	}
-
 	// Set leverage
 	if err := t.SetLeverage(symbol, leverage); err != nil {
 		return nil, err
@@ -56,6 +53,13 @@ func (t *FuturesTrader) OpenLong(symbol string, quantity float64, leverage int) 
 		return nil, fmt.Errorf("failed to open long position: %w", err)
 	}
 
+	// Remove only stale NOFX-owned protective orders for the side that was just
+	// opened. Never wipe unrelated orders (opposite-side SL/TP, grid limits,
+	// manual/Frontier orders) on the same symbol.
+	if err := t.cancelStaleProtectiveOrders(symbol, "LONG"); err != nil {
+		logger.Infof("  ⚠ Failed to cancel stale protective orders (may not have any): %v", err)
+	}
+
 	logger.Infof("✓ Opened long position successfully: %s quantity: %s", symbol, quantityStr)
 	logger.Infof("  Order ID: %d", order.OrderID)
 
@@ -68,11 +72,6 @@ func (t *FuturesTrader) OpenLong(symbol string, quantity float64, leverage int) 
 
 // OpenShort opens a short position
 func (t *FuturesTrader) OpenShort(symbol string, quantity float64, leverage int) (map[string]interface{}, error) {
-	// First cancel all pending orders for this symbol (clean up old stop-loss and take-profit orders)
-	if err := t.CancelAllOrders(symbol); err != nil {
-		logger.Infof("  ⚠ Failed to cancel old pending orders (may not have any): %v", err)
-	}
-
 	// Set leverage
 	if err := t.SetLeverage(symbol, leverage); err != nil {
 		return nil, err
@@ -111,6 +110,13 @@ func (t *FuturesTrader) OpenShort(symbol string, quantity float64, leverage int)
 		return nil, fmt.Errorf("failed to open short position: %w", err)
 	}
 
+	// Remove only stale NOFX-owned protective orders for the side that was just
+	// opened. Never wipe unrelated orders (opposite-side SL/TP, grid limits,
+	// manual/Frontier orders) on the same symbol.
+	if err := t.cancelStaleProtectiveOrders(symbol, "SHORT"); err != nil {
+		logger.Infof("  ⚠ Failed to cancel stale protective orders (may not have any): %v", err)
+	}
+
 	logger.Infof("✓ Opened short position successfully: %s quantity: %s", symbol, quantityStr)
 	logger.Infof("  Order ID: %d", order.OrderID)
 
@@ -119,6 +125,139 @@ func (t *FuturesTrader) OpenShort(symbol string, quantity float64, leverage int)
 	result["symbol"] = order.Symbol
 	result["status"] = order.Status
 	return result, nil
+}
+
+// isHexDigit reports whether b is an ASCII hexadecimal digit.
+func isHexDigit(b byte) bool {
+	return b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F'
+}
+
+// isLegacyOwnedProtectiveOrder reports whether clientID was produced by
+// getBrOrderID in futures.go. That generator mirrors:
+//
+//	fmt.Sprintf("x-%s%d%s", futuresBrokerID, timestamp, randomHex)
+//
+// where timestamp is time.Now().UnixNano()%1e13 (1 to 13 decimal digits;
+// fmt does not zero-pad, so leading-zero timestamps are shorter than 13
+// digits) and randomHex is exactly 8 hexadecimal characters. The largest
+// possible ID is len(futuresBrokerPrefix)+21 = 31 characters, so the
+// generator's >32 truncation guard is unreachable today.
+//
+// RouteClientID in execution.go appends 22 base64 characters (32 total).
+// Rejecting suffixes longer than 21 characters keeps execution/Frontier
+// ownership separate from legacy AutoTrader ownership.
+func isLegacyOwnedProtectiveOrder(clientID string) bool {
+	if !strings.HasPrefix(clientID, futuresBrokerPrefix) {
+		return false
+	}
+	suffix := clientID[len(futuresBrokerPrefix):]
+	if len(suffix) < 9 || len(suffix) > 21 {
+		return false
+	}
+	timestamp, random := suffix[:len(suffix)-8], suffix[len(suffix)-8:]
+	if len(timestamp) > 13 {
+		return false
+	}
+	for i := 0; i < len(timestamp); i++ {
+		if timestamp[i] < '0' || timestamp[i] > '9' {
+			return false
+		}
+	}
+	for i := 0; i < len(random); i++ {
+		if !isHexDigit(random[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// isProtectiveOrderType reports whether orderType is a stop-loss or take-profit
+// order. Limit entry orders (grid/manual/Frontier) are not protective.
+func isProtectiveOrderType(orderType string) bool {
+	switch orderType {
+	case "STOP_MARKET", "STOP", "TAKE_PROFIT_MARKET", "TAKE_PROFIT":
+		return true
+	}
+	return false
+}
+
+// matchesProtectionSide reports whether a protective order belongs to the
+// position side being opened. In Hedge Mode protective orders carry LONG/SHORT
+// and must use the closing side (SELL for LONG, BUY for SHORT). In One-Way
+// Mode they carry BOTH (or empty) and the order side identifies the position
+// they protect.
+func matchesProtectionSide(orderPosSide futures.PositionSideType, orderSide futures.SideType, positionSide string) bool {
+	if orderPosSide == futures.PositionSideTypeBoth || orderPosSide == "" {
+		if positionSide == "LONG" {
+			return orderSide == futures.SideTypeSell
+		}
+		return orderSide == futures.SideTypeBuy
+	}
+	if positionSide == "LONG" {
+		return orderPosSide == futures.PositionSideTypeLong && orderSide == futures.SideTypeSell
+	}
+	return orderPosSide == futures.PositionSideTypeShort && orderSide == futures.SideTypeBuy
+}
+
+// cancelStaleProtectiveOrders removes only legacy NOFX-owned protective orders
+// for the side being replaced. It runs after a successful entry, never before,
+// so a rejected entry cannot remove protection.
+//
+// Caller contract: OpenLong/OpenShort are followed by an immediate SL/TP
+// re-arm in the production caller AutoTrader.executeOpenLongWithRecord /
+// executeOpenShortWithRecord (trader/auto_trader_orders.go). Those callers also
+// reject an existing same-side position before opening, so this is replacement
+// or new-entry semantics, not addition. A future caller that adds to an
+// existing same-side position must not use this helper unless it re-arms
+// protection for the whole resulting position.
+//
+// Execution/Frontier orders use 32-character RouteClientID values and are
+// deliberately not matched here. They remain owned by the execution layer and
+// are cancelled through CancelExecutionOrder or execution reconciliation. If
+// legacy OpenLong/OpenShort is used alongside SubmitOrder, stale execution-owned
+// protection is therefore left for that layer rather than deleted here.
+func (t *FuturesTrader) cancelStaleProtectiveOrders(symbol, positionSide string) error {
+	var errs []error
+
+	orders, err := t.client.NewListOpenOrdersService().Symbol(symbol).Do(context.Background())
+	if err != nil {
+		errs = append(errs, fmt.Errorf("list open orders: %w", err))
+	} else {
+		for _, order := range orders {
+			if !isLegacyOwnedProtectiveOrder(order.ClientOrderID) ||
+				!isProtectiveOrderType(string(order.Type)) ||
+				!matchesProtectionSide(order.PositionSide, order.Side, positionSide) {
+				continue
+			}
+			if _, err := t.client.NewCancelOrderService().
+				Symbol(symbol).OrderID(order.OrderID).Do(context.Background()); err != nil {
+				errs = append(errs, fmt.Errorf("cancel legacy protective order %d: %w", order.OrderID, err))
+			} else {
+				logger.Infof("  ✓ Canceled stale protective order %d (%s)", order.OrderID, order.Type)
+			}
+		}
+	}
+
+	algoOrders, err := t.client.NewListOpenAlgoOrdersService().Symbol(symbol).Do(context.Background())
+	if err != nil {
+		errs = append(errs, fmt.Errorf("list open algo orders: %w", err))
+	} else {
+		for _, algoOrder := range algoOrders {
+			if !isLegacyOwnedProtectiveOrder(algoOrder.ClientAlgoId) ||
+				!isProtectiveOrderType(string(algoOrder.OrderType)) ||
+				!matchesProtectionSide(algoOrder.PositionSide, algoOrder.Side, positionSide) {
+				continue
+			}
+			if _, err := t.client.NewCancelAlgoOrderService().
+				AlgoID(algoOrder.AlgoId).Do(context.Background()); err != nil {
+				errs = append(errs, fmt.Errorf("cancel legacy Algo protective order %d: %w", algoOrder.AlgoId, err))
+			} else {
+				logger.Infof("  ✓ Canceled stale Algo protective order %d (%s)", algoOrder.AlgoId, algoOrder.OrderType)
+			}
+		}
+	}
+
+	return errors.Join(errs...)
 }
 
 // CloseLong closes a long position

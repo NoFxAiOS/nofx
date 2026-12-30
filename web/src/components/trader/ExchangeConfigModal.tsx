@@ -90,18 +90,18 @@ function StepIndicator({
               style={{
                 background:
                   index < currentStep
-                    ? '#2E8B57'
+                    ? 'var(--binance-green)'
                     : index === currentStep
-                      ? '#295be8'
-                      : '#edf1f7',
-                color: index <= currentStep ? '#fff' : '#707e92',
+                      ? 'var(--nofx-accent)'
+                      : 'var(--panel-bg-hover)',
+                color: index <= currentStep ? '#fff' : 'var(--text-tertiary)',
               }}
             >
               {index < currentStep ? <Check className="w-4 h-4" /> : index + 1}
             </div>
             <span
               className="text-xs font-medium hidden sm:block"
-              style={{ color: index === currentStep ? '#192434' : '#707e92' }}
+              style={{ color: index === currentStep ? 'var(--text-primary)' : 'var(--text-tertiary)' }}
             >
               {label}
             </span>
@@ -110,7 +110,7 @@ function StepIndicator({
             <div
               className="w-8 h-0.5 mx-1"
               style={{
-                background: index < currentStep ? '#2E8B57' : '#edf1f7',
+                background: index < currentStep ? 'var(--binance-green)' : 'var(--panel-bg-hover)',
               }}
             />
           )}
@@ -141,8 +141,8 @@ function ExchangeCard({
       style={{
         background: selected ? 'rgba(41,91,232, 0.15)' : '#ffffff',
         border: selected
-          ? '2px solid #295be8'
-          : '2px solid rgba(25,36,52,0.14)',
+          ? '2px solid var(--nofx-accent)'
+          : '2px solid var(--panel-border)',
       }}
     >
       <div className="relative">
@@ -150,13 +150,13 @@ function ExchangeCard({
         {selected && (
           <div
             className="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center"
-            style={{ background: '#2E8B57' }}
+            style={{ background: 'var(--binance-green)' }}
           >
             <Check className="w-3 h-3 text-white" />
           </div>
         )}
       </div>
-      <span className="text-sm font-semibold" style={{ color: '#192434' }}>
+      <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
         {getShortName(template.name)}
       </span>
       <span
@@ -166,7 +166,7 @@ function ExchangeCard({
             template.type === 'cex'
               ? 'rgba(41,91,232, 0.2)'
               : 'rgba(41,91,232, 0.2)',
-          color: template.type === 'cex' ? '#295be8' : '#295be8',
+          color: template.type === 'cex' ? 'var(--nofx-accent)' : 'var(--nofx-accent)',
         }}
       >
         {template.type.toUpperCase()}
@@ -485,7 +485,7 @@ export function ExchangeConfigModal({
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 overflow-y-auto backdrop-blur-xs">
       <div
         className="rounded-2xl w-full max-w-2xl relative my-8 shadow-2xl"
-        style={{ background: '#ffffff', maxHeight: 'calc(100vh - 4rem)' }}
+        style={{ background: 'var(--panel-bg)', maxHeight: 'calc(100vh - 4rem)' }}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-6 pb-2">
@@ -496,10 +496,10 @@ export function ExchangeConfigModal({
                 onClick={handleBack}
                 className="p-2 rounded-lg hover:bg-black/5 transition-colors"
               >
-                <ChevronLeft className="w-5 h-5" style={{ color: '#707e92' }} />
+                <ChevronLeft className="w-5 h-5" style={{ color: 'var(--text-tertiary)' }} />
               </button>
             )}
-            <h3 className="text-xl font-bold" style={{ color: '#192434' }}>
+            <h3 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
               {editingExchangeId
                 ? t('editExchange', language)
                 : t('addExchange', language)}
@@ -513,7 +513,7 @@ export function ExchangeConfigModal({
                 className="px-3 py-2 rounded-lg text-sm font-semibold transition-all hover:scale-105 flex items-center gap-2"
                 style={{
                   background: 'rgba(41,91,232, 0.1)',
-                  color: '#295be8',
+                  color: 'var(--nofx-accent)',
                 }}
               >
                 <BookOpen className="w-4 h-4" />
@@ -525,7 +525,7 @@ export function ExchangeConfigModal({
                 type="button"
                 onClick={() => onDelete(editingExchangeId)}
                 className="p-2 rounded-lg hover:bg-nofx-danger/20 transition-colors"
-                style={{ color: '#D6433A' }}
+                style={{ color: 'var(--binance-red)' }}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -534,7 +534,7 @@ export function ExchangeConfigModal({
               type="button"
               onClick={onClose}
               className="p-2 rounded-lg hover:bg-black/5 transition-colors"
-              style={{ color: '#707e92' }}
+              style={{ color: 'var(--text-tertiary)' }}
             >
               ✕
             </button>
@@ -560,7 +560,7 @@ export function ExchangeConfigModal({
               <div className="space-y-2">
                 <div
                   className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide"
-                  style={{ color: '#707e92' }}
+                  style={{ color: 'var(--text-tertiary)' }}
                 >
                   <Shield className="w-4 h-4" />
                   {t('environmentSteps.checkTitle', language)}
@@ -576,7 +576,7 @@ export function ExchangeConfigModal({
               <div className="space-y-4">
                 <div
                   className="text-sm font-semibold"
-                  style={{ color: '#192434' }}
+                  style={{ color: 'var(--text-primary)' }}
                 >
                   {t('exchangeConfig.chooseExchange', language)}
                 </div>
@@ -585,7 +585,7 @@ export function ExchangeConfigModal({
                 <div className="space-y-3">
                   <div
                     className="text-xs font-medium uppercase tracking-wide"
-                    style={{ color: '#295be8' }}
+                    style={{ color: 'var(--nofx-accent)' }}
                   >
                     {t('exchangeConfig.centralizedExchanges', language)}
                   </div>
@@ -613,7 +613,7 @@ export function ExchangeConfigModal({
                 <div className="space-y-3">
                   <div
                     className="text-xs font-medium uppercase tracking-wide"
-                    style={{ color: '#295be8' }}
+                    style={{ color: 'var(--nofx-accent)' }}
                   >
                     {t('exchangeConfig.decentralizedExchanges', language)}
                   </div>
@@ -647,8 +647,8 @@ export function ExchangeConfigModal({
               <div
                 className="p-4 rounded-xl flex items-center gap-4"
                 style={{
-                  background: '#f6f8fc',
-                  border: '1px solid rgba(25,36,52,0.14)',
+                  background: 'var(--background)',
+                  border: '1px solid var(--panel-border)',
                 }}
               >
                 {getExchangeIcon(selectedTemplate.exchange_type, {
@@ -658,11 +658,11 @@ export function ExchangeConfigModal({
                 <div className="flex-1">
                   <div
                     className="font-semibold text-lg"
-                    style={{ color: '#192434' }}
+                    style={{ color: 'var(--text-primary)' }}
                   >
                     {getShortName(selectedTemplate.name)}
                   </div>
-                  <div className="text-xs" style={{ color: '#707e92' }}>
+                  <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                     {selectedTemplate.type.toUpperCase()} •{' '}
                     {selectedTemplate.exchange_type}
                   </div>
@@ -680,10 +680,10 @@ export function ExchangeConfigModal({
                     border: '1px solid rgba(41,91,232, 0.3)',
                   }}
                 >
-                  <UserPlus className="w-4 h-4" style={{ color: '#295be8' }} />
+                  <UserPlus className="w-4 h-4" style={{ color: 'var(--nofx-accent)' }} />
                   <span
                     className="text-sm font-medium"
-                    style={{ color: '#295be8' }}
+                    style={{ color: 'var(--nofx-accent)' }}
                   >
                     {t('exchangeConfig.register', language)}
                   </span>
@@ -693,7 +693,7 @@ export function ExchangeConfigModal({
                       className="text-xs px-1.5 py-0.5 rounded-sm"
                       style={{
                         background: 'rgba(46, 139, 87, 0.2)',
-                        color: '#2E8B57',
+                        color: 'var(--binance-green)',
                       }}
                     >
                       {t('exchangeConfig.bonus', language)}
@@ -706,9 +706,9 @@ export function ExchangeConfigModal({
               <div className="space-y-2">
                 <label
                   className="flex items-center gap-2 text-sm font-semibold"
-                  style={{ color: '#192434' }}
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <Key className="w-4 h-4" style={{ color: '#295be8' }} />
+                  <Key className="w-4 h-4" style={{ color: 'var(--nofx-accent)' }} />
                   {t('exchangeConfig.accountName', language)} *
                 </label>
                 <input
@@ -721,9 +721,9 @@ export function ExchangeConfigModal({
                   )}
                   className="w-full px-4 py-3 rounded-xl text-base"
                   style={{
-                    background: '#f6f8fc',
-                    border: '1px solid rgba(25,36,52,0.14)',
-                    color: '#192434',
+                    background: 'var(--background)',
+                    border: '1px solid var(--panel-border)',
+                    color: 'var(--text-primary)',
                   }}
                   required
                 />
@@ -749,15 +749,15 @@ export function ExchangeConfigModal({
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span style={{ color: '#295be8' }}>ℹ️</span>
+                          <span style={{ color: 'var(--nofx-accent)' }}>ℹ️</span>
                           <span
                             className="text-sm font-medium"
-                            style={{ color: '#192434' }}
+                            style={{ color: 'var(--text-primary)' }}
                           >
                             {t('exchangeConfig.useBinanceFuturesApi', language)}
                           </span>
                         </div>
-                        <span style={{ color: '#707e92' }}>
+                        <span style={{ color: 'var(--text-tertiary)' }}>
                           {showBinanceGuide ? '▲' : '▼'}
                         </span>
                       </div>
@@ -766,7 +766,7 @@ export function ExchangeConfigModal({
                           className="mt-3 pt-3 text-sm"
                           style={{
                             borderTop: '1px solid rgba(41,91,232, 0.2)',
-                            color: '#192434',
+                            color: 'var(--text-primary)',
                           }}
                         >
                           <a
@@ -774,7 +774,7 @@ export function ExchangeConfigModal({
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 hover:underline"
-                            style={{ color: '#295be8' }}
+                            style={{ color: 'var(--nofx-accent)' }}
                             onClick={(e) => e.stopPropagation()}
                           >
                             {t('exchangeConfig.viewTutorial', language)}{' '}
@@ -791,7 +791,7 @@ export function ExchangeConfigModal({
                       style={{
                         background: 'rgba(46, 139, 87, 0.08)',
                         border: '1px solid rgba(46, 139, 87, 0.2)',
-                        color: '#2E8B57',
+                        color: 'var(--binance-green)',
                       }}
                     >
                       Saved credential status: API Key{' '}
@@ -814,9 +814,9 @@ export function ExchangeConfigModal({
                   <div className="space-y-2">
                     <label
                       className="flex items-center gap-2 text-sm font-semibold"
-                      style={{ color: '#192434' }}
+                      style={{ color: 'var(--text-primary)' }}
                     >
-                      <Key className="w-4 h-4" style={{ color: '#295be8' }} />
+                      <Key className="w-4 h-4" style={{ color: 'var(--nofx-accent)' }} />
                       {t('apiKey', language)}
                     </label>
                     <input
@@ -830,9 +830,9 @@ export function ExchangeConfigModal({
                       }
                       className="w-full px-4 py-3 rounded-xl"
                       style={{
-                        background: '#f6f8fc',
-                        border: '1px solid rgba(25,36,52,0.14)',
-                        color: '#192434',
+                        background: 'var(--background)',
+                        border: '1px solid var(--panel-border)',
+                        color: 'var(--text-primary)',
                       }}
                       required
                     />
@@ -841,11 +841,11 @@ export function ExchangeConfigModal({
                   <div className="space-y-2">
                     <label
                       className="flex items-center gap-2 text-sm font-semibold"
-                      style={{ color: '#192434' }}
+                      style={{ color: 'var(--text-primary)' }}
                     >
                       <Shield
                         className="w-4 h-4"
-                        style={{ color: '#295be8' }}
+                        style={{ color: 'var(--nofx-accent)' }}
                       />
                       {t('secretKey', language)}
                     </label>
@@ -860,9 +860,9 @@ export function ExchangeConfigModal({
                       }
                       className="w-full px-4 py-3 rounded-xl"
                       style={{
-                        background: '#f6f8fc',
-                        border: '1px solid rgba(25,36,52,0.14)',
-                        color: '#192434',
+                        background: 'var(--background)',
+                        border: '1px solid var(--panel-border)',
+                        color: 'var(--text-primary)',
                       }}
                       required
                     />
@@ -874,9 +874,9 @@ export function ExchangeConfigModal({
                     <div className="space-y-2">
                       <label
                         className="flex items-center gap-2 text-sm font-semibold"
-                        style={{ color: '#192434' }}
+                        style={{ color: 'var(--text-primary)' }}
                       >
-                        <Key className="w-4 h-4" style={{ color: '#295be8' }} />
+                        <Key className="w-4 h-4" style={{ color: 'var(--nofx-accent)' }} />
                         {t('passphrase', language)}
                       </label>
                       <input
@@ -890,9 +890,9 @@ export function ExchangeConfigModal({
                         }
                         className="w-full px-4 py-3 rounded-xl"
                         style={{
-                          background: '#f6f8fc',
-                          border: '1px solid rgba(25,36,52,0.14)',
-                          color: '#192434',
+                          background: 'var(--background)',
+                          border: '1px solid var(--panel-border)',
+                          color: 'var(--text-primary)',
                         }}
                         required
                       />
@@ -909,28 +909,28 @@ export function ExchangeConfigModal({
                     >
                       <div
                         className="text-sm font-semibold mb-2"
-                        style={{ color: '#295be8' }}
+                        style={{ color: 'var(--nofx-accent)' }}
                       >
                         {t('whitelistIP', language)}
                       </div>
                       <div
                         className="text-xs mb-3"
-                        style={{ color: '#707e92' }}
+                        style={{ color: 'var(--text-tertiary)' }}
                       >
                         {t('whitelistIPDesc', language)}
                       </div>
                       {loadingIP ? (
-                        <div className="text-xs" style={{ color: '#707e92' }}>
+                        <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                           {t('loadingServerIP', language)}
                         </div>
                       ) : serverIP?.public_ip ? (
                         <div
                           className="flex items-center gap-2 p-3 rounded-lg"
-                          style={{ background: '#f6f8fc' }}
+                          style={{ background: 'var(--background)' }}
                         >
                           <code
                             className="flex-1 text-sm font-mono"
-                            style={{ color: '#295be8' }}
+                            style={{ color: 'var(--nofx-accent)' }}
                           >
                             {serverIP.public_ip}
                           </code>
@@ -940,7 +940,7 @@ export function ExchangeConfigModal({
                             className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all hover:scale-105"
                             style={{
                               background: 'rgba(41,91,232, 0.2)',
-                              color: '#295be8',
+                              color: 'var(--nofx-accent)',
                             }}
                           >
                             <Copy className="w-3 h-3" />
@@ -970,11 +970,11 @@ export function ExchangeConfigModal({
                       <div>
                         <div
                           className="text-sm font-semibold mb-1"
-                          style={{ color: '#295be8' }}
+                          style={{ color: 'var(--nofx-accent)' }}
                         >
                           {t('asterApiProTitle', language)}
                         </div>
-                        <div className="text-xs" style={{ color: '#707e92' }}>
+                        <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                           {t('asterApiProDesc', language)}
                         </div>
                       </div>
@@ -983,13 +983,13 @@ export function ExchangeConfigModal({
                   <div className="space-y-2">
                     <label
                       className="flex items-center gap-2 text-sm font-semibold"
-                      style={{ color: '#192434' }}
+                      style={{ color: 'var(--text-primary)' }}
                     >
                       {t('asterUserLabel', language)}
                       <Tooltip content={t('asterUserDesc', language)}>
                         <HelpCircle
                           className="w-4 h-4 cursor-help"
-                          style={{ color: '#295be8' }}
+                          style={{ color: 'var(--nofx-accent)' }}
                         />
                       </Tooltip>
                     </label>
@@ -1000,9 +1000,9 @@ export function ExchangeConfigModal({
                       placeholder={t('enterAsterUser', language)}
                       className="w-full px-4 py-3 rounded-xl"
                       style={{
-                        background: '#f6f8fc',
-                        border: '1px solid rgba(25,36,52,0.14)',
-                        color: '#192434',
+                        background: 'var(--background)',
+                        border: '1px solid var(--panel-border)',
+                        color: 'var(--text-primary)',
                       }}
                       required
                     />
@@ -1010,13 +1010,13 @@ export function ExchangeConfigModal({
                   <div className="space-y-2">
                     <label
                       className="flex items-center gap-2 text-sm font-semibold"
-                      style={{ color: '#192434' }}
+                      style={{ color: 'var(--text-primary)' }}
                     >
                       {t('asterSignerLabel', language)}
                       <Tooltip content={t('asterSignerDesc', language)}>
                         <HelpCircle
                           className="w-4 h-4 cursor-help"
-                          style={{ color: '#295be8' }}
+                          style={{ color: 'var(--nofx-accent)' }}
                         />
                       </Tooltip>
                     </label>
@@ -1027,9 +1027,9 @@ export function ExchangeConfigModal({
                       placeholder={t('enterAsterSigner', language)}
                       className="w-full px-4 py-3 rounded-xl"
                       style={{
-                        background: '#f6f8fc',
-                        border: '1px solid rgba(25,36,52,0.14)',
-                        color: '#192434',
+                        background: 'var(--background)',
+                        border: '1px solid var(--panel-border)',
+                        color: 'var(--text-primary)',
                       }}
                       required
                     />
@@ -1037,13 +1037,13 @@ export function ExchangeConfigModal({
                   <div className="space-y-2">
                     <label
                       className="flex items-center gap-2 text-sm font-semibold"
-                      style={{ color: '#192434' }}
+                      style={{ color: 'var(--text-primary)' }}
                     >
                       {t('asterPrivateKeyLabel', language)}
                       <Tooltip content={t('asterPrivateKeyDesc', language)}>
                         <HelpCircle
                           className="w-4 h-4 cursor-help"
-                          style={{ color: '#295be8' }}
+                          style={{ color: 'var(--nofx-accent)' }}
                         />
                       </Tooltip>
                     </label>
@@ -1054,9 +1054,9 @@ export function ExchangeConfigModal({
                       placeholder={t('enterAsterPrivateKey', language)}
                       className="w-full px-4 py-3 rounded-xl"
                       style={{
-                        background: '#f6f8fc',
-                        border: '1px solid rgba(25,36,52,0.14)',
-                        color: '#192434',
+                        background: 'var(--background)',
+                        border: '1px solid var(--panel-border)',
+                        color: 'var(--text-primary)',
                       }}
                       required
                     />
@@ -1079,7 +1079,7 @@ export function ExchangeConfigModal({
                       <div>
                         <div
                           className="text-sm font-semibold mb-1"
-                          style={{ color: '#295be8' }}
+                          style={{ color: 'var(--nofx-accent)' }}
                         >
                           {language === 'zh'
                             ? 'Hyperliquid requires wallet authorization'
@@ -1087,7 +1087,7 @@ export function ExchangeConfigModal({
                         </div>
                         <div
                           className="text-xs leading-5"
-                          style={{ color: '#707e92' }}
+                          style={{ color: 'var(--text-tertiary)' }}
                         >
                           {language === 'zh'
                             ? 'Manual private-key/API-key entry is disabled. Use MetaMask, Rabby, OKX, Coinbase Wallet or another EVM wallet to connect, authorize the agent, and approve the builder fee.'
@@ -1130,11 +1130,11 @@ export function ExchangeConfigModal({
                       <div>
                         <div
                           className="text-sm font-semibold mb-1"
-                          style={{ color: '#295be8' }}
+                          style={{ color: 'var(--nofx-accent)' }}
                         >
                           {t('exchangeConfig.lighterApiKeySetup', language)}
                         </div>
-                        <div className="text-xs" style={{ color: '#707e92' }}>
+                        <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                           {t('exchangeConfig.lighterApiKeyDesc', language)}
                         </div>
                       </div>
@@ -1143,7 +1143,7 @@ export function ExchangeConfigModal({
                   <div className="space-y-2">
                     <label
                       className="text-sm font-semibold"
-                      style={{ color: '#192434' }}
+                      style={{ color: 'var(--text-primary)' }}
                     >
                       {t('lighterWalletAddress', language)} *
                     </label>
@@ -1154,9 +1154,9 @@ export function ExchangeConfigModal({
                       placeholder={t('enterLighterWalletAddress', language)}
                       className="w-full px-4 py-3 rounded-xl"
                       style={{
-                        background: '#f6f8fc',
-                        border: '1px solid rgba(25,36,52,0.14)',
-                        color: '#192434',
+                        background: 'var(--background)',
+                        border: '1px solid var(--panel-border)',
+                        color: 'var(--text-primary)',
                       }}
                       required
                     />
@@ -1164,14 +1164,14 @@ export function ExchangeConfigModal({
                   <div className="space-y-2">
                     <label
                       className="flex items-center gap-2 text-sm font-semibold"
-                      style={{ color: '#192434' }}
+                      style={{ color: 'var(--text-primary)' }}
                     >
                       {t('lighterApiKeyPrivateKey', language)} *
                       <button
                         type="button"
                         onClick={() => setSecureInputTarget('lighter')}
                         className="text-xs underline"
-                        style={{ color: '#295be8' }}
+                        style={{ color: 'var(--nofx-accent)' }}
                       >
                         {t('secureInputButton', language)}
                       </button>
@@ -1185,9 +1185,9 @@ export function ExchangeConfigModal({
                       placeholder={t('enterLighterApiKeyPrivateKey', language)}
                       className="w-full px-4 py-3 rounded-xl font-mono"
                       style={{
-                        background: '#f6f8fc',
-                        border: '1px solid rgba(25,36,52,0.14)',
-                        color: '#192434',
+                        background: 'var(--background)',
+                        border: '1px solid var(--panel-border)',
+                        color: 'var(--text-primary)',
                       }}
                       required
                     />
@@ -1195,7 +1195,7 @@ export function ExchangeConfigModal({
                   <div className="space-y-2">
                     <label
                       className="flex items-center gap-2 text-sm font-semibold"
-                      style={{ color: '#192434' }}
+                      style={{ color: 'var(--text-primary)' }}
                     >
                       {t('exchangeConfig.apiKeyIndex', language)}
                       <Tooltip
@@ -1206,7 +1206,7 @@ export function ExchangeConfigModal({
                       >
                         <HelpCircle
                           className="w-4 h-4 cursor-help"
-                          style={{ color: '#295be8' }}
+                          style={{ color: 'var(--nofx-accent)' }}
                         />
                       </Tooltip>
                     </label>
@@ -1220,9 +1220,9 @@ export function ExchangeConfigModal({
                       }
                       className="w-full px-4 py-3 rounded-xl"
                       style={{
-                        background: '#f6f8fc',
-                        border: '1px solid rgba(25,36,52,0.14)',
-                        color: '#192434',
+                        background: 'var(--background)',
+                        border: '1px solid var(--panel-border)',
+                        color: 'var(--text-primary)',
                       }}
                     />
                   </div>
@@ -1235,7 +1235,7 @@ export function ExchangeConfigModal({
                   type="button"
                   onClick={handleBack}
                   className="flex-1 px-4 py-3 rounded-xl text-sm font-semibold transition-all hover:bg-black/5"
-                  style={{ background: '#edf1f7', color: '#707e92' }}
+                  style={{ background: 'var(--panel-bg-hover)', color: 'var(--text-tertiary)' }}
                 >
                   {currentExchangeType === 'hyperliquid'
                     ? t('closeGuide', language)
@@ -1248,7 +1248,7 @@ export function ExchangeConfigModal({
                     type="submit"
                     disabled={isSaving || !accountName.trim()}
                     className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed"
-                    style={{ background: '#295be8', color: '#fff' }}
+                    style={{ background: 'var(--nofx-accent)', color: '#fff' }}
                   >
                     {isSaving ? (
                       t('saving', language)
@@ -1274,21 +1274,21 @@ export function ExchangeConfigModal({
         >
           <div
             className="rounded-2xl p-6 w-full max-w-4xl"
-            style={{ background: '#ffffff' }}
+            style={{ background: 'var(--panel-bg)' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
               <h3
                 className="text-xl font-bold flex items-center gap-2"
-                style={{ color: '#192434' }}
+                style={{ color: 'var(--text-primary)' }}
               >
-                <BookOpen className="w-6 h-6" style={{ color: '#295be8' }} />
+                <BookOpen className="w-6 h-6" style={{ color: 'var(--nofx-accent)' }} />
                 {t('binanceSetupGuide', language)}
               </h3>
               <button
                 onClick={() => setShowGuide(false)}
                 className="px-4 py-2 rounded-lg text-sm font-semibold"
-                style={{ background: '#edf1f7', color: '#707e92' }}
+                style={{ background: 'var(--panel-bg-hover)', color: 'var(--text-tertiary)' }}
               >
                 {t('closeGuide', language)}
               </button>

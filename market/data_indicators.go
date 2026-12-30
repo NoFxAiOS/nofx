@@ -1,27 +1,69 @@
 package market
 
-import "math"
+import (
+	"fmt"
+	"math"
+)
+
+// Latest returns the last value in a series, or nil when the series is empty.
+func Latest(values []float64) *float64 {
+	if len(values) == 0 {
+		return nil
+	}
+	v := values[len(values)-1]
+	return &v
+}
+
+// FormatIndicators renders measured indicators, or "unavailable" when any was not measured.
+func FormatIndicators(format string, values ...*float64) string {
+	args := make([]any, len(values))
+	for i, v := range values {
+		if v == nil {
+			return "unavailable"
+		}
+		args[i] = *v
+	}
+	return fmt.Sprintf(format, args...)
+}
 
 // calculateEMA calculates EMA
 func calculateEMA(klines []Kline, period int) float64 {
-	if len(klines) < period {
+	closes := make([]float64, len(klines))
+	for i, k := range klines {
+		closes[i] = k.Close
+	}
+	return emaOnValues(closes, period)
+}
+
+// emaOnValues calculates the EMA of a value series, returning 0 when there are too few values.
+func emaOnValues(values []float64, period int) float64 {
+	if period <= 0 || len(values) < period {
 		return 0
 	}
 
 	// Calculate SMA as initial EMA
 	sum := 0.0
 	for i := 0; i < period; i++ {
-		sum += klines[i].Close
+		sum += values[i]
 	}
 	ema := sum / float64(period)
 
 	// Calculate EMA
 	multiplier := 2.0 / float64(period+1)
-	for i := period; i < len(klines); i++ {
-		ema = (klines[i].Close-ema)*multiplier + ema
+	for i := period; i < len(values); i++ {
+		ema = (values[i]-ema)*multiplier + ema
 	}
 
 	return ema
+}
+
+// calculateEMAValue returns the latest EMA, or nil when there are too few klines.
+func calculateEMAValue(klines []Kline, period int) *float64 {
+	if len(klines) < period {
+		return nil
+	}
+	v := calculateEMA(klines, period)
+	return &v
 }
 
 // calculateMACD calculates MACD
@@ -36,6 +78,15 @@ func calculateMACD(klines []Kline) float64 {
 
 	// MACD = EMA12 - EMA26
 	return ema12 - ema26
+}
+
+// calculateMACDValue returns the latest MACD, or nil when there are too few klines.
+func calculateMACDValue(klines []Kline) *float64 {
+	if len(klines) < 26 {
+		return nil
+	}
+	v := calculateMACD(klines)
+	return &v
 }
 
 // calculateRSI calculates RSI
@@ -73,6 +124,9 @@ func calculateRSI(klines []Kline, period int) float64 {
 	}
 
 	if avgLoss == 0 {
+		if avgGain == 0 {
+			return 50
+		}
 		return 100
 	}
 
@@ -80,6 +134,15 @@ func calculateRSI(klines []Kline, period int) float64 {
 	rsi := 100 - (100 / (1 + rs))
 
 	return rsi
+}
+
+// calculateRSIValue returns the latest RSI, or nil when there are too few klines.
+func calculateRSIValue(klines []Kline, period int) *float64 {
+	if len(klines) <= period {
+		return nil
+	}
+	v := calculateRSI(klines, period)
+	return &v
 }
 
 // calculateATR calculates ATR

@@ -159,24 +159,32 @@ func calculateTimeframeSeries(klines []Kline, timeframe string, count int) *Time
 	}
 
 	data := &TimeframeSeriesData{
-		Timeframe:   timeframe,
-		Klines:      make([]KlineBar, 0, count),
-		MidPrices:   make([]float64, 0, count),
-		EMA20Values: make([]float64, 0, count),
-		EMA50Values: make([]float64, 0, count),
-		MACDValues:  make([]float64, 0, count),
-		RSI7Values:  make([]float64, 0, count),
-		RSI14Values: make([]float64, 0, count),
-		Volume:      make([]float64, 0, count),
-		BOLLUpper:   make([]float64, 0, count),
-		BOLLMiddle:  make([]float64, 0, count),
-		BOLLLower:   make([]float64, 0, count),
+		Timeframe:           timeframe,
+		Klines:              make([]KlineBar, 0, count),
+		MidPrices:           make([]float64, 0, count),
+		EMA20Values:         make([]float64, 0, count),
+		EMA50Values:         make([]float64, 0, count),
+		MACDValues:          make([]float64, 0, count),
+		MACDSignalValues:    make([]float64, 0, count),
+		MACDHistogramValues: make([]float64, 0, count),
+		RSI7Values:          make([]float64, 0, count),
+		RSI14Values:         make([]float64, 0, count),
+		Volume:              make([]float64, 0, count),
+		BOLLUpper:           make([]float64, 0, count),
+		BOLLMiddle:          make([]float64, 0, count),
+		BOLLLower:           make([]float64, 0, count),
 	}
 
 	// Get latest N data points based on count from config
 	start := len(klines) - count
 	if start < 0 {
 		start = 0
+	}
+
+	// MACD history before the displayed window seeds the signal line
+	var macdHistory []float64
+	for i := 25; i < start; i++ {
+		macdHistory = append(macdHistory, calculateMACD(klines[:i+1]))
 	}
 
 	for i := start; i < len(klines); i++ {
@@ -209,7 +217,13 @@ func calculateTimeframeSeries(klines []Kline, timeframe string, count int) *Time
 		// Calculate MACD for each point
 		if i >= 25 {
 			macd := calculateMACD(klines[:i+1])
+			macdHistory = append(macdHistory, macd)
 			data.MACDValues = append(data.MACDValues, macd)
+			if len(macdHistory) >= 9 {
+				signal := emaOnValues(macdHistory, 9)
+				data.MACDSignalValues = append(data.MACDSignalValues, signal)
+				data.MACDHistogramValues = append(data.MACDHistogramValues, macd-signal)
+			}
 		}
 
 		// Calculate RSI for each point
@@ -362,8 +376,8 @@ func calculateLongerTermData(klines []Kline) *LongerTermData {
 	}
 
 	// Calculate EMA
-	data.EMA20 = calculateEMA(klines, 20)
-	data.EMA50 = calculateEMA(klines, 50)
+	data.EMA20 = calculateEMAValue(klines, 20)
+	data.EMA50 = calculateEMAValue(klines, 50)
 
 	// Calculate ATR
 	data.ATR3 = calculateATR(klines, 3)

@@ -6,11 +6,11 @@ import "time"
 type Data struct {
 	Symbol            string
 	CurrentPrice      float64
-	PriceChange1h     float64 // 1-hour price change percentage
-	PriceChange4h     float64 // 4-hour price change percentage
-	CurrentEMA20      float64
-	CurrentMACD       float64
-	CurrentRSI7       float64
+	PriceChange1h     float64  // 1-hour price change percentage
+	PriceChange4h     float64  // 4-hour price change percentage
+	CurrentEMA20      *float64 // nil when there are too few klines
+	CurrentMACD       *float64 // nil when there are too few klines
+	CurrentRSI7       *float64 // nil when there are too few klines
 	OpenInterest      *OIData
 	FundingRate       float64
 	IntradaySeries    *IntradayData
@@ -31,16 +31,18 @@ type KlineBar struct {
 
 // TimeframeSeriesData series data for a single timeframe
 type TimeframeSeriesData struct {
-	Timeframe   string     `json:"timeframe"`    // Timeframe identifier, e.g. "5m", "15m", "1h"
-	Klines      []KlineBar `json:"klines"`       // Full OHLCV kline data
-	MidPrices   []float64  `json:"mid_prices"`   // Price series (deprecated, kept for compatibility)
-	EMA20Values []float64  `json:"ema20_values"` // EMA20 series
-	EMA50Values []float64  `json:"ema50_values"` // EMA50 series
-	MACDValues  []float64  `json:"macd_values"`  // MACD series
-	RSI7Values  []float64  `json:"rsi7_values"`  // RSI7 series
-	RSI14Values []float64  `json:"rsi14_values"` // RSI14 series
-	Volume      []float64  `json:"volume"`       // Volume series (deprecated, use Klines)
-	ATR14       float64    `json:"atr14"`        // ATR14
+	Timeframe           string     `json:"timeframe"`             // Timeframe identifier, e.g. "5m", "15m", "1h"
+	Klines              []KlineBar `json:"klines"`                // Full OHLCV kline data
+	MidPrices           []float64  `json:"mid_prices"`            // Price series (deprecated, kept for compatibility)
+	EMA20Values         []float64  `json:"ema20_values"`          // EMA20 series
+	EMA50Values         []float64  `json:"ema50_values"`          // EMA50 series
+	MACDValues          []float64  `json:"macd_values"`           // MACD series
+	MACDSignalValues    []float64  `json:"macd_signal_values"`    // MACD signal series
+	MACDHistogramValues []float64  `json:"macd_histogram_values"` // MACD histogram series
+	RSI7Values          []float64  `json:"rsi7_values"`           // RSI7 series
+	RSI14Values         []float64  `json:"rsi14_values"`          // RSI14 series
+	Volume              []float64  `json:"volume"`                // Volume series (deprecated, use Klines)
+	ATR14               float64    `json:"atr14"`                 // ATR14
 	// Bollinger Bands (period 20, std dev multiplier 2)
 	BOLLUpper  []float64 `json:"boll_upper"`  // Upper band
 	BOLLMiddle []float64 `json:"boll_middle"` // Middle band (SMA)
@@ -66,8 +68,8 @@ type IntradayData struct {
 
 // LongerTermData longer-term data (4-hour timeframe)
 type LongerTermData struct {
-	EMA20         float64
-	EMA50         float64
+	EMA20         *float64
+	EMA50         *float64
 	ATR3          float64
 	ATR14         float64
 	CurrentVolume float64
@@ -231,11 +233,11 @@ const (
 type GridDirection string
 
 const (
-	GridDirectionNeutral   GridDirection = "neutral"     // 50% buy + 50% sell
-	GridDirectionLong      GridDirection = "long"        // 100% buy
-	GridDirectionShort     GridDirection = "short"       // 100% sell
-	GridDirectionLongBias  GridDirection = "long_bias"   // 70% buy + 30% sell (default)
-	GridDirectionShortBias GridDirection = "short_bias"  // 30% buy + 70% sell (default)
+	GridDirectionNeutral   GridDirection = "neutral"    // 50% buy + 50% sell
+	GridDirectionLong      GridDirection = "long"       // 100% buy
+	GridDirectionShort     GridDirection = "short"      // 100% sell
+	GridDirectionLongBias  GridDirection = "long_bias"  // 70% buy + 30% sell (default)
+	GridDirectionShortBias GridDirection = "short_bias" // 30% buy + 70% sell (default)
 )
 
 // GetBuySellRatio returns the buy and sell ratio for this direction

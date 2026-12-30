@@ -5,13 +5,12 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 13px;
   line-height: 1.5;
-  color-scheme: light;
   max-width: 1920px;
   margin: 0 auto;
   padding: 82px 24px 32px;
-  --line: #e3e0d7;
-  --panel-bg: #fffefa;
-  --panel-bg-hover: #f5f3ed;
+  --line: var(--plan-line);
+  --panel-bg: var(--plan-surface);
+  --panel-bg-hover: var(--plan-surface-muted);
   --accent: var(--nofx-accent);
 }
 .planning-page button,
@@ -91,7 +90,7 @@
 }
 .planning-page .planning-primary {
   background: var(--accent);
-  color: #fffaf5;
+  color: var(--on-primary);
   font-weight: 700;
 }
 .planning-toolbar {
@@ -179,7 +178,7 @@
   display: inline-block;
 }
 .planning-legend .entry {
-  background: #9b6a14;
+  background: var(--plan-warn);
 }
 .planning-legend .stop {
   background: var(--binance-red);
@@ -217,7 +216,7 @@
 }
 .planning-price-row strong {
   font-size: 19px;
-  color: #9b6a14;
+  color: var(--plan-warn);
 }
 .planning-price-row .stop-text {
   color: var(--binance-red);
@@ -559,8 +558,8 @@
 .planning-toolbar .planning-live {
   margin-left: auto;
   background: transparent;
-  color: #7a6553;
-  border-color: #e3ddd0;
+  color: var(--plan-muted);
+  border-color: var(--plan-line);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -616,10 +615,10 @@
 .planning-page .planning-primary {
   border-color: var(--nofx-accent);
   background: var(--nofx-accent);
-  color: #fffaf5;
+  color: var(--on-primary);
 }
 .planning-page .planning-primary:hover:not(:disabled) {
-  background: #c73d32;
+  background: var(--plan-danger);
 }
 .planning-page button:focus-visible,
 .planning-page input:focus-visible,
@@ -832,8 +831,8 @@
   width: 24px;
   border-radius: 50%;
   background: var(--panel-bg);
-  border: 1px solid #9b6a14;
-  color: #9b6a14;
+  border: 1px solid var(--plan-warn);
+  color: var(--plan-warn);
   font-size: 11px;
   flex-shrink: 0;
 }
@@ -929,7 +928,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #2e8b57;
+  background: var(--binance-green);
   box-shadow: 0 0 0 3px #2e8b5718;
   animation: activityPulse 1.6s ease-in-out infinite;
 }
@@ -957,10 +956,10 @@
   font-size: 11px;
   border-radius: 50%;
   background: var(--panel-bg-hover);
-  color: #2e8b57;
+  color: var(--binance-green);
 }
 .planning-activity-item.failed .activity-state {
-  color: #b67718;
+  color: var(--plan-warn);
 }
 .planning-activity-item.running {
   background: var(--panel-bg-hover);
@@ -1082,15 +1081,15 @@
   flex-wrap: wrap;
 }
 .planning-page .frontier-long {
-  background: #e6f2e9;
-  color: #236b44;
-  border-color: #b8d5bf;
+  background: var(--plan-surface-tint);
+  color: var(--plan-success-ink);
+  border-color: var(--plan-line);
   font-weight: 600;
 }
 .planning-page .frontier-short {
-  background: #f9e7e1;
-  color: #ad4335;
-  border-color: #e6c0b5;
+  background: var(--plan-danger-bg);
+  color: var(--plan-danger);
+  border-color: var(--plan-line);
   font-weight: 600;
 }
 .frontier-account-subhead {
@@ -1133,8 +1132,8 @@
   padding: 8px 0;
 }
 .frontier-notice {
-  background: #f9efdc;
-  border: 1px solid #dfc89e;
+  background: var(--plan-warn-bg);
+  border: 1px solid var(--plan-line);
   padding: 10px 12px;
   border-radius: 8px;
   line-height: 1.5;
@@ -1289,8 +1288,8 @@
   padding: 0 6px;
   min-width: 20px;
   border-radius: 4px;
-  background: #eeece5;
-  color: #777269;
+  background: var(--plan-surface-muted);
+  color: var(--plan-muted);
   font-size: 11px;
   justify-content: center;
 }
@@ -1376,8 +1375,8 @@
   margin-left: 8px;
 }
 .frontier-review-badge {
-  background: #f7eedb;
-  color: #8a672e;
+  background: var(--plan-warn-bg);
+  color: var(--plan-warn);
   padding: 2px 7px;
   border-radius: 4px;
   font-size: 10px;
@@ -1389,13 +1388,13 @@
   margin-top: 6px;
 }
 .frontier-monitor-alert {
-  color: #8a672e;
+  color: var(--plan-warn);
 }
 .frontier-welcome {
   padding: 28px 8px;
 }
 .frontier-eyebrow {
-  color: #9a8f7d;
+  color: var(--plan-muted);
   letter-spacing: 0.13em;
   font-size: 9px;
   font-weight: 600;
@@ -1434,20 +1433,20 @@
   background: transparent;
 }
 .planning-message.user {
-  background: #f3f1eb;
+  background: var(--plan-surface-muted);
   border-color: transparent;
 }
 .planning-assistant .planning-composer textarea {
   padding: 12px;
-  background: #f7f6f1;
-  border-color: #ddd9cf;
+  background: var(--plan-surface-muted);
+  border-color: var(--plan-line);
   font-size: 12px;
 }
 .planning-composer > div > button {
   font-size: 11px;
 }
 .planning-composer > div > button[type='submit'] {
-  color: white;
+  color: var(--on-primary);
   background: var(--accent);
   border-color: var(--accent);
   padding-inline: 18px;
@@ -1534,7 +1533,7 @@
   font-size: 12px;
 }
 .frontier-setup-strip .setup-done {
-  color: #2e8b57;
+  color: var(--binance-green);
 }
 .frontier-setup-backdrop {
   position: fixed;
@@ -1596,7 +1595,7 @@
   padding-top: 18px;
 }
 .frontier-setup-dialog .frontier-setup-error {
-  color: #b53025;
+  color: var(--plan-danger);
 }
 .frontier-wallet-card {
   display: flex;
@@ -1607,7 +1606,7 @@
 .frontier-wallet-card svg {
   flex-shrink: 0;
   padding: 8px;
-  background: white;
+  background: var(--plan-surface);
   border-radius: 8px;
 }
 .frontier-wallet-card > div {
@@ -1620,7 +1619,7 @@
 }
 .frontier-setup-start,
 .frontier-setup-success {
-  background: #f6f4ed;
+  background: var(--plan-surface-muted);
   border-radius: 10px;
   padding: 18px;
   margin: 18px 0;
@@ -1761,10 +1760,10 @@
 
 /* Frontier workspace: market, decision, then actual account activity. */
 .planning-page {
-  --panel-bg: #ffffff;
-  --panel-bg-hover: #f7f7f5;
-  --line: #e8e7e3;
-  background: #f6f6f3;
+  --panel-bg: var(--plan-surface);
+  --panel-bg-hover: var(--plan-surface-muted);
+  --line: var(--plan-line);
+  background: var(--plan-page-bg);
   padding: 82px 24px 28px;
   font-size: 13px;
 }
@@ -1792,12 +1791,12 @@
   gap: 8px;
   align-items: center;
   font-size: 11px;
-  color: #777873;
+  color: var(--plan-muted);
 }
 .frontier-workflow b {
   display: grid;
   place-items: center;
-  border: 1px solid #dddeda;
+  border: 1px solid var(--plan-line);
   border-radius: 50%;
   width: 21px;
   height: 21px;
@@ -1805,12 +1804,12 @@
   font-weight: 500;
 }
 .frontier-workflow span:first-child {
-  color: #242924;
+  color: var(--plan-ink);
 }
 .frontier-workflow span:first-child b {
-  background: #263b30;
-  color: white;
-  border-color: #263b30;
+  background: var(--plan-primary-bg);
+  color: var(--on-primary);
+  border-color: var(--plan-primary-bg);
 }
 .planning-toolbar {
   border-radius: 12px 12px 0 0;
@@ -1823,7 +1822,7 @@
   gap: 9px;
 }
 .frontier-toolbar-field > span {
-  color: #858680;
+  color: var(--plan-muted);
   font-size: 11px;
 }
 .planning-toolbar select {
@@ -1834,7 +1833,7 @@
 }
 .planning-toolbar form input {
   width: 132px;
-  background: #f7f7f5;
+  background: var(--plan-surface-muted);
 }
 .planning-toolbar form button {
   border-color: transparent;
@@ -1842,7 +1841,7 @@
 }
 .planning-toolbar .planning-live {
   border: 0;
-  color: #646d64;
+  color: var(--plan-muted);
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1854,7 +1853,7 @@
   height: 5px;
   width: 5px;
   border-radius: 50%;
-  background: #4d9b75;
+  background: var(--plan-live);
 }
 .frontier-markets {
   margin: 0 0 14px;
@@ -1876,9 +1875,9 @@
   padding: 4px 9px;
 }
 .frontier-market-filters button[aria-pressed='true'] {
-  background: #f0f1ed;
+  background: var(--plan-surface-muted);
   border-color: transparent;
-  color: #263b30;
+  color: var(--plan-primary-ink);
   font-weight: 650;
 }
 .frontier-market-filters input {
@@ -1902,7 +1901,7 @@
   min-height: 28px;
   padding: 4px 9px;
   font-size: 11px;
-  border-color: #eeeeea;
+  border-color: var(--plan-line);
 }
 .frontier-market-shortcuts small {
   font-size: 9px;
@@ -1910,7 +1909,7 @@
 .frontier-markets > small {
   margin-top: 3px;
   font-size: 9px;
-  color: #8c8e87;
+  color: var(--plan-muted);
 }
 .frontier-show-markets {
   margin: 4px 0 0;
@@ -1945,7 +1944,7 @@
 }
 .planning-chart-pane {
   border-radius: 12px;
-  background: white;
+  background: var(--plan-surface);
 }
 .planning-market {
   padding: 14px 18px 10px;
@@ -1958,13 +1957,13 @@
 }
 .planning-market small {
   font-size: 10px;
-  color: #858980;
+  color: var(--plan-muted);
 }
 .planning-market button {
   font-size: 10px;
   min-height: 29px;
   padding: 4px 8px;
-  border-color: #ecece7;
+  border-color: var(--plan-line);
 }
 .planning-chart {
   height: clamp(320px, calc(100dvh - 450px), 560px);
@@ -1992,7 +1991,7 @@
 .planning-selected {
   padding: 12px 18px;
   margin: 0;
-  background: #f8faf8;
+  background: var(--plan-surface-muted);
   border: 0;
   border-bottom: 1px solid var(--line);
 }
@@ -2042,7 +2041,7 @@
   letter-spacing: -0.3px;
 }
 .planning-assistant-title .frontier-eyebrow {
-  color: #8f968d;
+  color: var(--plan-muted);
   font-size: 8px;
   letter-spacing: 1.5px;
 }
@@ -2050,7 +2049,7 @@
   min-height: 28px;
   font-size: 10px;
   padding: 4px 8px;
-  color: #7c8178;
+  color: var(--plan-muted);
 }
 .frontier-model-settings {
   font-size: 10px;
@@ -2059,12 +2058,12 @@
 }
 .frontier-model-settings summary {
   padding: 0;
-  color: #6a756c;
+  color: var(--plan-muted);
   list-style: none;
 }
 .frontier-model-settings summary span {
   float: right;
-  color: #90958d;
+  color: var(--plan-muted);
 }
 .frontier-model-settings select {
   width: 100%;
@@ -2089,8 +2088,8 @@
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: #edf2e9;
-  color: #5b7755;
+  background: var(--plan-surface-tint);
+  color: var(--plan-success-ink);
   font-size: 23px;
   margin-bottom: 15px;
 }
@@ -2104,7 +2103,7 @@
 .frontier-welcome p {
   font-size: 12px;
   line-height: 1.65;
-  color: #868b80;
+  color: var(--plan-muted);
   max-width: 285px;
 }
 .frontier-welcome-note {
@@ -2114,7 +2113,7 @@
   margin-top: 12px !important;
   border: 0 !important;
   font-size: 9px;
-  color: #868e7e;
+  color: var(--plan-muted);
 }
 .frontier-starters {
   display: flex;
@@ -2126,14 +2125,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #f8f9f6;
-  border-color: #eff0eb;
+  background: var(--plan-surface-muted);
+  border-color: var(--plan-line);
   text-align: left;
   font-size: 11px;
   padding: 9px 11px;
 }
 .frontier-starters button span {
-  color: #97a18e;
+  color: var(--plan-muted);
 }
 .planning-assistant .planning-card-list {
   display: grid;
@@ -2154,10 +2153,10 @@
   font-size: 12px;
 }
 .planning-assistant .planning-composer {
-  border: 1px solid #dbdfd5;
+  border: 1px solid var(--plan-line);
   border-radius: 10px;
   padding: 9px;
-  background: #fafbf8;
+  background: var(--plan-surface);
   margin: 0;
 }
 .planning-assistant .planning-composer textarea {
@@ -2177,9 +2176,9 @@
   padding: 3px 8px;
 }
 .planning-composer button[type='submit'] {
-  background: #263b30;
-  border-color: #263b30;
-  color: white;
+  background: var(--plan-primary-bg);
+  border-color: var(--plan-primary-bg);
+  color: var(--on-primary);
 }
 .planning-assistant .planning-review {
   padding: 10px 0 0;
@@ -2189,7 +2188,7 @@
 .planning-review > p.frontier-no-orders {
   margin: 0;
   font-size: 10px;
-  color: #7c8577;
+  color: var(--plan-muted);
 }
 .frontier-no-orders span {
   margin-right: 4px;
@@ -2204,7 +2203,7 @@
   margin-top: 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: white;
+  background: var(--plan-surface);
   overflow: hidden;
 }
 .frontier-portfolio .frontier-account {
@@ -2301,27 +2300,27 @@
   }
 }
 .frontier-account-link {
-  color: #42563f !important;
+  color: var(--plan-success-ink) !important;
   font-size: 11px !important;
 }
 .frontier-portfolio {
   scroll-margin-top: 86px;
 }
 .frontier-workflow span:first-child {
-  color: #777873;
+  color: var(--plan-muted);
 }
 .frontier-workflow span:first-child b {
   background: transparent;
   color: inherit;
-  border-color: #dddeda;
+  border-color: var(--plan-line);
 }
 .frontier-workflow span[data-active='true'] {
-  color: #243c2c;
+  color: var(--plan-ink);
 }
 .frontier-workflow span[data-active='true'] b {
-  background: #263b30;
-  color: white;
-  border-color: #263b30;
+  background: var(--plan-primary-bg);
+  color: var(--on-primary);
+  border-color: var(--plan-primary-bg);
 }
 .frontier-plan-levels {
   display: grid;
@@ -2333,7 +2332,7 @@
 }
 .frontier-plan-levels dt {
   font-size: 10px;
-  color: #868e80;
+  color: var(--plan-muted);
 }
 .frontier-plan-levels dd {
   margin: 3px 0 0;
@@ -2349,7 +2348,7 @@
 }
 .frontier-plan-outcomes small {
   width: 100%;
-  color: #8b9285;
+  color: var(--plan-muted);
   font-size: 9px;
 }
 .planning-page .frontier-market-filters > small {
@@ -2395,12 +2394,12 @@
   border-radius: 5px;
   font-size: 11px;
   line-height: 1.3;
-  background: #fceeea;
-  color: #af4c42;
+  background: var(--plan-danger-bg);
+  color: var(--plan-danger);
 }
 .frontier-portfolio .frontier-position-badge.long {
-  background: #ecf5ed;
-  color: #367044;
+  background: var(--plan-surface-tint);
+  color: var(--plan-success-ink);
 }
 .frontier-portfolio .frontier-position-badge b {
   font-size: 13px;
@@ -2424,7 +2423,7 @@
 .frontier-portfolio .frontier-margin-note {
   margin: 7px 0 12px;
   font-size: 10px;
-  color: #868b80;
+  color: var(--plan-muted);
 }
 .frontier-portfolio .frontier-account td:first-child > strong {
   display: block;
@@ -2438,11 +2437,11 @@
   gap: 24px;
   padding: 20px 24px;
   margin-bottom: 18px;
-  border: 1px solid #e7d1a4;
-  border-left: 4px solid #ac7827;
+  border: 1px solid var(--plan-line);
+  border-left: 4px solid var(--plan-warn);
   border-radius: 14px;
-  background: #fffbf2;
-  color: #453b28;
+  background: var(--plan-warn-bg);
+  color: var(--plan-ink);
 }
 .frontier-order-blocker strong {
   font-size: 16px;
@@ -2454,7 +2453,7 @@
 .frontier-order-blocker small,
 .frontier-order-blocker .frontier-check-hint {
   font-size: 12px;
-  color: #746650;
+  color: var(--plan-muted);
 }
 .frontier-blocker-actions {
   display: flex;
@@ -2463,9 +2462,9 @@
   min-width: 190px;
 }
 .frontier-blocker-actions button {
-  background: white;
-  border: 1px solid #ddcfb4;
-  color: #453b28;
+  background: var(--plan-surface);
+  border: 1px solid var(--plan-line);
+  color: var(--plan-ink);
 }
 .frontier-blocker-actions a {
   font-size: 13px;
@@ -2473,8 +2472,8 @@
 }
 .frontier-order-notice {
   padding: 18px 24px;
-  background: #eef7f0;
-  color: #285b3a;
+  background: var(--plan-surface-tint);
+  color: var(--plan-success-ink);
   border-radius: 12px;
   margin-bottom: 18px;
 }
@@ -2487,7 +2486,7 @@
 .frontier-funding {
   margin: 16px 0;
   padding: 16px;
-  border: 1px solid var(--border-color, #e5e7eb);
+  border: 1px solid var(--border-color, var(--plan-line));
   border-radius: 12px;
   background: rgba(46, 139, 87, 0.04);
 }
@@ -2526,7 +2525,7 @@
   container-type: inline-size;
   padding: 24px;
   border-top: 1px solid var(--line);
-  background: #fcfdfb;
+  background: var(--plan-surface);
   scroll-margin-top: 88px;
 }
 .frontier-deck-heading {
@@ -2545,13 +2544,13 @@
 .frontier-deck-heading p,
 .frontier-deck-empty {
   font-size: 14px;
-  color: #737b70;
+  color: var(--plan-muted);
   margin: 0;
 }
 .frontier-deck-heading > span {
   white-space: nowrap;
   font-size: 13px;
-  color: #576250;
+  color: var(--plan-muted);
 }
 .frontier-plan-deck .planning-structures {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2562,14 +2561,14 @@
   display: flex;
   flex-direction: column;
   padding: 20px;
-  background: #fff;
+  background: var(--plan-surface);
   border-radius: 12px;
-  border-color: #dfe5dc;
+  border-color: var(--plan-line);
 }
 .frontier-plan-deck .planning-structures article.selected {
-  border-color: #405e43;
-  box-shadow: 0 0 0 1px #405e43;
-  background: #f5f9f3;
+  border-color: var(--plan-success-ink);
+  box-shadow: 0 0 0 1px var(--plan-success-ink);
+  background: var(--plan-surface-tint);
 }
 .frontier-plan-deck .planning-structures header {
   font-size: 16px;
@@ -2607,19 +2606,19 @@
 .frontier-funding-compact {
   margin: 14px 0;
   padding: 14px 0;
-  border-top: 1px solid #e5e9e1;
-  border-bottom: 1px solid #e5e9e1;
+  border-top: 1px solid var(--plan-line);
+  border-bottom: 1px solid var(--plan-line);
 }
 .frontier-funding-compact > span {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
-  color: #63705c;
+  color: var(--plan-muted);
 }
 .frontier-funding-compact > span b {
   font-size: 14px;
-  color: #284a31;
-  background: #e9f0e4;
+  color: var(--plan-success-ink);
+  background: var(--plan-surface-tint);
   border-radius: 5px;
   padding: 1px 6px;
 }
@@ -2660,7 +2659,7 @@
   justify-content: space-between;
   padding: 10px 0;
   font-size: 14px;
-  color: #35563c;
+  color: var(--plan-success-ink);
   border-bottom: 1px solid var(--line);
 }
 .frontier-plans-link span {
@@ -2701,10 +2700,10 @@
   gap: 12px;
   padding: 9px 12px;
   min-height: 42px;
-  background: white;
+  background: var(--plan-surface);
 }
 .frontier-connections span {
-  color: #626b64;
+  color: var(--plan-muted);
   font-size: 12px;
 }
 .frontier-connections b {
@@ -2720,17 +2719,17 @@
   white-space: nowrap;
 }
 .frontier-funds-metric b {
-  color: #27362d;
+  color: var(--plan-ink);
   font-variant-numeric: tabular-nums;
 }
 .frontier-connections > small {
   margin-left: auto;
-  color: #717870;
+  color: var(--plan-muted);
   font-size: 12px;
 }
 .frontier-account-check {
   padding: 16px;
-  border: 1px solid #deded6;
+  border: 1px solid var(--plan-line);
   border-radius: 10px;
   margin: 16px 0;
 }
@@ -2744,16 +2743,16 @@
   text-align: left;
 }
 .frontier-order-blocker.is-active {
-  background: #f1f7f2;
-  border-color: #d5e5d8;
-  color: #284936;
+  background: var(--plan-surface-tint);
+  border-color: var(--plan-line);
+  color: var(--plan-success-ink);
 }
 .frontier-order-blocker.is-active strong {
-  color: #284936;
+  color: var(--plan-success-ink);
 }
 .frontier-order-blocker small {
   display: block;
-  color: #7f5d21;
+  color: var(--plan-warn);
   margin-top: 8px;
   font-size: 12px;
 }
@@ -2786,13 +2785,13 @@
 }
 .frontier-plan-deck .planning-structures article[data-empty='true'] {
   min-height: 0;
-  background: #fafbf9;
+  background: var(--plan-surface);
 }
 .frontier-plan-deck .planning-all-plans {
   margin-top: 18px;
 }
 .frontier-illustrative {
-  color: #747970;
+  color: var(--plan-muted);
   font-size: 12px;
   margin: 8px 0;
 }
@@ -2821,11 +2820,11 @@
 }
 
 .frontier-draft-stale {
-  color: #926a24;
+  color: var(--plan-warn);
 }
 .frontier-plan-hint {
   font-size: 13px;
   line-height: 1.6;
-  color: #697367;
+  color: var(--plan-muted);
   margin: 12px 0;
 }

@@ -11,7 +11,29 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- End Google Tag Manager -->
     <link rel="icon" type="image/svg+xml" href="/icons/nofx-flow.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f8fc" />
     <title>nofx — Intelligence that trades.</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('nofx-theme')
+          var theme =
+            stored === 'dark' || stored === 'light'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          document.documentElement.dataset.theme = theme
+          document.documentElement.style.colorScheme = theme
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta)
+            meta.setAttribute(
+              'content',
+              theme === 'dark' ? '#0a111f' : '#f6f8fc'
+            )
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->

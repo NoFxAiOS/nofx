@@ -671,6 +671,12 @@ func isStaleData(klines []Kline, symbol string) bool {
 
 	// Take the last stalePriceThreshold K-lines
 	recentKlines := klines[len(klines)-stalePriceThreshold:]
+	for _, k := range recentKlines {
+		if k.Close <= 0 || math.IsNaN(k.Close) || math.IsInf(k.Close, 0) {
+			logger.Infof("⚠️  %s detected stale data: invalid close price %v", symbol, k.Close)
+			return true
+		}
+	}
 	firstPrice := recentKlines[0].Close
 
 	// Check if all prices are within tolerance

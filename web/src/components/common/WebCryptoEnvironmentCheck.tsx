@@ -73,10 +73,10 @@ export function WebCryptoEnvironmentCheck({
 
   const isCompact = variant === 'compact'
   const containerClass = isCompact
-    ? 'p-3 rounded-sm border border-[rgba(25,36,52,0.14)] bg-nofx-bg-lighter space-y-3'
-    : 'p-4 rounded-sm border border-[rgba(25,36,52,0.14)] bg-nofx-bg-lighter space-y-4'
+    ? 'p-3 rounded-sm border border-[var(--panel-border)] bg-nofx-bg-lighter space-y-3'
+    : 'p-4 rounded-sm border border-[var(--panel-border)] bg-nofx-bg-lighter space-y-4'
 
-  const descriptionColor = isCompact ? '#707e92' : '#707e92'
+  const descriptionColor = isCompact ? 'var(--text-tertiary)' : 'var(--text-tertiary)'
   const showInfo = status !== 'idle'
 
   const statusRendererMap: Record<WebCryptoCheckStatus, () => ReactNode> = {
@@ -111,7 +111,7 @@ export function WebCryptoEnvironmentCheck({
       </div>
     ),
     unsupported: () => (
-      <div className="text-xs" style={{ color: '#D6433A' }}>
+      <div className="text-xs" style={{ color: 'var(--binance-red)' }}>
         <div className="flex items-start gap-2 mb-1">
           <ShieldAlert className="w-4 h-4 shrink-0" />
           <div className="font-semibold">
@@ -135,7 +135,7 @@ export function WebCryptoEnvironmentCheck({
     checking: () => (
       <div
         className="flex items-center gap-2 text-xs"
-        style={{ color: '#192434' }}
+        style={{ color: 'var(--text-primary)' }}
       >
         <Loader2 className="w-4 h-4 animate-spin" />
         <span>{t('environmentCheck.checking', language)}</span>

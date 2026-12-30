@@ -86,18 +86,16 @@ describe('RegistrationDisabled Component', () => {
   })
 
   describe('Styling', () => {
-    it('should have correct background color', () => {
+    it('should use the theme background token', () => {
       const { container } = renderComponent()
       const mainDiv = container.firstChild as HTMLElement
-      // Browser converts hex to rgb (Flow canvas theme)
-      expect(mainDiv.style.background).toMatch(/rgb\(246,\s*248,\s*252\)|#F6F8FC/i)
+      expect(mainDiv.style.background).toBe('var(--background)')
     })
 
-    it('should have correct text color', () => {
+    it('should use the theme text token', () => {
       const { container } = renderComponent()
       const mainDiv = container.firstChild as HTMLElement
-      // Browser converts hex to rgb (ink text)
-      expect(mainDiv.style.color).toMatch(/rgb\(25,\s*36,\s*52\)|#192434/i)
+      expect(mainDiv.style.color).toBe('var(--text-primary)')
     })
 
     it('should have centered layout', () => {

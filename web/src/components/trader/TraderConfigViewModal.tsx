@@ -76,8 +76,8 @@ export function TraderConfigViewModal({
               className="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"
               style={
                 traderData.is_running
-                  ? { background: 'rgba(46, 139, 87, 0.1)', color: '#2E8B57' }
-                  : { background: 'rgba(214, 67, 58, 0.1)', color: '#D6433A' }
+                  ? { background: 'rgba(46, 139, 87, 0.1)', color: 'var(--binance-green)' }
+                  : { background: 'rgba(214, 67, 58, 0.1)', color: 'var(--binance-red)' }
               }
             >
               <span>{traderData.is_running ? '●' : '○'}</span>

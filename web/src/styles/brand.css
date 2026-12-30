@@ -17,6 +17,22 @@
   --font-sans:
     'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
+html[data-theme='dark'] {
+  --brand: #7aa2ff;
+  --brand-hover: #9bb8ff;
+  --brand-soft: rgba(122, 162, 255, 0.14);
+  --surface: #101a2c;
+  --canvas: #0a111f;
+  --ink: #e8eef9;
+  --muted: #a6b3c9;
+  --line: #22314b;
+  --header-bg: #0d1728;
+  --glass-border: #22314b;
+  --panel-border: #22314b;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 18px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 56px rgba(0, 0, 0, 0.55);
+}
 body {
   font-family: var(--font-sans);
 }
@@ -45,20 +61,20 @@ a {
 button:focus-visible,
 a:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #a8bffc;
+  outline: 3px solid var(--brand-border);
   outline-offset: 3px;
 }
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #8aa9fa;
+  outline: 2px solid var(--brand-border);
   outline-offset: 1px;
 }
 button:disabled {
   cursor: not-allowed;
 }
 ::selection {
-  background: #dce7ff;
+  background: var(--selection-bg);
   color: var(--ink);
 }
 html {
@@ -82,24 +98,24 @@ html {
 .nofx-shell .stat-card:hover {
   transform: none;
   box-shadow: var(--shadow-md);
-  border-color: #c7d5f0;
+  border-color: var(--brand-border);
 }
 .nofx-shell .tech-border::before,
 .nofx-shell .tech-border::after {
   display: none;
 }
 .nofx-toast {
-  background: white !important;
+  background: var(--surface) !important;
   border-radius: 12px !important;
   font-family: var(--font-sans) !important;
   box-shadow: var(--shadow-lg) !important;
 }
 .nofx-toast[data-type='error'] {
-  border-color: #f3d1d1 !important;
+  border-color: var(--binance-red-border) !important;
   border-left-color: var(--binance-red) !important;
 }
 .nofx-toast[data-type='info'] {
-  border-color: #c8d7fc !important;
+  border-color: var(--brand-border) !important;
   border-left-color: var(--brand) !important;
 }
 .nofx-toast[data-type='info'] .sonner-title {
@@ -112,7 +128,7 @@ html {
   align-items: center;
   gap: 9px;
   flex-shrink: 0;
-  color: #202631;
+  color: var(--ink);
   line-height: 1;
 }
 .nofx-brand img {
@@ -131,7 +147,7 @@ html {
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  background: #fff;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   backdrop-filter: none;
 }
@@ -161,7 +177,7 @@ html {
   border: 0;
   padding: 10px 13px;
   border-radius: 9px;
-  color: #647086;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 550;
   white-space: nowrap;
@@ -169,7 +185,7 @@ html {
   cursor: pointer;
 }
 .nofx-nav-link:hover {
-  background: #f5f7fc;
+  background: var(--surface-subtle);
   color: var(--ink);
 }
 .nofx-nav-link[aria-current='page'] {
@@ -198,7 +214,7 @@ html {
   gap: 8px;
   border: 0;
   background: transparent;
-  color: #748096;
+  color: var(--muted);
   padding: 4px;
   cursor: pointer;
 }
@@ -208,8 +224,8 @@ html {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #eef2f8;
-  color: #4b5970;
+  background: var(--surface-subtle);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 650;
 }
@@ -218,7 +234,7 @@ html {
   top: 49px;
   right: 0;
   width: 245px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 6px;
@@ -249,7 +265,7 @@ html {
   border-radius: 8px;
   border: 0;
   background: transparent;
-  color: #526178;
+  color: var(--ink);
   text-decoration: none;
   font-size: 13px;
   text-align: left;
@@ -259,7 +275,7 @@ html {
   margin-left: auto;
 }
 .nofx-user-menu > :is(button, a):hover {
-  background: #f4f7fc;
+  background: var(--surface-subtle);
 }
 .nofx-user-menu .nofx-sign-out {
   color: var(--binance-red);
@@ -330,16 +346,16 @@ html {
     position: absolute;
     inset: 72px 0 auto;
     padding: 16px;
-    background: white;
+    background: var(--surface);
     border-bottom: 1px solid var(--line);
   }
 }
 
 /* Frontier: clear market context, a substantial chart, and an identifiable copilot. */
 .nofx-shell .planning-page {
-  --line: #e3e8f1;
-  --panel-bg: #fff;
-  --panel-bg-hover: #f5f8fe;
+  --line: var(--plan-line);
+  --panel-bg: var(--plan-surface);
+  --panel-bg-hover: var(--plan-surface-muted);
   --accent: var(--brand);
   background: var(--canvas);
   font-family: var(--font-sans);
@@ -361,20 +377,20 @@ html {
 }
 .nofx-shell .planning-heading > a {
   font-size: 12px !important;
-  color: #637087 !important;
+  color: var(--muted) !important;
 }
 .nofx-shell .frontier-workflow {
   gap: 20px;
 }
 .nofx-shell .frontier-workflow span {
   font-size: 12px;
-  color: #79869a;
+  color: var(--muted);
 }
 .nofx-shell .frontier-workflow b {
   width: 24px;
   height: 24px;
   border-color: var(--line);
-  color: #7c8a9d;
+  color: var(--muted);
   font-size: 11px;
 }
 .nofx-shell .frontier-workflow span[data-active='true'] {
@@ -389,20 +405,20 @@ html {
   padding: 13px 18px;
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: #fff;
+  background: var(--surface);
   gap: 24px;
 }
 .nofx-shell .planning-toolbar select {
   font-size: 13px;
   font-weight: 600;
-  color: #26354c;
+  color: var(--ink);
 }
 .nofx-shell .frontier-toolbar-field > span {
   font-size: 12px;
   color: var(--muted);
 }
 .nofx-shell .planning-toolbar form input {
-  background: #f6f8fc;
+  background: var(--canvas);
   border-color: var(--line);
 }
 .nofx-shell .planning-toolbar form button {
@@ -413,7 +429,7 @@ html {
 }
 .nofx-shell .planning-live {
   font-size: 11px;
-  color: #637087;
+  color: var(--muted);
 }
 .nofx-shell .frontier-connections {
   gap: 10px;
@@ -439,7 +455,7 @@ html {
   font-weight: 650;
 }
 .nofx-shell .frontier-markets {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 13px;
   padding: 12px 16px;
@@ -450,7 +466,7 @@ html {
   min-height: 32px;
   padding: 6px 12px;
   border-radius: 7px;
-  color: #637087;
+  color: var(--muted);
 }
 .nofx-shell .frontier-market-filters button[aria-pressed='true'] {
   background: var(--brand-soft);
@@ -458,7 +474,7 @@ html {
 }
 .nofx-shell .frontier-market-shortcuts button,
 .nofx-shell .planning-ai500-symbols button {
-  border-color: #e9edf4;
+  border-color: var(--line);
   padding: 7px 11px;
   font-size: 12px;
   border-radius: 8px;
@@ -466,11 +482,11 @@ html {
 .nofx-shell .frontier-market-shortcuts button[aria-pressed='true'],
 .nofx-shell .planning-ai500-symbols button[aria-pressed='true'] {
   background: var(--brand-soft);
-  border-color: #b3c6fc;
+  border-color: var(--brand-border);
   color: var(--brand);
 }
 .nofx-shell .frontier-markets small {
-  color: #7b879a;
+  color: var(--muted);
   font-size: 11px;
 }
 .nofx-shell .frontier-market-filters input {
@@ -492,7 +508,7 @@ html {
 }
 .nofx-shell .planning-market b {
   font-size: 14px;
-  color: #4a5970;
+  color: var(--ink);
 }
 .nofx-shell .planning-market strong {
   font-size: 32px;
@@ -502,7 +518,7 @@ html {
 }
 .nofx-shell .planning-market small {
   font-size: 11px;
-  color: #708097;
+  color: var(--muted);
 }
 .nofx-shell .planning-market button {
   min-height: 32px;
@@ -520,7 +536,7 @@ html {
   font-size: 12px;
 }
 .nofx-shell .frontier-sizing > span {
-  color: #708097;
+  color: var(--muted);
   font-size: 11px;
 }
 .nofx-shell .planning-chart {
@@ -528,7 +544,7 @@ html {
 }
 .nofx-shell .planning-legend {
   padding: 10px 22px;
-  color: #67758a;
+  color: var(--muted);
   font-size: 11px;
 }
 .nofx-shell .planning-page button {
@@ -542,11 +558,11 @@ html {
 }
 .nofx-shell .planning-page .planning-primary:hover:not(:disabled) {
   background: var(--brand-hover);
-  box-shadow: 0 3px 9px #295be81c;
+  box-shadow: 0 3px 9px var(--brand)1c;
 }
 .nofx-shell .planning-selected {
   padding: 20px 22px;
-  background: #f7f9ff;
+  background: var(--surface-subtle);
 }
 .nofx-shell .planning-price-row {
   gap: 30px;
@@ -559,12 +575,12 @@ html {
   font-size: 15px;
 }
 .nofx-shell .frontier-funding {
-  background: #eef3ff;
-  border-color: #dce6ff;
+  background: var(--brand-soft);
+  border-color: var(--line);
   border-radius: 10px;
 }
 .nofx-shell .frontier-funding-equation strong {
-  color: #253958;
+  color: var(--ink);
 }
 .nofx-shell .planning-assistant {
   top: 88px;
@@ -590,17 +606,17 @@ html {
 .nofx-shell .planning-assistant-title button {
   min-height: 30px;
   font-size: 11px;
-  color: #6f7c90;
+  color: var(--muted);
 }
 .nofx-shell .frontier-model-settings {
   font-size: 12px;
   padding-bottom: 12px;
 }
 .nofx-shell .frontier-model-settings summary {
-  color: #4e607b;
+  color: var(--ink);
 }
 .nofx-shell .frontier-model-settings summary span {
-  color: #79869a;
+  color: var(--muted);
 }
 .nofx-shell .frontier-assistant-action .planning-primary {
   min-height: 44px;
@@ -633,31 +649,31 @@ html {
 }
 .nofx-shell .frontier-welcome p {
   font-size: 13px;
-  color: #637087;
+  color: var(--muted);
   line-height: 1.7;
 }
 .nofx-shell .frontier-welcome-note {
-  color: #7c8ba0;
+  color: var(--muted);
   font-size: 10px;
 }
 .nofx-shell .frontier-starters button {
   font-size: 12px;
-  border-color: #e7ecf5;
-  background: #f8faff;
+  border-color: var(--line);
+  background: var(--surface-subtle);
   padding: 11px 12px;
 }
 .nofx-shell .frontier-starters button span {
   color: var(--brand);
 }
 .nofx-shell .planning-assistant .planning-composer {
-  background: #f8faff;
-  border-color: #dce4f1;
+  background: var(--surface-subtle);
+  border-color: var(--line);
   border-radius: 12px;
   padding: 12px;
 }
 .nofx-shell .planning-assistant .planning-composer:focus-within {
-  border-color: #91acf2;
-  box-shadow: 0 0 0 3px #295be80a;
+  border-color: var(--brand-border);
+  box-shadow: 0 0 0 3px var(--brand)0a;
 }
 .nofx-shell .planning-assistant .planning-composer textarea {
   font-size: 13px;
@@ -679,13 +695,13 @@ html {
   line-height: 1.75;
 }
 .nofx-shell .planning-message.user {
-  background: #edf2ff;
-  border-color: #dae4ff;
+  background: var(--brand-soft);
+  border-color: var(--line);
   border-radius: 12px 12px 3px 12px;
-  color: #324b76;
+  color: var(--ink);
 }
 .nofx-shell .frontier-plan-deck {
-  background: white;
+  background: var(--surface);
   padding: 24px;
 }
 .nofx-shell .frontier-deck-heading h2 {
@@ -696,7 +712,7 @@ html {
   color: var(--muted);
 }
 .nofx-shell .frontier-plan-deck .planning-structures article {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 20px;
@@ -705,13 +721,13 @@ html {
 .nofx-shell .frontier-plan-deck .planning-structures article.selected {
   border-color: var(--brand);
   box-shadow: 0 0 0 1px var(--brand);
-  background: #f8faff;
+  background: var(--surface-subtle);
 }
 .nofx-shell .frontier-plan-deck .planning-structures article > b {
   font-size: 18px;
 }
 .nofx-shell .frontier-plan-deck .planning-structures header span {
-  color: #60718b;
+  color: var(--muted);
   font-size: 11px;
 }
 .nofx-shell .frontier-plan-levels dt {
@@ -751,9 +767,9 @@ html {
   font-size: 11px;
   text-transform: none;
   letter-spacing: 0;
-  background: #f8faff;
+  background: var(--surface-subtle);
   padding: 13px 12px;
-  color: #6e7d92;
+  color: var(--muted);
 }
 .nofx-shell .frontier-account td {
   padding: 18px 12px;
@@ -774,7 +790,7 @@ html {
 .nofx-shell .frontier-setup-dialog {
   border-radius: 18px;
   border-color: var(--line);
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
 .nofx-shell .frontier-advanced > summary {
@@ -820,7 +836,7 @@ html {
   top: 100px;
 }
 .nofx-shell .config-sidebar > button {
-  color: #66758d;
+  color: var(--muted);
   padding: 13px;
   border-radius: 10px;
 }
@@ -829,15 +845,15 @@ html {
   background: var(--brand-soft);
 }
 .nofx-shell .config-sidebar > button:hover {
-  background: #edf2fb;
+  background: var(--brand-soft);
 }
 .nofx-shell .config-sidebar > button b {
-  background: #e0e8f7;
-  color: #59719a;
+  background: var(--brand-soft);
+  color: var(--ink);
 }
 .nofx-shell .config-sidebar > button small,
 .nofx-shell .config-sidebar-note p {
-  color: #7a879c;
+  color: var(--muted);
   font-size: 11px;
 }
 .nofx-shell .config-sidebar-note {
@@ -845,7 +861,7 @@ html {
 }
 .nofx-shell .config-sidebar-note strong,
 .nofx-shell .config-nav-label {
-  color: #6c7c94;
+  color: var(--muted);
 }
 .nofx-shell .config-content-heading h2 {
   font-size: 22px;
@@ -880,7 +896,7 @@ html {
 }
 .nofx-shell .config-add {
   padding: 8px 11px;
-  border-color: #dbe4f4;
+  border-color: var(--line);
   color: var(--brand);
   font-size: 12px;
   border-radius: 8px;
@@ -891,7 +907,7 @@ html {
 }
 .nofx-shell .config-connection {
   border-color: var(--line);
-  background: #fff;
+  background: var(--surface);
   border-radius: 12px;
 }
 .nofx-shell .config-connection-main {
@@ -899,7 +915,7 @@ html {
   gap: 12px;
 }
 .nofx-shell .config-connection-main:hover {
-  background: #f7f9fe;
+  background: var(--surface-subtle);
 }
 .nofx-shell .config-provider-icon {
   border-color: var(--line);
@@ -917,12 +933,12 @@ html {
 .nofx-shell .config-status {
   border-radius: 6px;
   font-size: 10px;
-  background: #f0f3f8;
-  color: #6d7a90;
+  background: var(--surface-subtle);
+  color: var(--muted);
 }
 .nofx-shell .config-status.positive {
-  background: #edf8f2;
-  color: #268058;
+  background: var(--binance-green-bg);
+  color: var(--binance-green);
 }
 .nofx-shell .config-account-balance {
   font-size: 12px;
@@ -948,13 +964,13 @@ html {
   color: var(--ink);
 }
 .nofx-shell .config-wallet-info code {
-  color: #7c879a;
+  color: var(--muted);
 }
 .nofx-shell .config-connection-foot {
   padding: 12px 16px;
   border-color: var(--line);
-  color: #77859a;
-  background: #f8faff;
+  color: var(--muted);
+  background: var(--surface-subtle);
   font-size: 11px;
 }
 .nofx-shell .config-connection-foot button {
@@ -966,7 +982,7 @@ html {
   font-size: 12px;
   color: var(--muted);
   border-color: var(--line);
-  background: #fff;
+  background: var(--surface);
   padding: 16px 24px;
 }
 .nofx-shell .config-page .config-primary {
@@ -979,7 +995,7 @@ html {
 }
 .nofx-shell .config-refresh {
   border-color: var(--line);
-  color: #637087;
+  color: var(--muted);
   font-size: 12px;
 }
 .nofx-shell .config-page .config-primary:hover {
@@ -996,8 +1012,8 @@ html {
   background: var(--brand-hover);
 }
 .ai-wallet-setup .ai-wallet-welcome {
-  background: #f5f8ff;
-  border-color: #dce6fc;
+  background: var(--surface-subtle);
+  border-color: var(--brand-border);
 }
 .ai-wallet-setup .ai-wallet-icon {
   color: var(--brand);
@@ -1026,6 +1042,18 @@ html {
   --tm-px: var(--font-sans);
   font-family: var(--font-sans);
 }
+html[data-theme='dark'] .nofx-shell .nofx-terminal {
+  --tm-paper: #0b1322;
+  --tm-panel: #101a2c;
+  --tm-ink: #e8eef9;
+  --tm-ink-2: #c2cee0;
+  --tm-muted: #8b9bb4;
+  --tm-hair: #22314b;
+  --tm-rule: #2d3f5c;
+  --tm-head: #dfe7f4;
+  --tm-red: #7aa2ff;
+  --tm-red-soft: rgba(122, 162, 255, 0.14);
+}
 .nofx-shell .nofx-dashboard {
   padding: 34px 28px !important;
 }
@@ -1048,11 +1076,11 @@ html {
 }
 .nofx-dashboard-heading > span {
   font-size: 12px;
-  color: #71819a;
+  color: var(--muted);
 }
 .nofx-shell .nofx-dashboard-body {
   max-width: 1664px !important;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line) !important;
   border-radius: 15px;
   overflow: hidden;
@@ -1104,7 +1132,7 @@ html {
 }
 .nofx-site-footer {
   border-top: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   margin-top: 48px;
 }
 .nofx-site-footer-inner {
@@ -1117,7 +1145,7 @@ html {
   align-items: center;
 }
 .nofx-site-footer p {
-  color: #7b879a;
+  color: var(--muted);
   font-size: 11px;
   margin: 5px 0;
 }
@@ -1128,7 +1156,7 @@ html {
 }
 .nofx-site-footer-links a {
   font-size: 12px;
-  color: #637087;
+  color: var(--muted);
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1143,7 +1171,7 @@ html {
 
 /* Public entry: product first, with an explicitly illustrative preview. */
 .nofx-flow-landing {
-  background: #fff;
+  background: var(--surface);
   padding-top: 72px;
 }
 .flow-hero {
@@ -1200,7 +1228,7 @@ html {
   gap: 8px;
   font-size: 13px;
   font-weight: 500;
-  color: #52627a;
+  color: var(--ink);
 }
 .flow-hero-actions > a.flow-primary {
   background: var(--brand);
@@ -1211,7 +1239,7 @@ html {
 .flow-hero-trust {
   display: flex;
   gap: 22px;
-  color: #7a889c;
+  color: var(--muted);
   font-size: 11px;
   margin-top: 25px;
 }
@@ -1221,9 +1249,9 @@ html {
   gap: 5px;
 }
 .flow-product-preview {
-  border: 1px solid #dce4f2;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: white;
+  background: var(--surface);
   box-shadow:
     0 22px 75px #24385e0d,
     0 3px 14px #24385e06;
@@ -1257,7 +1285,7 @@ html {
 }
 .flow-preview-header small {
   margin-left: auto;
-  color: #7c8ba1;
+  color: var(--muted);
   font-size: 9px;
 }
 .flow-preview-content {
@@ -1269,7 +1297,7 @@ html {
   gap: 5px;
 }
 .flow-preview-market span {
-  color: #728199;
+  color: var(--muted);
   font-size: 11px;
 }
 .flow-preview-market b {
@@ -1292,7 +1320,7 @@ html {
   padding: 12px;
 }
 .flow-preview-plans span {
-  color: #8694a9;
+  color: var(--muted);
   font-size: 10px;
 }
 .flow-preview-plans strong,
@@ -1306,11 +1334,11 @@ html {
 }
 .flow-preview-plans small {
   font-size: 9px;
-  color: #7a889e;
+  color: var(--muted);
 }
 .flow-preview-plans [data-selected='true'] {
-  border-color: #9db7fc;
-  background: #f4f7ff;
+  border-color: var(--brand-border);
+  background: var(--surface-subtle);
 }
 .flow-preview-plans [data-selected='true'] strong {
   color: var(--brand);
@@ -1320,7 +1348,7 @@ html {
   justify-content: space-between;
   margin-top: 22px;
   font-size: 10px;
-  color: #708097;
+  color: var(--muted);
 }
 .flow-preview-bottom span {
   display: flex;
@@ -1340,11 +1368,11 @@ html {
   align-items: center;
 }
 .flow-exchanges > span {
-  color: #8a96a8;
+  color: var(--muted);
   font-size: 12px;
 }
 .flow-exchanges b {
-  color: #627087;
+  color: var(--muted);
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.5px;
@@ -1366,7 +1394,7 @@ html {
   margin: 18px 0;
 }
 .flow-section-heading p {
-  color: #71819a;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
   max-width: 220px;
@@ -1388,7 +1416,7 @@ html {
 }
 .flow-features article p {
   font-size: 13px;
-  color: #71819a;
+  color: var(--muted);
   line-height: 1.8;
 }
 .flow-features article a {
@@ -1401,7 +1429,7 @@ html {
   margin-top: 25px;
 }
 .flow-local {
-  background: #f7f9fe;
+  background: var(--surface-subtle);
   border-top: 1px solid var(--line);
   padding: 70px max(48px, calc((100vw - 1464px) / 2));
   display: flex;
@@ -1409,7 +1437,7 @@ html {
   align-items: center;
 }
 .flow-local p {
-  color: #71819a;
+  color: var(--muted);
   font-size: 14px;
   max-width: 440px;
   line-height: 1.7;
@@ -1419,9 +1447,9 @@ html {
   gap: 12px;
   align-items: center;
   padding: 16px 22px;
-  border: 1px solid #d2ddf3;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: white;
+  background: var(--surface);
   color: var(--brand);
   font-size: 13px;
 }
@@ -1467,7 +1495,7 @@ html {
 }
 .nofx-auth input {
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
 }
 .nofx-auth button[type='submit'] {
   border-radius: 10px;
@@ -1522,8 +1550,8 @@ html {
   width: 100%;
 }
 .nofx-shell .config-next {
-  background: #edf2ff;
-  border-color: #dce6fc;
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
 }
 .nofx-shell .config-next button {
   border-color: var(--line);
@@ -1531,4 +1559,25 @@ html {
 }
 .nofx-shell .config-next small {
   color: var(--muted);
+}
+
+/* Theme toggle in the shared navigation. */
+.nofx-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.nofx-theme-toggle:hover {
+  color: var(--brand);
+  border-color: var(--brand-border);
+  background: var(--surface-subtle);
 }

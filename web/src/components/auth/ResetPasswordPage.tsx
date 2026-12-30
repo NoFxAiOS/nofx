@@ -25,7 +25,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: '#f6f8fc' }}>
+    <div className="min-h-screen" style={{ background: 'var(--background)' }}>
       <Header simple />
 
       <div
@@ -36,8 +36,8 @@ export function ResetPasswordPage() {
           {/* Back to Login */}
           <button
             onClick={() => navigate('/login')}
-            className="flex items-center gap-2 mb-6 text-sm hover:text-[#295be8] transition-colors"
-            style={{ color: '#707e92' }}
+            className="flex items-center gap-2 mb-6 text-sm hover:text-[var(--nofx-accent)] transition-colors"
+            style={{ color: 'var(--text-tertiary)' }}
           >
             <ArrowLeft className="w-4 h-4" />
             {t('backToLogin', language)}
@@ -49,9 +49,9 @@ export function ResetPasswordPage() {
               className="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-full"
               style={{ background: 'rgba(41,91,232, 0.1)' }}
             >
-              <KeyRound className="w-8 h-8" style={{ color: '#295be8' }} />
+              <KeyRound className="w-8 h-8" style={{ color: 'var(--nofx-accent)' }} />
             </div>
-            <h1 className="text-2xl font-bold" style={{ color: '#192434' }}>
+            <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
               {t('resetPasswordTitle', language)}
             </h1>
           </div>
@@ -59,22 +59,22 @@ export function ResetPasswordPage() {
           {/* CLI recovery instructions */}
           <div
             className="rounded-lg p-6"
-            style={{ background: '#ffffff', border: '1px solid rgba(25,36,52,0.14)' }}
+            style={{ background: 'var(--panel-bg)', border: '1px solid var(--panel-border)' }}
           >
             <p
               className="text-sm leading-relaxed mb-4"
-              style={{ color: '#192434' }}
+              style={{ color: 'var(--text-primary)' }}
             >
               {t('resetPasswordCliIntro', language)}
             </p>
 
             <div
               className="flex items-center justify-between gap-3 rounded-sm px-3 py-3 font-mono text-xs"
-              style={{ background: '#edf1f7', border: '1px solid rgba(25,36,52,0.14)' }}
+              style={{ background: 'var(--panel-bg-hover)', border: '1px solid var(--panel-border)' }}
             >
               <code
                 className="break-all"
-                style={{ color: '#295be8' }}
+                style={{ color: 'var(--nofx-accent)' }}
               >
                 {RESET_PASSWORD_COMMAND}
               </code>
@@ -82,11 +82,11 @@ export function ResetPasswordPage() {
                 type="button"
                 onClick={handleCopy}
                 className="shrink-0 btn-icon"
-                style={{ color: '#707e92' }}
+                style={{ color: 'var(--text-tertiary)' }}
                 aria-label={t('copy', language)}
               >
                 {copied ? (
-                  <Check className="w-4 h-4" style={{ color: '#2E8B57' }} />
+                  <Check className="w-4 h-4" style={{ color: 'var(--binance-green)' }} />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
@@ -95,7 +95,7 @@ export function ResetPasswordPage() {
 
             <p
               className="text-xs leading-relaxed mt-4"
-              style={{ color: '#707e92' }}
+              style={{ color: 'var(--text-tertiary)' }}
             >
               {t('resetPasswordCliSecurityNote', language)}
             </p>

@@ -11,7 +11,9 @@ import {
   createSeriesMarkers,
 } from 'lightweight-charts'
 import { useLanguage } from '../../contexts/LanguageContext'
+import { useTheme } from '../../contexts/ThemeContext'
 import { httpClient } from '../../lib/httpClient'
+import { chartPalette, resolveCssColor } from '../../lib/chartPalette'
 import { t } from '../../i18n/translations'
 import {
   calculateSMA,
@@ -105,6 +107,8 @@ export function AdvancedChart({
 }: AdvancedChartProps) {
   void _onSymbolChange // Prevent unused warning
   const { language } = useLanguage()
+  const { theme } = useTheme()
+  const palette = chartPalette[theme]
   const quoteUnit = getQuoteUnit(exchange)
   const baseUnit = getBaseUnit(exchange, symbol, language)
   const chartContainerRef = useRef<HTMLDivElement>(null)
@@ -138,10 +142,10 @@ export function AdvancedChart({
 
   // Indicator configuration
   const [indicators, setIndicators] = useState<IndicatorConfig[]>([
-    { id: 'volume', name: 'Volume', enabled: true, color: '#295be8' },
+    { id: 'volume', name: 'Volume', enabled: true, color: 'var(--nofx-accent)' },
     { id: 'ma5', name: 'MA5', enabled: false, color: '#FF6B6B', params: { period: 5 } },
     { id: 'ma10', name: 'MA10', enabled: false, color: '#4ECDC4', params: { period: 10 } },
-    { id: 'ma20', name: 'MA20', enabled: false, color: '#295be8', params: { period: 20 } },
+    { id: 'ma20', name: 'MA20', enabled: false, color: 'var(--nofx-accent)', params: { period: 20 } },
     { id: 'ma60', name: 'MA60', enabled: false, color: '#95E1D3', params: { period: 60 } },
     { id: 'ema12', name: 'EMA12', enabled: false, color: '#A8E6CF', params: { period: 12 } },
     { id: 'ema26', name: 'EMA26', enabled: false, color: '#FFD3B6', params: { period: 26 } },
@@ -356,18 +360,18 @@ export function AdvancedChart({
       width: chartContainerRef.current.clientWidth || 800,
       height: chartContainerRef.current.clientHeight || height,
       layout: {
-        background: { color: '#f6f8fc' },
-        textColor: '#192434',
+        background: { color: palette.background },
+        textColor: palette.text,
         fontSize: 12,
       },
       grid: {
         vertLines: {
-          color: 'rgba(25,36,52, 0.08)',
+          color: palette.grid,
           style: 1,
           visible: true,
         },
         horzLines: {
-          color: 'rgba(25,36,52, 0.08)',
+          color: palette.grid,
           style: 1,
           visible: true,
         },
@@ -375,20 +379,20 @@ export function AdvancedChart({
       crosshair: {
         mode: 1,
         vertLine: {
-          color: 'rgba(41,91,232, 0.5)',
+          color: palette.accentFill,
           width: 1,
           style: 2,
-          labelBackgroundColor: '#295be8',
+          labelBackgroundColor: palette.accent,
         },
         horzLine: {
-          color: 'rgba(41,91,232, 0.5)',
+          color: palette.accentFill,
           width: 1,
           style: 2,
-          labelBackgroundColor: '#295be8',
+          labelBackgroundColor: palette.accent,
         },
       },
       rightPriceScale: {
-        borderColor: 'rgba(25,36,52, 0.14)',
+        borderColor: palette.border,
         scaleMargins: {
           top: 0.1,
           bottom: 0.25,
@@ -397,7 +401,7 @@ export function AdvancedChart({
         entireTextOnly: false,
       },
       timeScale: {
-        borderColor: 'rgba(25,36,52, 0.14)',
+        borderColor: palette.border,
         timeVisible: true,
         secondsVisible: false,
         borderVisible: true,
@@ -433,18 +437,18 @@ export function AdvancedChart({
 
     // Create candlestick series
     const candlestickSeries = chart.addSeries(CandlestickSeries, {
-      upColor: '#2E8B57',
-      downColor: '#D6433A',
-      borderUpColor: '#2E8B57',
-      borderDownColor: '#D6433A',
-      wickUpColor: '#2E8B57',
-      wickDownColor: '#D6433A',
+      upColor: palette.up,
+      downColor: palette.down,
+      borderUpColor: palette.up,
+      borderDownColor: palette.down,
+      wickUpColor: palette.up,
+      wickDownColor: palette.down,
     })
     candlestickSeriesRef.current = candlestickSeries as any
 
     // Create volume series
     const volumeSeries = chart.addSeries(HistogramSeries, {
-      color: '#2E8B57',
+      color: palette.up,
       priceFormat: {
         type: 'volume',
       },
@@ -500,7 +504,7 @@ export function AdvancedChart({
       resizeObserver.disconnect()
       chart.remove()
     }
-  }, []) // Chart is created once, ResizeObserver handles dimension changes
+  }, [theme]) // Rebuild with the active theme palette
 
 
   // Load data and indicators
@@ -579,7 +583,7 @@ export function AdvancedChart({
             const volumeData = klineData.map((k: Kline) => ({
               time: k.time,
               value: k.volume || 0,
-              color: k.close >= k.open ? 'rgba(46, 139, 87, 0.5)' : 'rgba(214, 67, 58, 0.5)',
+              color: k.close >= k.open ? palette.upFill : palette.downFill,
             }))
             volumeSeriesRef.current.setData(volumeData)
           } else {
@@ -666,7 +670,7 @@ export function AdvancedChart({
                 markers.push({
                   time: candleTime as Time,
                   position: 'belowBar' as const,
-                  color: '#2E8B57',
+                  color: palette.up,
                   shape: 'circle' as const,
                   text: counts.buys > 1 ? `B${counts.buys}` : 'B',
                   size: 1,
@@ -677,7 +681,7 @@ export function AdvancedChart({
                 markers.push({
                   time: candleTime as Time,
                   position: 'aboveBar' as const,
-                  color: '#D6433A',
+                  color: palette.down,
                   shape: 'circle' as const,
                   text: counts.sells > 1 ? `S${counts.sells}` : 'S',
                   size: 1,
@@ -746,7 +750,7 @@ export function AdvancedChart({
     // Real-time auto-refresh (every 5 seconds)
     const refreshInterval = setInterval(() => loadData(true), 5000)
     return () => clearInterval(refreshInterval)
-  }, [symbol, interval, traderID, exchange])
+  }, [symbol, interval, traderID, exchange, theme])
 
   // Refresh open order price lines separately (every 60s, avoid frequent exchange API calls)
   useEffect(() => {
@@ -780,18 +784,18 @@ export function AdvancedChart({
             const isLimit = order.type === 'LIMIT'
 
             // Set price line style
-            let lineColor = '#295be8' // Default vermilion
+            let lineColor = palette.accent // Default accent
             const lineStyle = 2 // dashed
             let title = ''
 
             if (isStopLoss) {
-              lineColor = '#D6433A' // red - stop loss
+              lineColor = palette.down // red - stop loss
               title = `SL ${order.quantity}`
             } else if (isTakeProfit) {
-              lineColor = '#2E8B57' // green - take profit
+              lineColor = palette.up // green - take profit
               title = `TP ${order.quantity}`
             } else if (isLimit) {
-              lineColor = '#295be8' // vermilion - limit order
+              lineColor = palette.accent // limit order
               title = `Limit ${order.side} ${order.quantity}`
             } else {
               title = `${order.type} ${order.quantity}`
@@ -859,7 +863,7 @@ export function AdvancedChart({
       if (indicator.id.startsWith('ma')) {
         const maData = calculateSMA(klineData, indicator.params.period)
         const series = chartRef.current.addSeries(LineSeries, {
-          color: indicator.color,
+          color: resolveCssColor(indicator.color),
           lineWidth: 2,
           title: indicator.name,
         })
@@ -868,7 +872,7 @@ export function AdvancedChart({
       } else if (indicator.id.startsWith('ema')) {
         const emaData = calculateEMA(klineData, indicator.params.period)
         const series = chartRef.current.addSeries(LineSeries, {
-          color: indicator.color,
+          color: resolveCssColor(indicator.color),
           lineWidth: 2,
           title: indicator.name,
           lineStyle: 2, // dashed
@@ -879,14 +883,14 @@ export function AdvancedChart({
         const bbData = calculateBollingerBands(klineData)
 
         const upperSeries = chartRef.current.addSeries(LineSeries, {
-          color: indicator.color,
+          color: resolveCssColor(indicator.color),
           lineWidth: 1,
           title: 'BB Upper',
         })
         upperSeries.setData(bbData.map(d => ({ time: d.time as any, value: d.upper })))
 
         const middleSeries = chartRef.current.addSeries(LineSeries, {
-          color: indicator.color,
+          color: resolveCssColor(indicator.color),
           lineWidth: 1,
           lineStyle: 2,
           title: 'BB Middle',
@@ -894,7 +898,7 @@ export function AdvancedChart({
         middleSeries.setData(bbData.map(d => ({ time: d.time as any, value: d.middle })))
 
         const lowerSeries = chartRef.current.addSeries(LineSeries, {
-          color: indicator.color,
+          color: resolveCssColor(indicator.color),
           lineWidth: 1,
           title: 'BB Lower',
         })
@@ -918,10 +922,10 @@ export function AdvancedChart({
     <div
       className="relative shadow-xl"
       style={{
-        background: '#f6f8fc',
+        background: 'var(--background)',
         borderRadius: '12px',
         overflow: 'hidden',
-        border: '1px solid rgba(25,36,52, 0.14)',
+        border: '1px solid var(--panel-border)',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -930,7 +934,7 @@ export function AdvancedChart({
       {/* Compact Professional Header */}
       <div
         className="flex items-center justify-between px-4 py-2"
-        style={{ borderBottom: '1px solid rgba(25,36,52, 0.14)', background: '#ffffff', flexShrink: 0 }}
+        style={{ borderBottom: '1px solid var(--panel-border)', background: 'var(--panel-bg)', flexShrink: 0 }}
       >
         {/* Left: Symbol Info + Price */}
         <div className="flex items-center gap-4">
@@ -942,7 +946,7 @@ export function AdvancedChart({
               className="text-[10px] px-1.5 py-0.5 rounded-sm font-medium uppercase"
               style={{
                 background: 'rgba(41,91,232, 0.1)',
-                color: '#295be8',
+                color: 'var(--nofx-accent)',
               }}
             >
               {exchange?.toUpperCase()}
@@ -951,10 +955,10 @@ export function AdvancedChart({
 
           {/* Price Display */}
           {marketStats && (
-            <div className="flex items-center gap-3 pl-3 border-l border-[rgba(25,36,52,0.14)]">
+            <div className="flex items-center gap-3 pl-3 border-l border-[var(--panel-border)]">
               <span
                 className="text-base font-bold tabular-nums"
-                style={{ color: marketStats.priceChange >= 0 ? '#2E8B57' : '#D6433A' }}
+                style={{ color: marketStats.priceChange >= 0 ? 'var(--binance-green)' : 'var(--binance-red)' }}
               >
                 {marketStats.price.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
@@ -965,7 +969,7 @@ export function AdvancedChart({
                 className="text-xs font-medium px-1.5 py-0.5 rounded-sm tabular-nums"
                 style={{
                   background: marketStats.priceChange >= 0 ? 'rgba(46, 139, 87, 0.1)' : 'rgba(214, 67, 58, 0.1)',
-                  color: marketStats.priceChange >= 0 ? '#2E8B57' : '#D6433A',
+                  color: marketStats.priceChange >= 0 ? 'var(--binance-green)' : 'var(--binance-red)',
                 }}
               >
                 {marketStats.priceChange >= 0 ? '+' : ''}{marketStats.priceChangePercent.toFixed(2)}%
@@ -995,7 +999,7 @@ export function AdvancedChart({
             className="flex items-center gap-1 px-2 py-1 rounded-sm text-[11px] font-medium transition-all"
             style={{
               background: showIndicatorPanel ? 'rgba(41,91,232, 0.12)' : 'transparent',
-              color: showIndicatorPanel ? '#295be8' : '#707e92',
+              color: showIndicatorPanel ? 'var(--nofx-accent)' : 'var(--text-tertiary)',
             }}
           >
             <Settings className="w-3 h-3" />
@@ -1007,7 +1011,7 @@ export function AdvancedChart({
             className="flex items-center gap-1 px-2 py-1 rounded-sm text-[11px] font-medium transition-all"
             style={{
               background: showOrderMarkers ? 'rgba(46, 139, 87, 0.15)' : 'transparent',
-              color: showOrderMarkers ? '#2E8B57' : '#707e92',
+              color: showOrderMarkers ? 'var(--binance-green)' : 'var(--text-tertiary)',
             }}
             title={t('advancedChart.orderMarkers', language)}
           >
@@ -1021,7 +1025,7 @@ export function AdvancedChart({
         <div
           className="absolute top-16 right-4 z-10 rounded-lg shadow-2xl backdrop-blur-xs"
           style={{
-            background: '#ffffff',
+            background: 'var(--panel-bg)',
             border: '1px solid rgba(41,91,232, 0.2)',
             maxHeight: '500px',
             minWidth: '280px',
@@ -1031,7 +1035,7 @@ export function AdvancedChart({
           {/* Title bar */}
           <div
             className="flex items-center justify-between px-4 py-3 border-b"
-            style={{ borderColor: 'rgba(25,36,52, 0.14)' }}
+            style={{ borderColor: 'var(--panel-border)' }}
           >
             <div className="flex items-center gap-2">
               <BarChart2 className="w-4 h-4 text-nofx-gold" />
@@ -1059,11 +1063,11 @@ export function AdvancedChart({
                     type="checkbox"
                     checked={indicator.enabled}
                     onChange={() => toggleIndicator(indicator.id)}
-                    className="w-4 h-4 rounded-sm border-[rgba(25,36,52,0.3)] text-nofx-gold focus:ring-2 focus:ring-nofx-gold/50"
+                    className="w-4 h-4 rounded-sm border-[var(--panel-border)] text-nofx-gold focus:ring-2 focus:ring-nofx-gold/50"
                   />
                 </div>
                 <div
-                  className="w-8 h-3 rounded-xs border border-[rgba(25,36,52,0.14)]"
+                  className="w-8 h-3 rounded-xs border border-[var(--panel-border)]"
                   style={{ backgroundColor: indicator.color }}
                 ></div>
                 <span className="text-sm text-nofx-text-muted group-hover:text-nofx-text transition-colors flex-1">
@@ -1079,7 +1083,7 @@ export function AdvancedChart({
           {/* Bottom hint */}
           <div
             className="px-4 py-2 text-xs text-nofx-text-muted border-t"
-            style={{ borderColor: 'rgba(25,36,52, 0.14)' }}
+            style={{ borderColor: 'var(--panel-border)' }}
           >
             {t('advancedChart.clickToToggle', language)}
           </div>
@@ -1099,19 +1103,19 @@ export function AdvancedChart({
               left: '10px',
               top: '10px',
               padding: '8px 12px',
-              background: 'rgba(255,255,255, 0.95)',
+              background: 'var(--panel-bg)',
               border: '1px solid rgba(41,91,232, 0.3)',
               borderRadius: '6px',
-              color: '#192434',
+              color: 'var(--text-primary)',
               fontSize: '12px',
               fontFamily: 'monospace',
               pointerEvents: 'none',
               zIndex: 10,
               backdropFilter: 'blur(10px)',
-              boxShadow: '0 4px 12px rgba(25,36,52, 0.15)',
+              boxShadow: '0 4px 12px var(--panel-border)',
             }}
           >
-            <div style={{ marginBottom: '6px', color: '#295be8', fontWeight: 'bold', fontSize: '11px' }}>
+            <div style={{ marginBottom: '6px', color: 'var(--nofx-accent)', fontWeight: 'bold', fontSize: '11px' }}>
               {new Date((tooltipData.time as number) * 1000).toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US', {
                 month: 'short',
                 day: 'numeric',
@@ -1120,18 +1124,18 @@ export function AdvancedChart({
               })}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px', fontSize: '11px' }}>
-              <span style={{ color: '#707e92' }}>O:</span>
-              <span style={{ color: '#192434', fontWeight: '500' }}>{tooltipData.open?.toFixed(2)}</span>
+              <span style={{ color: 'var(--text-tertiary)' }}>O:</span>
+              <span style={{ color: 'var(--text-primary)', fontWeight: '500' }}>{tooltipData.open?.toFixed(2)}</span>
 
-              <span style={{ color: '#707e92' }}>H:</span>
-              <span style={{ color: '#2E8B57', fontWeight: '500' }}>{tooltipData.high?.toFixed(2)}</span>
+              <span style={{ color: 'var(--text-tertiary)' }}>H:</span>
+              <span style={{ color: 'var(--binance-green)', fontWeight: '500' }}>{tooltipData.high?.toFixed(2)}</span>
 
-              <span style={{ color: '#707e92' }}>L:</span>
-              <span style={{ color: '#D6433A', fontWeight: '500' }}>{tooltipData.low?.toFixed(2)}</span>
+              <span style={{ color: 'var(--text-tertiary)' }}>L:</span>
+              <span style={{ color: 'var(--binance-red)', fontWeight: '500' }}>{tooltipData.low?.toFixed(2)}</span>
 
-              <span style={{ color: '#707e92' }}>C:</span>
+              <span style={{ color: 'var(--text-tertiary)' }}>C:</span>
               <span style={{
-                color: tooltipData.close >= tooltipData.open ? '#2E8B57' : '#D6433A',
+                color: tooltipData.close >= tooltipData.open ? 'var(--binance-green)' : 'var(--binance-red)',
                 fontWeight: 'bold'
               }}>
                 {tooltipData.close?.toFixed(2)}
@@ -1139,8 +1143,8 @@ export function AdvancedChart({
 
               {tooltipData.volume > 0 && baseUnit && (
                 <>
-                  <span style={{ color: '#707e92' }}>V({baseUnit}):</span>
-                  <span style={{ color: '#295be8', fontWeight: '500' }}>
+                  <span style={{ color: 'var(--text-tertiary)' }}>V({baseUnit}):</span>
+                  <span style={{ color: 'var(--nofx-accent)', fontWeight: '500' }}>
                     {formatVolume(tooltipData.volume)}
                   </span>
                 </>
@@ -1148,8 +1152,8 @@ export function AdvancedChart({
 
               {tooltipData.quoteVolume > 0 && quoteUnit && (
                 <>
-                  <span style={{ color: '#707e92' }}>V({quoteUnit}):</span>
-                  <span style={{ color: '#295be8', fontWeight: '500' }}>
+                  <span style={{ color: 'var(--text-tertiary)' }}>V({quoteUnit}):</span>
+                  <span style={{ color: 'var(--nofx-accent)', fontWeight: '500' }}>
                     {formatVolume(tooltipData.quoteVolume)}
                   </span>
                 </>
@@ -1191,7 +1195,7 @@ export function AdvancedChart({
         >
           <div className="text-center">
             <div className="text-2xl mb-2">⚠️</div>
-            <div style={{ color: '#D6433A' }}>{error}</div>
+            <div style={{ color: 'var(--binance-red)' }}>{error}</div>
           </div>
         </div>
       )}

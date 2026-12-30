@@ -15,15 +15,15 @@ export function ModelStepIndicator({ currentStep, labels }: ModelStepIndicatorPr
             <div
               className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all"
               style={{
-                background: index < currentStep ? '#2E8B57' : index === currentStep ? '#295be8' : '#edf1f7',
-                color: index <= currentStep ? '#ffffff' : '#707e92',
+                background: index < currentStep ? 'var(--binance-green)' : index === currentStep ? 'var(--nofx-accent)' : 'var(--panel-bg-hover)',
+                color: index <= currentStep ? '#ffffff' : 'var(--text-tertiary)',
               }}
             >
               {index < currentStep ? <Check className="w-4 h-4" /> : index + 1}
             </div>
             <span
               className="text-xs font-medium hidden sm:block"
-              style={{ color: index === currentStep ? '#192434' : '#707e92' }}
+              style={{ color: index === currentStep ? 'var(--text-primary)' : 'var(--text-tertiary)' }}
             >
               {label}
             </span>
@@ -31,7 +31,7 @@ export function ModelStepIndicator({ currentStep, labels }: ModelStepIndicatorPr
           {index < labels.length - 1 && (
             <div
               className="w-8 h-0.5 mx-1"
-              style={{ background: index < currentStep ? '#2E8B57' : '#edf1f7' }}
+              style={{ background: index < currentStep ? 'var(--binance-green)' : 'var(--panel-bg-hover)' }}
             />
           )}
         </React.Fragment>

@@ -2,6 +2,7 @@ import { frontierVenues, defaultMarket } from '../lib/frontierAccounts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
+import { useTheme } from '../contexts/ThemeContext'
 import { getAuthHeaders, handleJSONResponse } from '../lib/api/helpers'
 import { type AIModel, type Exchange } from '../types'
 import { ROUTES } from '../router/paths'
@@ -87,6 +88,7 @@ interface ChatMessage {
   content: string
 }
 export function TradingPlanningPage() {
+  const { theme } = useTheme()
   const [observation, setObservation] = useState<AccountObservation | null>(
     null
   )
@@ -377,7 +379,7 @@ export function TradingPlanningPage() {
       chart.current?.dispose()
       chart.current = null
     }
-  }, [venue, symbol])
+  }, [venue, symbol, theme])
   useEffect(() => {
     if (!chart.current) return
     const list = compare

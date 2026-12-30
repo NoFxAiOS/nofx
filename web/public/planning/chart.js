@@ -17,6 +17,10 @@
     volume: Number(c.volume),
   });
   const ticker = (v, s) => v.toUpperCase() + ":" + s;
+  const chartTheme = () =>
+    document.documentElement.dataset.theme === "dark"
+      ? { theme: "dark", bg: "#0b1322", grid: "#1e2c45", text: "#8b9bb4", up: "#4dd49a", down: "#ff7b70", entry: "#e3b45c" }
+      : { theme: "light", bg: "#FFFFFF", grid: "#eef0eb", text: "#7a8275", up: "#2E8B57", down: "#D6433A", entry: "#9b6a14" };
   function instrument(name) {
     const at=name.indexOf(":"), venue=name.slice(0,at), symbol=name.slice(at+1);
     if (
@@ -69,6 +73,7 @@
         this.onAvailability(false, this.loadError);
         this.readyResolve();
       }, 20000);
+      const palette = chartTheme();
       this.widget = new TradingView.widget({
         container: "chart-container",
         library_path: "/charting_library/",
@@ -76,7 +81,7 @@
         interval: this.resolution,
         locale: "en",
         timezone: "Etc/UTC",
-        theme: "light",
+        theme: palette.theme,
         autosize: true,
         datafeed: this.datafeed,
         enabled_features: ["iframe_loading_same_origin"],
@@ -92,20 +97,20 @@
         ],
         overrides: {
           "paneProperties.backgroundType": "solid",
-          "paneProperties.background": "#FFFFFF",
-          "paneProperties.vertGridProperties.color": "#eef0eb",
-          "paneProperties.horzGridProperties.color": "#eef0eb",
-          "scalesProperties.textColor": "#7a8275",
-          "mainSeriesProperties.candleStyle.upColor": "#2E8B57",
-          "mainSeriesProperties.candleStyle.downColor": "#D6433A",
-          "mainSeriesProperties.candleStyle.borderUpColor": "#2E8B57",
-          "mainSeriesProperties.candleStyle.borderDownColor": "#D6433A",
-          "mainSeriesProperties.candleStyle.wickUpColor": "#2E8B57",
-          "mainSeriesProperties.candleStyle.wickDownColor": "#D6433A",
+          "paneProperties.background": palette.bg,
+          "paneProperties.vertGridProperties.color": palette.grid,
+          "paneProperties.horzGridProperties.color": palette.grid,
+          "scalesProperties.textColor": palette.text,
+          "mainSeriesProperties.candleStyle.upColor": palette.up,
+          "mainSeriesProperties.candleStyle.downColor": palette.down,
+          "mainSeriesProperties.candleStyle.borderUpColor": palette.up,
+          "mainSeriesProperties.candleStyle.borderDownColor": palette.down,
+          "mainSeriesProperties.candleStyle.wickUpColor": palette.up,
+          "mainSeriesProperties.candleStyle.wickDownColor": palette.down,
         },
         loading_screen: {
-          backgroundColor: "#FFFFFF",
-          foregroundColor: "#2E8B57",
+          backgroundColor: palette.bg,
+          foregroundColor: palette.up,
         },
         auto_save_delay: 1,
       });
@@ -583,11 +588,11 @@
           if(version===this.plotVersion && this.aiCandidates.length)await this.draw(this.aiCandidates.slice(),"ai");
           return;
         }
-        const entries=plan.idea.execution?.kind==="ladder" ? plan.orders.map(o=>["Limit order "+o.index+" · "+Number(o.quantity).toLocaleString("en-US",{maximumFractionDigits:8}),o.price,"#9b6a14"]) : [[plan.idea.execution?.kind==="twap"?"TWAP · "+plan.orders.length+" slices · T+0s to T+"+Math.max(...plan.orders.map(o=>o.offset_seconds))+"s":plan.idea.execution?.kind==="market"?"Est. market entry":"Entry",plan.idea.entry,"#9b6a14"]];
+        const entries=plan.idea.execution?.kind==="ladder" ? plan.orders.map(o=>["Limit order "+o.index+" · "+Number(o.quantity).toLocaleString("en-US",{maximumFractionDigits:8}),o.price,chartTheme().entry]) : [[plan.idea.execution?.kind==="twap"?"TWAP · "+plan.orders.length+" slices · T+0s to T+"+Math.max(...plan.orders.map(o=>o.offset_seconds))+"s":plan.idea.execution?.kind==="market"?"Est. market entry":"Entry",plan.idea.entry,chartTheme().entry]];
         for (const [label, price, color] of [
           ...entries,
-          ["Stop loss", plan.idea.stop, "#D6433A"],
-          ["Take profit", plan.idea.target, "#2E8B57"],
+          ["Stop loss", plan.idea.stop, chartTheme().down],
+          ["Take profit", plan.idea.target, chartTheme().up],
         ]) {
           const id = await this.chart.createShape(
             { time: start, price: Number(price) },
@@ -617,8 +622,8 @@
             } catch {}
         }
         for (const [p, color] of [
-          [plan.idea.stop, "#D6433A"],
-          [plan.idea.target, "#2E8B57"],
+          [plan.idea.stop, chartTheme().down],
+          [plan.idea.target, chartTheme().up],
         ])
           await make(
             [
@@ -646,17 +651,17 @@
       }
     }
     async paintComparisons(plans,selected,times,common,make,version) {
-      const colors=["#9b6a14","#3575a8","#8050a1","#237a69"],letters=["A","B","C","D"],span=Math.min(times.length-1,Math.max(2,Math.floor((times.length-1)*0.72))),base=times.length-1-span,lane=Math.max(2,Math.floor(span/plans.length));
+      const colors=[chartTheme().entry,"#3575a8","#8050a1","#237a69"],letters=["A","B","C","D"],span=Math.min(times.length-1,Math.max(2,Math.floor((times.length-1)*0.72))),base=times.length-1-span,lane=Math.max(2,Math.floor(span/plans.length));
       for(let i=0;i<plans.length;i++) {
         if(version!==this.plotVersion)return;
         const p=plans[i],orders=p.orders?.length?p.orders:[{price:p.idea.entry,quantity:p.quantity}],total=orders.reduce((n,o)=>n+Number(o.quantity),0),entry=total?orders.reduce((n,o)=>n+Number(o.price)*Number(o.quantity),0)/total:Number(p.idea.entry);
         const start=times[Math.min(times.length-2,base+i*lane)],end=times[Math.min(times.length-1,base+(i+1)*lane-1)],active=p.id===selected,color=colors[i],tag=letters[i];
-        for(const [price,c]of [[p.idea.stop,"#D6433A"],[p.idea.target,"#2E8B57"]])await make([{time:start,price:entry},{time:end,price:Number(price)}],{...common,shape:"rectangle",zOrder:"bottom",overrides:{color:c,backgroundColor:c,fillBackground:true,transparency:active?84:93,linewidth:active?1:0}});
+        for(const [price,c]of [[p.idea.stop,chartTheme().down],[p.idea.target,chartTheme().up]])await make([{time:start,price:entry},{time:end,price:Number(price)}],{...common,shape:"rectangle",zOrder:"bottom",overrides:{color:c,backgroundColor:c,fillBackground:true,transparency:active?84:93,linewidth:active?1:0}});
         const levels=active?orders.map(o=>[Number(o.price),color]):[[entry,color]];
-        levels.push([Number(p.idea.stop),"#D6433A"],[Number(p.idea.target),"#2E8B57"]);
+        levels.push([Number(p.idea.stop),chartTheme().down],[Number(p.idea.target),chartTheme().up]);
         for(const [price,c]of levels)await make([{time:start,price},{time:end,price}],{...common,shape:"trend_line",text:"",overrides:{linecolor:c,linewidth:active?2:1,linestyle:active?0:2,extendLeft:false,extendRight:false,showLabel:false,showPrice:false,showDistance:false,showAngle:false}});
         const fmt=x=>window.PlanCompare?.format(x) || Number(x).toLocaleString("en-US",{maximumFractionDigits:4});
-        const labels=[[Number(p.idea.target),tag+" · "+(p.idea.side==="long"?"Long":"Short")+" Target "+fmt(p.idea.target),"#2E8B57"],[entry,(orders.length>1 && p.idea.execution?.kind==="ladder"?"Average entry ≈ ":p.idea.execution?.kind==="market"?"Est. market entry ":"Entry ")+fmt(entry),color],[Number(p.idea.stop),"Stop loss "+fmt(p.idea.stop),"#D6433A"]];
+        const labels=[[Number(p.idea.target),tag+" · "+(p.idea.side==="long"?"Long":"Short")+" Target "+fmt(p.idea.target),chartTheme().up],[entry,(orders.length>1 && p.idea.execution?.kind==="ladder"?"Average entry ≈ ":p.idea.execution?.kind==="market"?"Est. market entry ":"Entry ")+fmt(entry),color],[Number(p.idea.stop),"Stop loss "+fmt(p.idea.stop),chartTheme().down]];
         for(const [price,text,c]of labels){
           const label=await this.chart.createShape({time:text.startsWith("Stop loss")?times[Math.min(times.length-1,base+i*lane+Math.floor(lane*0.45))]:start,price},{...common,shape:"text",text,overrides:{color:c,textcolor:c,fontsize:text.startsWith("Stop loss")?12:14,bold:active}});
           if(version===this.plotVersion)this.overlays.push(label);else try{this.chart.removeEntity(label);}catch{}
@@ -753,7 +758,7 @@
           time: source==="ai" && d.kind==="horizontal_line" && anchor ? anchor : p.time,
           price: Number(p.price),
         }));
-        const color=source==="ai" ? ({support:"#2E8B57",resistance:"#D6433A",other:"#3575a8"}[this.annotationKind(d)]) : "#3575a8";
+        const color=source==="ai" ? ({support:chartTheme().up,resistance:chartTheme().down,other:"#3575a8"}[this.annotationKind(d)]) : "#3575a8";
         const options = {
           shape: d.kind,
           text: source==="ai"?"":d.label,

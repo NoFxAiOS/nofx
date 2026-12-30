@@ -14,7 +14,7 @@ const AlertDialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Overlay
     className={cn(
-      'fixed inset-0 z-50 bg-[rgba(25,36,52,0.45)] backdrop-blur-xs data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      'fixed inset-0 z-50 bg-[var(--panel-border)] backdrop-blur-xs data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
       className
     )}
     {...props}
@@ -104,7 +104,7 @@ const AlertDialogAction = React.forwardRef<
   <AlertDialogPrimitive.Action
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center whitespace-nowrap rounded-full text-sm font-semibold transition-all focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[#295be8] disabled:pointer-events-none disabled:opacity-50 bg-[#295be8] text-white hover:brightness-95 h-10 px-8 min-w-[140px]',
+      'inline-flex items-center justify-center whitespace-nowrap rounded-full text-sm font-semibold transition-all focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--nofx-accent)] disabled:pointer-events-none disabled:opacity-50 bg-[var(--nofx-accent)] text-white hover:brightness-95 h-10 px-8 min-w-[140px]',
       className
     )}
     {...props}
@@ -119,7 +119,7 @@ const AlertDialogCancel = React.forwardRef<
   <AlertDialogPrimitive.Cancel
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center whitespace-nowrap rounded-full text-sm font-semibold transition-all focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-(--panel-border) disabled:pointer-events-none disabled:opacity-50 border border-(--panel-border) bg-transparent text-(--text-secondary) hover:bg-[rgba(25,36,52,0.06)] h-10 px-8 min-w-[140px]',
+      'inline-flex items-center justify-center whitespace-nowrap rounded-full text-sm font-semibold transition-all focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-(--panel-border) disabled:pointer-events-none disabled:opacity-50 border border-(--panel-border) bg-transparent text-(--text-secondary) hover:bg-[var(--panel-border)] h-10 px-8 min-w-[140px]',
       className
     )}
     {...props}

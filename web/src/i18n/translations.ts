@@ -548,6 +548,8 @@ export const translations = {
     exitLogin: 'Sign Out',
     signIn: 'Sign In',
     signUp: 'Sign Up',
+    switchToDark: 'Switch to dark mode',
+    switchToLight: 'Switch to light mode',
     registrationClosed: 'Registration Closed',
     registrationClosedMessage:
       'User registration is currently disabled. Please contact the administrator for access.',
@@ -1640,6 +1642,8 @@ export const translations = {
     exitLogin: '退出登录',
     signIn: '登录',
     signUp: '注册',
+    switchToDark: '切换到深色模式',
+    switchToLight: '切换到浅色模式',
     registrationClosed: '注册已关闭',
     registrationClosedMessage:
       '平台当前不开放新用户注册，如需访问请联系管理员获取账号。',
@@ -2727,6 +2731,8 @@ export const translations = {
     exitLogin: 'Keluar',
     signIn: 'Masuk',
     signUp: 'Daftar',
+    switchToDark: 'Beralih ke mode gelap',
+    switchToLight: 'Beralih ke mode terang',
     registrationClosed: 'Pendaftaran Ditutup',
     registrationClosedMessage:
       'Pendaftaran pengguna saat ini dinonaktifkan. Silakan hubungi administrator untuk akses.',

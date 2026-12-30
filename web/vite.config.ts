@@ -8,6 +8,8 @@ const chartRevision = createHash('sha256')
   .digest('hex')
   .slice(0, 16)
 
+const apiTarget = process.env.NOFX_API_TARGET || 'http://localhost:8080'
+
 export default defineConfig({
   plugins: [react()],
   define: { __PLANNING_CHART_VERSION__: JSON.stringify(chartRevision) },
@@ -16,7 +18,7 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: apiTarget,
         changeOrigin: true,
       },
     },

@@ -13,6 +13,7 @@ import { OFFICIAL_LINKS } from '../../constants/branding'
 import { getCurrentPageForPath, ROUTES, type Page } from '../../router/paths'
 import { HyperliquidWalletConnect } from './HyperliquidWalletConnect'
 import { BrandLogo } from './BrandLogo'
+import { ThemeToggle } from './ThemeToggle'
 
 interface HeaderBarProps {
   onLoginClick?: () => void
@@ -126,6 +127,7 @@ export default function HeaderBar({
         </div>
         <div id="dash-header-slot" />
         <div className="nofx-navigation-actions">
+          <ThemeToggle />
           <div className="nofx-nav-wallet">
             <HyperliquidWalletConnect
               language={language}

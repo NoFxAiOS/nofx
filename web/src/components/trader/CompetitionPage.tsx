@@ -169,7 +169,7 @@ export function CompetitionPage() {
             <div
               className="text-sm font-semibold"
               style={{
-                color: (leader?.total_pnl ?? 0) >= 0 ? '#2E8B57' : '#D6433A',
+                color: (leader?.total_pnl ?? 0) >= 0 ? 'var(--binance-green)' : 'var(--binance-red)',
               }}
             >
               {(leader?.total_pnl ?? 0) >= 0 ? '+' : ''}
@@ -232,7 +232,7 @@ export function CompetitionPage() {
                       background: isLeader
                         ? 'rgba(41,91,232, 0.08)'
                         : '#ffffff',
-                      border: `1px solid ${isLeader ? 'rgba(41,91,232, 0.4)' : 'rgba(25,36,52,0.14)'}`,
+                      border: `1px solid ${isLeader ? 'rgba(41,91,232, 0.4)' : 'var(--panel-border)'}`,
                       boxShadow: isLeader
                         ? '0 0 0 1px rgba(41,91,232, 0.15)'
                         : 'none',
@@ -246,13 +246,13 @@ export function CompetitionPage() {
                           className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
                           style={{
                             background: index === 0
-                              ? '#295be8'
+                              ? 'var(--nofx-accent)'
                               : index === 1
                                 ? 'linear-gradient(135deg, #C0C0C0 0%, #E8E8E8 100%)'
                                 : index === 2
                                   ? 'linear-gradient(135deg, #CD7F32 0%, #E8A64C 100%)'
-                                  : '#edf1f7',
-                            color: index === 0 ? '#fff' : index < 3 ? '#000' : '#707e92',
+                                  : 'var(--panel-bg-hover)',
+                            color: index === 0 ? '#fff' : index < 3 ? '#000' : 'var(--text-tertiary)',
                           }}
                         >
                           {index + 1}
@@ -266,7 +266,7 @@ export function CompetitionPage() {
                         <div>
                           <div
                             className="font-bold text-sm"
-                            style={{ color: '#192434' }}
+                            style={{ color: 'var(--text-primary)' }}
                           >
                             {trader.trader_name}
                           </div>
@@ -284,12 +284,12 @@ export function CompetitionPage() {
                       <div className="flex items-center gap-2 md:gap-3 flex-wrap md:flex-nowrap">
                         {/* Total Equity */}
                         <div className="text-right">
-                          <div className="text-xs" style={{ color: '#707e92' }}>
+                          <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                             {t('equity', language)}
                           </div>
                           <div
                             className="text-xs md:text-sm font-bold mono"
-                            style={{ color: '#192434' }}
+                            style={{ color: 'var(--text-primary)' }}
                           >
                             {trader.total_equity?.toFixed(2) || '0.00'}
                           </div>
@@ -297,7 +297,7 @@ export function CompetitionPage() {
 
                         {/* P&L */}
                         <div className="text-right min-w-[70px] md:min-w-[90px]">
-                          <div className="text-xs" style={{ color: '#707e92' }}>
+                          <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                             {t('pnl', language)}
                           </div>
                           <div
@@ -305,8 +305,8 @@ export function CompetitionPage() {
                             style={{
                               color:
                                 (trader.total_pnl ?? 0) >= 0
-                                  ? '#2E8B57'
-                                  : '#D6433A',
+                                  ? 'var(--binance-green)'
+                                  : 'var(--binance-red)',
                             }}
                           >
                             {(trader.total_pnl ?? 0) >= 0 ? '+' : ''}
@@ -314,7 +314,7 @@ export function CompetitionPage() {
                           </div>
                           <div
                             className="text-xs mono"
-                            style={{ color: '#707e92' }}
+                            style={{ color: 'var(--text-tertiary)' }}
                           >
                             {(trader.total_pnl ?? 0) >= 0 ? '+' : ''}
                             {trader.total_pnl?.toFixed(2) || '0.00'}
@@ -323,16 +323,16 @@ export function CompetitionPage() {
 
                         {/* Positions */}
                         <div className="text-right">
-                          <div className="text-xs" style={{ color: '#707e92' }}>
+                          <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                             {t('pos', language)}
                           </div>
                           <div
                             className="text-xs md:text-sm font-bold mono"
-                            style={{ color: '#192434' }}
+                            style={{ color: 'var(--text-primary)' }}
                           >
                             {trader.position_count}
                           </div>
-                          <div className="text-xs" style={{ color: '#707e92' }}>
+                          <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                             {trader.margin_used_pct.toFixed(1)}%
                           </div>
                         </div>
@@ -345,11 +345,11 @@ export function CompetitionPage() {
                               trader.is_running
                                 ? {
                                   background: 'rgba(46, 139, 87, 0.1)',
-                                  color: '#2E8B57',
+                                  color: 'var(--binance-green)',
                                 }
                                 : {
                                   background: 'rgba(214, 67, 58, 0.1)',
-                                  color: '#D6433A',
+                                  color: 'var(--binance-red)',
                                 }
                             }
                           >
@@ -404,8 +404,8 @@ export function CompetitionPage() {
                           boxShadow: 'none',
                         }
                         : {
-                          background: '#ffffff',
-                          border: '1px solid rgba(25,36,52,0.14)',
+                          background: 'var(--panel-bg)',
+                          border: '1px solid var(--panel-border)',
                           boxShadow: 'none',
                         }
                     }
@@ -431,7 +431,7 @@ export function CompetitionPage() {
                         className="text-lg md:text-2xl font-bold mono mb-1"
                         style={{
                           color:
-                            (trader.total_pnl ?? 0) >= 0 ? '#2E8B57' : '#D6433A',
+                            (trader.total_pnl ?? 0) >= 0 ? 'var(--binance-green)' : 'var(--binance-red)',
                         }}
                       >
                         {trader.total_pnl_pct != null &&
@@ -442,7 +442,7 @@ export function CompetitionPage() {
                       {hasValidData && isWinning && gap > 0 && (
                         <div
                           className="text-xs font-semibold"
-                          style={{ color: '#2E8B57' }}
+                          style={{ color: 'var(--binance-green)' }}
                         >
                           {t('leadingBy', language, { gap: gap.toFixed(2) })}
                         </div>
@@ -450,7 +450,7 @@ export function CompetitionPage() {
                       {hasValidData && !isWinning && gap < 0 && (
                         <div
                           className="text-xs font-semibold"
-                          style={{ color: '#D6433A' }}
+                          style={{ color: 'var(--binance-red)' }}
                         >
                           {t('behindBy', language, {
                             gap: Math.abs(gap).toFixed(2),
@@ -460,7 +460,7 @@ export function CompetitionPage() {
                       {!hasValidData && (
                         <div
                           className="text-xs font-semibold"
-                          style={{ color: '#707e92' }}
+                          style={{ color: 'var(--text-tertiary)' }}
                         >
                           —
                         </div>

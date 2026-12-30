@@ -780,10 +780,10 @@ function MatrixRow({
             style={{
               border: active(i)
                 ? '1.5px solid var(--tm-ink)'
-                : '1px solid rgba(25,36,52,0.08)',
+                : '1px solid var(--panel-border)',
               borderTop: row.boundary
                 ? '1.5px dashed var(--tm-red)'
-                : '1px solid rgba(25,36,52,0.08)',
+                : '1px solid var(--panel-border)',
               background:
                 cell.notional > 0
                   ? side === 'long'

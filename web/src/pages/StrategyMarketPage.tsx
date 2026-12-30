@@ -3,23 +3,66 @@ import { t } from '../i18n/translations'
 
 // Strategy Market — embedded vergex.trade/explore.
 //
-// vergex.trade now lists the NOFX origins in its enforced
-// `Content-Security-Policy: frame-ancestors 'self' https://nofxos.ai
-// https://www.nofxos.ai http://127.0.0.1:3000 http://localhost:3000` for the
-// /explore path, so cross-origin embedding works. The X-Frame-Options header
-// is still SAMEORIGIN, but modern browsers prioritize the CSP
-// `frame-ancestors` directive when both are present (per CSP Level 2).
+// vergex.trade only allows its page to be framed by the origins listed in its
+// `Content-Security-Policy: frame-ancestors` header. On any other self-hosted
+// NOFX domain the browser blocks the iframe, so show an explanation and a
+// direct link instead of an opaque blocked frame.
 //
 // Shared by Data and Strategy Market so embed permissions stay consistent.
+export const VERGEX_EMBED_URL = 'https://vergex.trade/explore'
+
+export const VERGEX_EMBED_ALLOWED_ORIGINS = [
+  'https://nofxos.ai',
+  'https://www.nofxos.ai',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+] as const
+
+export function isVergexEmbedAllowed(origin: string): boolean {
+  return (VERGEX_EMBED_ALLOWED_ORIGINS as readonly string[]).includes(origin)
+}
+
 export function StrategyMarketPage() {
   const { language } = useLanguage()
+  const origin = typeof window === 'undefined' ? '' : window.location.origin
+  const embedAllowed = isVergexEmbedAllowed(origin)
+
+  const externalLink = (
+    <a
+      href={VERGEX_EMBED_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center rounded-lg border border-[rgba(25,36,52,0.14)] bg-nofx-bg-lighter px-4 py-2 text-sm font-medium text-nofx-text transition-colors hover:border-nofx-gold/50"
+    >
+      {t('strategyMarket.openInNewTab', language)}
+    </a>
+  )
+
+  if (!embedAllowed) {
+    return (
+      <div className="flex h-[calc(100vh-64px)] w-full items-center justify-center bg-nofx-bg-deeper p-6">
+        <div className="max-w-lg rounded-lg border border-[rgba(25,36,52,0.14)] bg-nofx-bg-lighter p-6 text-center">
+          <h1 className="text-base font-semibold text-nofx-text">
+            {t('strategyMarket.embedBlockedTitle', language)}
+          </h1>
+          <p className="mt-2 text-sm leading-5 text-nofx-text-muted">
+            {t('strategyMarket.embedBlockedDescription', language)}
+          </p>
+          <div className="mt-4">{externalLink}</div>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="h-[calc(100vh-64px)] w-full">
+    <div className="flex h-[calc(100vh-64px)] w-full flex-col">
+      <div className="flex justify-end border-b border-[rgba(25,36,52,0.14)] px-4 py-2">
+        {externalLink}
+      </div>
       <iframe
-        src="https://vergex.trade/explore"
+        src={VERGEX_EMBED_URL}
         title={t('strategyMarket', language) || 'Strategy Market'}
-        className="h-full w-full border-0"
+        className="w-full flex-1 border-0"
         // Permission policy: keep minimal. `fullscreen` matches the existing
         // DataPage iframe; `clipboard-write` was previously listed but is
         // not needed by the embedded view and would let the iframe silently

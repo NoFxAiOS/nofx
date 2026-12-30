@@ -22,7 +22,8 @@
   <a href="../ko/README.md">한국어</a> ·
   <a href="../ru/README.md">Русский</a> ·
   <a href="../uk/README.md">Українська</a> ·
-  <a href="../vi/README.md">Tiếng Việt</a>
+  <a href="../vi/README.md">Tiếng Việt</a> ·
+  <a href="../af/README.md">Afrikaans</a>
 </p>
 
 NOFX 是在你自己的电脑上运行的开源交易系统。使用 **Frontier** 与 AI 推敲交易想法，在图表上比较入场方案，再由你批准下单。使用 **Autopilot** 持续运行策略。两者共用你配置的模型和交易所账户。

@@ -243,6 +243,7 @@ https://github.com/user-attachments/assets/3310f495-14c5-4586-a1cc-3d32e44aa505
 | [策略模块](../../architecture/STRATEGY_MODULE.md) | 选币、AI 提示词与执行 |
 | [常见问题](../../guides/faq.zh-CN.md) | 常见疑问解答 |
 | [故障排查](../../guides/TROUBLESHOOTING.zh-CN.md) | 常见问题诊断 |
+| [故障排查快速指南](../../zh/troubleshooting.md) | 启动、连接和 API 密钥问题快速解决 |
 
 <a id="community"></a>
 

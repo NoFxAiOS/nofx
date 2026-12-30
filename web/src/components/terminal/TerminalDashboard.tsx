@@ -34,6 +34,7 @@ const CRYPTO_MAJORS = new Set([
 // fixed height for the three row-1 panels so the row stays balanced at any width
 const ROW1_H = 500
 import { FlowMarkets } from './FlowMarkets'
+import { parseScanMinutes } from './scanInterval'
 import './terminal.css'
 
 interface TerminalDashboardProps {
@@ -65,15 +66,6 @@ function fmtPx(n: number | undefined): string {
 function baseLabel(raw?: string): string {
   if (!raw) return ''
   return raw.toUpperCase().replace(/^XYZ:/, '').replace(/[-_]/g, '').replace(/(USDT|USDC|USD)$/, '')
-}
-function parseScanMinutes(scan?: string): number {
-  if (!scan) return 15
-  const m = scan.match(/(\d+)\s*m/i)
-  if (m) return parseInt(m[1], 10)
-  const h = scan.match(/(\d+)\s*h/i)
-  if (h) return parseInt(h[1], 10) * 60
-  const n = parseInt(scan, 10)
-  return Number.isFinite(n) && n > 0 ? n : 15
 }
 function fmtTime(raw?: string | number): string {
   if (raw == null || raw === '') return ''

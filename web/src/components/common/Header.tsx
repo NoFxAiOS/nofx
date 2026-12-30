@@ -2,6 +2,7 @@ import { useLanguage } from '../../contexts/LanguageContext'
 import { t } from '../../i18n/translations'
 import { BrandLogo } from './BrandLogo'
 import { Container } from './Container'
+import { ThemeToggle } from './ThemeToggle'
 
 interface HeaderProps {
   simple?: boolean // For login/register pages
@@ -19,12 +20,13 @@ export function Header({ simple = false }: HeaderProps) {
             <BrandLogo />
             <div>
               {!simple && (
-                <p className="text-xs mono" style={{ color: '#707e92' }}>
+                <p className="text-xs mono" style={{ color: 'var(--text-tertiary)' }}>
                   {t('subtitle', language)}
                 </p>
               )}
             </div>
           </div>
+          <ThemeToggle />
         </div>
       </Container>
     </header>

@@ -1,6 +1,6 @@
 .config-page {
-  background: #f6f6f3;
-  color: #272c26;
+  background: var(--canvas);
+  color: var(--ink);
   min-height: calc(100dvh - 64px);
   padding: 32px clamp(16px, 3vw, 52px) 48px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -15,7 +15,7 @@
   cursor: not-allowed;
 }
 .config-page button:focus-visible {
-  outline: 2px solid #426447;
+  outline: 2px solid var(--brand);
   outline-offset: 3px;
 }
 .config-page-heading {
@@ -26,7 +26,7 @@
   margin-bottom: 30px;
 }
 .config-eyebrow {
-  color: #697660;
+  color: var(--muted);
   font-size: 11px;
   letter-spacing: 1.6px;
   font-weight: 600;
@@ -39,13 +39,13 @@
   margin: 6px 0 8px;
 }
 .config-page-heading p {
-  color: #697660;
+  color: var(--muted);
   font-size: 13px;
   margin: 0;
 }
 .config-page .config-primary {
-  background: #263e30;
-  border: 1px solid #263e30;
+  background: var(--brand);
+  border: 1px solid var(--brand);
   color: white;
   border-radius: 8px;
   padding: 10px 15px;
@@ -71,7 +71,7 @@
 .config-nav-label {
   display: block;
   margin: 4px 12px 10px;
-  color: #697660;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 1.3px;
@@ -86,7 +86,7 @@
   text-align: left;
   background: transparent;
   border-radius: 9px;
-  color: #7d8577;
+  color: var(--muted);
   margin-bottom: 6px;
 }
 .config-sidebar > button span {
@@ -99,37 +99,37 @@
   font-size: 11px;
   font-weight: 400;
   margin-top: 3px;
-  color: #697660;
+  color: var(--muted);
 }
 .config-sidebar > button b {
   font-size: 11px;
-  background: #e7ebe2;
+  background: var(--brand-soft);
   padding: 2px 6px;
   border-radius: 4px;
 }
 .config-sidebar > button[aria-current='page'] {
-  background: #e9eee4;
-  color: #354d30;
+  background: var(--brand-soft);
+  color: var(--binance-green);
 }
 .config-sidebar > button:hover {
-  background: #edf0e8;
+  background: var(--brand-soft);
 }
 .config-sidebar > button + .config-nav-label {
   margin-top: 28px;
 }
 .config-sidebar-note {
   margin: 30px 12px 0;
-  border-top: 1px solid #e3e7dc;
+  border-top: 1px solid var(--line);
   padding-top: 18px;
 }
 .config-sidebar-note strong {
   font-size: 12px;
   font-weight: 550;
-  color: #63735a;
+  color: var(--muted);
 }
 .config-sidebar-note p {
   font-size: 11px;
-  color: #697660;
+  color: var(--muted);
   margin-top: 7px;
   line-height: 1.65;
 }
@@ -150,7 +150,7 @@
   margin: 0;
 }
 .config-content-heading p {
-  color: #697660;
+  color: var(--muted);
   font-size: 12px;
   margin: 5px 0 0;
 }
@@ -158,19 +158,19 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #7b8571;
+  color: var(--muted);
   font-size: 11px;
   padding: 7px 11px;
-  border: 1px solid #e2e6da;
+  border: 1px solid var(--line);
   border-radius: 7px;
-  background: white;
+  background: var(--surface);
 }
 .config-load-error {
   padding: 12px;
-  border: 1px solid #e8c3bb;
+  border: 1px solid var(--binance-red-border);
   border-radius: 8px;
-  background: #fff7f4;
-  color: #a55a4b;
+  background: var(--binance-red-bg);
+  color: var(--binance-red);
   margin-bottom: 15px;
 }
 .config-connections {
@@ -180,8 +180,8 @@
   align-items: start;
 }
 .config-card {
-  background: white;
-  border: 1px solid #e3e7dc;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -190,16 +190,16 @@
   gap: 11px;
   align-items: center;
   padding: 20px;
-  border-bottom: 1px solid #eef0e9;
+  border-bottom: 1px solid var(--line);
 }
 .config-section-icon {
   height: 38px;
   width: 38px;
-  background: #f0f3ec;
+  background: var(--brand-soft);
   border-radius: 9px;
   display: grid;
   place-items: center;
-  color: #738365;
+  color: var(--muted);
   flex-shrink: 0;
 }
 .config-card h2 {
@@ -209,7 +209,7 @@
   letter-spacing: -0.2px;
 }
 .config-card header p {
-  color: #697660;
+  color: var(--muted);
   font-size: 11px;
   margin: 4px 0 0;
 }
@@ -220,11 +220,11 @@
   align-items: center;
   white-space: nowrap;
   font-size: 11px;
-  border: 1px solid #e3e7dc;
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 6px 8px;
-  background: white;
-  color: #66765d;
+  background: var(--surface);
+  color: var(--muted);
 }
 .config-card-body {
   padding: 16px;
@@ -234,9 +234,9 @@
   min-height: 180px;
 }
 .config-connection {
-  border: 1px solid #e9ede1;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fcfdf9;
+  background: var(--surface);
   overflow: hidden;
 }
 .config-connection-main {
@@ -251,16 +251,16 @@
   color: inherit;
 }
 .config-connection-main:hover {
-  background: #f4f7ef;
+  background: var(--brand-soft);
 }
 .config-provider-icon {
   display: grid;
   place-items: center;
   height: 39px;
   width: 39px;
-  border: 1px solid #e5eadd;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: white;
+  background: var(--surface);
   flex-shrink: 0;
 }
 .config-connection-name {
@@ -276,7 +276,7 @@
 .config-connection-name > span {
   display: block;
   font-size: 11px;
-  color: #697660;
+  color: var(--muted);
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
@@ -284,16 +284,16 @@
   font-size: 11px;
   padding: 3px 7px;
   border-radius: 5px;
-  background: #f0f0e9;
-  color: #8c8d77;
+  background: var(--surface-subtle);
+  color: var(--muted);
   white-space: nowrap;
 }
 .config-status.positive {
-  color: #5b7948;
-  background: #eaf1e3;
+  color: var(--binance-green);
+  background: var(--binance-green-bg);
 }
 .config-connection-main > svg {
-  color: #abb39c;
+  color: var(--muted);
   flex-shrink: 0;
 }
 .config-wallet-info {
@@ -303,16 +303,16 @@
   align-items: center;
   padding: 0 14px 12px;
   font-size: 11px;
-  color: #697660;
+  color: var(--muted);
 }
 .config-wallet-info strong {
-  color: #566f45;
+  color: var(--binance-green);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .config-wallet-info code {
   font-size: 11px;
-  color: #697660;
+  color: var(--muted);
 }
 .config-account-balance {
   display: flex;
@@ -320,11 +320,11 @@
   justify-content: space-between;
   margin: 0 14px 10px;
   font-size: 11px;
-  color: #697660;
+  color: var(--muted);
 }
 .config-account-balance strong {
   font-size: 18px;
-  color: #4a623e;
+  color: var(--binance-green);
   font-weight: 550;
   letter-spacing: -0.4px;
   font-variant-numeric: tabular-nums;
@@ -334,12 +334,12 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 16px 14px;
-  color: #697660;
+  color: var(--muted);
   font-size: 12px;
 }
 .config-account-error {
   padding: 0 16px 14px;
-  color: #a24637;
+  color: var(--binance-red);
   font-size: 12px;
 }
 .config-address {
@@ -350,37 +350,37 @@
 }
 .config-address code {
   font-size: 11px;
-  color: #697660;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .config-address button {
   padding: 3px;
   border: 0;
   background: transparent;
-  color: #929e80;
+  color: var(--muted);
 }
 .config-connection-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-top: 1px solid #eaf0e0;
+  border-top: 1px solid var(--line);
   padding: 9px 13px;
-  color: #697660;
+  color: var(--muted);
   font-size: 11px;
 }
 .config-connection-foot button {
   border: 0;
   background: transparent;
-  color: #7d8f6a;
+  color: var(--binance-green);
   font-size: 11px;
 }
 .config-card > footer {
   padding: 13px 20px;
   font-size: 11px;
-  color: #697660;
-  border-top: 1px solid #edf1e4;
-  background: #fcfdf9;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
   line-height: 1.6;
 }
 .config-empty {
@@ -389,44 +389,44 @@
   align-items: center;
   text-align: center;
   padding: 26px 15px;
-  color: #a6af96;
+  color: var(--muted);
 }
 .config-empty h3 {
   font-size: 14px;
   font-weight: 550;
-  color: #6b7d59;
+  color: var(--binance-green);
   margin: 13px 0 5px;
 }
 .config-empty p {
   font-size: 11px;
   max-width: 260px;
   margin: 0 0 15px;
-  color: #697660;
+  color: var(--muted);
   line-height: 1.7;
 }
 .config-empty button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: #f0f5e9;
-  color: #6d8457;
+  background: var(--binance-green-bg);
+  color: var(--binance-green);
   padding: 8px 12px;
-  border: 1px solid #e2ebd6;
+  border: 1px solid var(--line);
   border-radius: 7px;
   font-size: 11px;
 }
 .config-loading {
   padding: 32px;
-  color: #a3ac94;
+  color: var(--muted);
   text-align: center;
   font-size: 12px;
 }
 .config-next {
   margin-top: 22px;
   padding: 22px;
-  border: 1px solid #e3e7dc;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #f0f3eb;
+  background: var(--surface-subtle);
 }
 .config-next h3 {
   font-size: 17px;
@@ -444,12 +444,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border: 1px solid #e3e9da;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 15px;
-  background: white;
+  background: var(--surface);
   text-align: left;
-  color: #5e7350;
+  color: var(--binance-green);
 }
 .config-next strong {
   display: block;
@@ -459,7 +459,7 @@
 .config-next small {
   display: block;
   font-size: 11px;
-  color: #697660;
+  color: var(--muted);
   margin-top: 6px;
   line-height: 1.5;
 }
@@ -471,9 +471,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  background: white;
+  background: var(--surface);
   padding: 20px;
-  border: 1px solid #e3e7dc;
+  border: 1px solid var(--line);
   border-radius: 12px;
   margin-bottom: 18px;
 }
@@ -487,16 +487,16 @@
 }
 .config-autopilot-actions p {
   font-size: 11px;
-  color: #697660;
+  color: var(--muted);
   margin: 5px 0 0;
 }
 .config-autopilot-actions > button:not(.config-primary) {
-  background: white;
-  border: 1px solid #e3e7dc;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 7px;
   padding: 9px 12px;
   font-size: 11px;
-  color: #82916f;
+  color: var(--muted);
 }
 .config-main > #autopilot-launch-panel {
   margin-bottom: 20px;

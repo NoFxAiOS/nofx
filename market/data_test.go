@@ -501,6 +501,36 @@ func TestIsStaleData_EmptyKlines(t *testing.T) {
 	}
 }
 
+func TestIsStaleData_ZeroClosePrice(t *testing.T) {
+	klines := []Kline{
+		{Close: 0, Volume: 1000},
+		{Close: 0, Volume: 1200},
+		{Close: 0, Volume: 900},
+		{Close: 0, Volume: 1100},
+		{Close: 0, Volume: 950},
+	}
+
+	if !isStaleData(klines, "BTCUSDT") {
+		t.Error("Expected true for zero close prices (broken feed), got false")
+	}
+}
+
+func TestIsStaleData_NonFiniteClosePrice(t *testing.T) {
+	for _, close := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), -1} {
+		klines := []Kline{
+			{Close: 100.0, Volume: 1000},
+			{Close: 100.5, Volume: 1200},
+			{Close: 99.8, Volume: 900},
+			{Close: close, Volume: 1100},
+			{Close: 100.1, Volume: 950},
+		}
+
+		if !isStaleData(klines, "BTCUSDT") {
+			t.Errorf("Expected true for invalid close price %v, got false", close)
+		}
+	}
+}
+
 func TestCalculateDonchian(t *testing.T) {
 	// Create test klines with known high/low values
 	klines := []Kline{

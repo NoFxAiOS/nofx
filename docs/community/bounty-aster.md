@@ -1,5 +1,7 @@
 # 🚀 [BOUNTY] Integrate Aster Exchange Support
 
+**Language:** [English](bounty-aster.md) | [中文](bounty-aster.zh-CN.md)
+
 ## 💰 Bounty Reward
 **To be discussed** - Open to proposals from contributors
 

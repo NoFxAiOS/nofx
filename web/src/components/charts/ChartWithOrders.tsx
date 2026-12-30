@@ -9,7 +9,9 @@ import {
   createSeriesMarkers,
 } from 'lightweight-charts'
 import { useLanguage } from '../../contexts/LanguageContext'
+import { useTheme } from '../../contexts/ThemeContext'
 import { httpClient } from '../../lib/httpClient'
+import { chartPalette } from '../../lib/chartPalette'
 import { t } from '../../i18n/translations'
 
 // Order marker interface
@@ -48,6 +50,8 @@ export function ChartWithOrders({
   exchange = 'binance', // Default to binance
 }: ChartWithOrdersProps) {
   const { language } = useLanguage()
+  const { theme } = useTheme()
+  const palette = chartPalette[theme]
   const chartContainerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<IChartApi | null>(null)
   const candlestickSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
@@ -210,21 +214,21 @@ export function ChartWithOrders({
       width: chartContainerRef.current.clientWidth,
       height: height,
       layout: {
-        background: { color: '#f6f8fc' },
-        textColor: '#192434',
+        background: { color: palette.background },
+        textColor: palette.text,
       },
       grid: {
-        vertLines: { color: 'rgba(25,36,52, 0.08)' },
-        horzLines: { color: 'rgba(25,36,52, 0.08)' },
+        vertLines: { color: palette.grid },
+        horzLines: { color: palette.grid },
       },
       crosshair: {
         mode: 1, // Normal crosshair
       },
       rightPriceScale: {
-        borderColor: 'rgba(25,36,52, 0.14)',
+        borderColor: palette.border,
       },
       timeScale: {
-        borderColor: 'rgba(25,36,52, 0.14)',
+        borderColor: palette.border,
         timeVisible: true,
         secondsVisible: false,
       },
@@ -246,12 +250,12 @@ export function ChartWithOrders({
 
     // Create candlestick series (using v5 API)
     const candlestickSeries = chart.addSeries(CandlestickSeries, {
-      upColor: '#2E8B57',
-      downColor: '#D6433A',
-      borderUpColor: '#2E8B57',
-      borderDownColor: '#D6433A',
-      wickUpColor: '#2E8B57',
-      wickDownColor: '#D6433A',
+      upColor: palette.up,
+      downColor: palette.down,
+      borderUpColor: palette.up,
+      borderDownColor: palette.down,
+      wickUpColor: palette.up,
+      wickDownColor: palette.down,
     })
 
     candlestickSeriesRef.current = candlestickSeries as any
@@ -300,7 +304,7 @@ export function ChartWithOrders({
       console.error('[ChartWithOrders] Failed to initialize chart:', err)
       setError('Failed to initialize chart')
     }
-  }, [height])
+  }, [height, theme])
 
   // Load data
   useEffect(() => {
@@ -380,7 +384,7 @@ export function ChartWithOrders({
             markers.push({
               time: alignedTime as Time,
               position: 'belowBar' as const,
-              color: isBuy ? '#2E8B57' : '#D6433A',
+              color: isBuy ? palette.up : palette.down,
               shape: 'circle' as const,
               text: isBuy ? 'B' : 'S',
               price: order.price,
@@ -428,20 +432,20 @@ export function ChartWithOrders({
     return () => {
       clearInterval(refreshInterval)
     }
-  }, [symbol, interval, traderID, language])
+  }, [symbol, interval, traderID, language, theme])
 
   return (
-    <div className="relative" style={{ background: '#f6f8fc', borderRadius: '8px', overflow: 'hidden' }}>
+    <div className="relative" style={{ background: 'var(--background)', borderRadius: '8px', overflow: 'hidden' }}>
       {/* Title bar */}
-      <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid rgba(25,36,52, 0.14)' }}>
+      <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--panel-border)' }}>
         <div className="flex items-center gap-3">
           <span className="text-xl">📈</span>
-          <h3 className="text-lg font-bold" style={{ color: '#192434' }}>
+          <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
             {symbol} {interval}
           </h3>
         </div>
         {loading && (
-          <div className="text-sm" style={{ color: '#707e92' }}>
+          <div className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
             {t('chartWithOrders.loading', language)}
           </div>
         )}
@@ -460,19 +464,19 @@ export function ChartWithOrders({
               left: '10px',
               top: '10px',
               padding: '8px 12px',
-              background: 'rgba(255,255,255, 0.95)',
+              background: 'var(--panel-bg)',
               border: '1px solid rgba(41,91,232, 0.3)',
               borderRadius: '6px',
-              color: '#192434',
+              color: 'var(--text-primary)',
               fontSize: '12px',
               fontFamily: 'monospace',
               pointerEvents: 'none',
               zIndex: 10,
               backdropFilter: 'blur(10px)',
-              boxShadow: '0 4px 12px rgba(25,36,52, 0.15)',
+              boxShadow: '0 4px 12px var(--panel-border)',
             }}
           >
-            <div style={{ marginBottom: '6px', color: '#295be8', fontWeight: 'bold', fontSize: '11px' }}>
+            <div style={{ marginBottom: '6px', color: 'var(--nofx-accent)', fontWeight: 'bold', fontSize: '11px' }}>
               {new Date((tooltipData.time as number) * 1000).toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US', {
                 month: 'short',
                 day: 'numeric',
@@ -481,18 +485,18 @@ export function ChartWithOrders({
               })}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px', fontSize: '11px' }}>
-              <span style={{ color: '#707e92' }}>O:</span>
-              <span style={{ color: '#192434', fontWeight: '500' }}>{tooltipData.open?.toFixed(2)}</span>
+              <span style={{ color: 'var(--text-tertiary)' }}>O:</span>
+              <span style={{ color: 'var(--text-primary)', fontWeight: '500' }}>{tooltipData.open?.toFixed(2)}</span>
 
-              <span style={{ color: '#707e92' }}>H:</span>
-              <span style={{ color: '#2E8B57', fontWeight: '500' }}>{tooltipData.high?.toFixed(2)}</span>
+              <span style={{ color: 'var(--text-tertiary)' }}>H:</span>
+              <span style={{ color: 'var(--binance-green)', fontWeight: '500' }}>{tooltipData.high?.toFixed(2)}</span>
 
-              <span style={{ color: '#707e92' }}>L:</span>
-              <span style={{ color: '#D6433A', fontWeight: '500' }}>{tooltipData.low?.toFixed(2)}</span>
+              <span style={{ color: 'var(--text-tertiary)' }}>L:</span>
+              <span style={{ color: 'var(--binance-red)', fontWeight: '500' }}>{tooltipData.low?.toFixed(2)}</span>
 
-              <span style={{ color: '#707e92' }}>C:</span>
+              <span style={{ color: 'var(--text-tertiary)' }}>C:</span>
               <span style={{
-                color: tooltipData.close >= tooltipData.open ? '#2E8B57' : '#D6433A',
+                color: tooltipData.close >= tooltipData.open ? 'var(--binance-green)' : 'var(--binance-red)',
                 fontWeight: 'bold'
               }}>
                 {tooltipData.close?.toFixed(2)}
@@ -506,23 +510,23 @@ export function ChartWithOrders({
       {error && (
         <div
           className="absolute inset-0 flex items-center justify-center"
-          style={{ background: 'rgba(241, 236, 226, 0.9)' }}
+          style={{ background: 'var(--panel-bg)' }}
         >
           <div className="text-center">
             <div className="text-2xl mb-2">⚠️</div>
-            <div style={{ color: '#D6433A' }}>{error}</div>
+            <div style={{ color: 'var(--binance-red)' }}>{error}</div>
           </div>
         </div>
       )}
 
       {/* Legend */}
-      <div className="flex items-center gap-4 p-4 text-xs" style={{ borderTop: '1px solid rgba(25,36,52, 0.14)', color: '#707e92' }}>
+      <div className="flex items-center gap-4 p-4 text-xs" style={{ borderTop: '1px solid var(--panel-border)', color: 'var(--text-tertiary)' }}>
         <div className="flex items-center gap-2">
-          <span className="font-bold" style={{ color: '#2E8B57' }}>B</span>
+          <span className="font-bold" style={{ color: 'var(--binance-green)' }}>B</span>
           <span>{t('chartWithOrders.buy', language)}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-bold" style={{ color: '#D6433A' }}>S</span>
+          <span className="font-bold" style={{ color: 'var(--binance-red)' }}>S</span>
           <span>{t('chartWithOrders.sell', language)}</span>
         </div>
       </div>

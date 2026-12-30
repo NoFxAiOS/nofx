@@ -191,11 +191,11 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
       <div className="flex flex-col items-center justify-center py-20">
         <div className="relative">
           <div className="w-16 h-16 border-4 border-t-transparent rounded-full animate-spin"
-               style={{ borderColor: '#295be8', borderTopColor: 'transparent' }} />
+               style={{ borderColor: 'var(--nofx-accent)', borderTopColor: 'transparent' }} />
           <TrendingUp className="w-6 h-6 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-                      style={{ color: '#295be8' }} />
+                      style={{ color: 'var(--nofx-accent)' }} />
         </div>
-        <div className="text-sm mt-4 font-medium" style={{ color: '#707e92' }}>
+        <div className="text-sm mt-4 font-medium" style={{ color: 'var(--text-tertiary)' }}>
           {t('loadingChartData', language) || 'Loading chart data...'}
         </div>
       </div>
@@ -207,12 +207,12 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
       <div className="flex flex-col items-center justify-center py-20">
         <div className="w-20 h-20 rounded-2xl flex items-center justify-center mb-4"
              style={{ background: 'rgba(41,91,232, 0.1)' }}>
-          <BarChart3 className="w-10 h-10" style={{ color: '#295be8', opacity: 0.6 }} />
+          <BarChart3 className="w-10 h-10" style={{ color: 'var(--nofx-accent)', opacity: 0.6 }} />
         </div>
-        <div className="text-lg font-bold mb-2" style={{ color: '#192434' }}>
+        <div className="text-lg font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
           {t('noHistoricalData', language)}
         </div>
-        <div className="text-sm text-center max-w-xs" style={{ color: '#707e92' }}>
+        <div className="text-sm text-center max-w-xs" style={{ color: 'var(--text-tertiary)' }}>
           {t('dataWillAppear', language)}
         </div>
       </div>
@@ -264,14 +264,14 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
         <div
           className="rounded-xl p-4 shadow-2xl backdrop-blur-xs"
           style={{
-            background: 'rgba(255,255,255, 0.95)',
+            background: 'var(--panel-bg)',
             border: '1px solid rgba(41,91,232, 0.2)',
             minWidth: '200px'
           }}
         >
-          <div className="flex items-center gap-2 mb-3 pb-2" style={{ borderBottom: '1px solid rgba(25,36,52, 0.14)' }}>
-            <Zap className="w-3.5 h-3.5" style={{ color: '#295be8' }} />
-            <span className="text-xs font-medium" style={{ color: '#295be8' }}>
+          <div className="flex items-center gap-2 mb-3 pb-2" style={{ borderBottom: '1px solid var(--panel-border)' }}>
+            <Zap className="w-3.5 h-3.5" style={{ color: 'var(--nofx-accent)' }} />
+            <span className="text-xs font-medium" style={{ color: 'var(--nofx-accent)' }}>
               {dateStr} {data.time}
             </span>
           </div>
@@ -288,17 +288,17 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
                     <div className="w-2.5 h-2.5 rounded-full"
                          style={{ background: traderColor(trader.trader_id) }} />
                     <span className="text-xs font-medium truncate max-w-[100px]"
-                          style={{ color: '#192434' }}>
+                          style={{ color: 'var(--text-primary)' }}>
                       {trader.trader_name}
                     </span>
                   </div>
                   <div className="text-right">
                     <div className="text-sm font-bold mono flex items-center gap-1"
-                         style={{ color: isPositive ? '#2E8B57' : '#D6433A' }}>
+                         style={{ color: isPositive ? 'var(--binance-green)' : 'var(--binance-red)' }}>
                       {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                       {isPositive ? '+' : ''}{pnlPct.toFixed(2)}%
                     </div>
-                    <div className="text-[10px] mono" style={{ color: '#707e92' }}>
+                    <div className="text-[10px] mono" style={{ color: 'var(--text-tertiary)' }}>
                       ${equity?.toFixed(2)}
                     </div>
                   </div>
@@ -347,9 +347,9 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
               style={{
                 background: selectedPeriod === period.key
                   ? 'rgba(41,91,232, 0.15)'
-                  : 'rgba(25,36,52, 0.04)',
-                color: selectedPeriod === period.key ? '#295be8' : '#707e92',
-                border: `1px solid ${selectedPeriod === period.key ? 'rgba(41,91,232, 0.4)' : 'rgba(25,36,52, 0.14)'}`,
+                  : 'var(--panel-border)',
+                color: selectedPeriod === period.key ? 'var(--nofx-accent)' : 'var(--text-tertiary)',
+                border: `1px solid ${selectedPeriod === period.key ? 'rgba(41,91,232, 0.4)' : 'var(--panel-border)'}`,
               }}
             >
               {t(`comparisonChart.${period.key}`, language)}
@@ -363,17 +363,17 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
             <div key={trader.trader_id}
                  className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all hover:scale-105"
                  style={{
-                   background: idx === 0 ? 'rgba(41,91,232, 0.15)' : 'rgba(25,36,52, 0.04)',
-                   border: `1px solid ${idx === 0 ? 'rgba(41,91,232, 0.3)' : 'rgba(25,36,52, 0.14)'}`
+                   background: idx === 0 ? 'rgba(41,91,232, 0.15)' : 'var(--panel-border)',
+                   border: `1px solid ${idx === 0 ? 'rgba(41,91,232, 0.3)' : 'var(--panel-border)'}`
                  }}>
               <div className="w-2 h-2 rounded-full"
                    style={{ background: traderColor(trader.trader_id) }} />
               <span className="text-xs font-medium truncate max-w-[80px]"
-                    style={{ color: '#192434' }}>
+                    style={{ color: 'var(--text-primary)' }}>
                 {trader.trader_name}
               </span>
               <span className="text-xs font-bold mono"
-                    style={{ color: trader.currentPnl >= 0 ? '#2E8B57' : '#D6433A' }}>
+                    style={{ color: trader.currentPnl >= 0 ? 'var(--binance-green)' : 'var(--binance-red)' }}>
                 {trader.currentPnl >= 0 ? '+' : ''}{trader.currentPnl.toFixed(2)}%
               </span>
             </div>
@@ -383,7 +383,7 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
 
       {/* Chart */}
       <div className="relative rounded-xl overflow-hidden"
-           style={{ background: '#f6f8fc' }}>
+           style={{ background: 'var(--background)' }}>
         {/* Watermark */}
         <div style={{
           position: 'absolute',
@@ -427,20 +427,20 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
               </filter>
             </defs>
 
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(25,36,52, 0.10)" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--panel-border)" vertical={false} />
 
             <XAxis
               dataKey="time"
-              stroke="#637087"
-              tick={{ fill: '#637087', fontSize: 10 }}
+              stroke="var(--text-secondary)"
+              tick={{ fill: 'var(--text-secondary)', fontSize: 10 }}
               tickLine={false}
-              axisLine={{ stroke: 'rgba(25,36,52, 0.14)' }}
+              axisLine={{ stroke: 'var(--panel-border)' }}
               interval={Math.max(Math.floor(displayData.length / 8), 1)}
             />
 
             <YAxis
-              stroke="#637087"
-              tick={{ fill: '#637087', fontSize: 10 }}
+              stroke="var(--text-secondary)"
+              tick={{ fill: 'var(--text-secondary)', fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               domain={calculateYDomain()}
@@ -453,7 +453,7 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
             {/* Zero reference line */}
             <ReferenceLine
               y={0}
-              stroke="rgba(25,36,52, 0.2)"
+              stroke="var(--panel-border)"
               strokeDasharray="8 4"
               strokeWidth={1}
             />
@@ -482,7 +482,7 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
                 activeDot={{
                   r: 6,
                   fill: traderColor(trader.trader_id),
-                  stroke: '#f6f8fc',
+                  stroke: 'var(--panel-bg)',
                   strokeWidth: 2,
                 }}
                 name={trader.trader_name}
@@ -513,10 +513,10 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
                             borderRadius: '50%',
                             backgroundColor: entry.color
                           }} />
-                          <span style={{ color: '#192434', fontSize: '12px', fontWeight: 500 }}>
+                          <span style={{ color: 'var(--text-primary)', fontSize: '12px', fontWeight: 500 }}>
                             {entry.value}
                             <span style={{
-                              color: pnl >= 0 ? '#2E8B57' : '#D6433A',
+                              color: pnl >= 0 ? 'var(--binance-green)' : 'var(--binance-red)',
                               marginLeft: '6px',
                               fontFamily: 'monospace'
                             }}>
@@ -538,35 +538,35 @@ export function ComparisonChart({ traders }: ComparisonChartProps) {
       <div className="grid grid-cols-4 gap-2">
         <div className="p-3 rounded-lg text-center"
              style={{ background: 'rgba(41,91,232, 0.05)', border: '1px solid rgba(41,91,232, 0.1)' }}>
-          <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: '#707e92' }}>
+          <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: 'var(--text-tertiary)' }}>
             {t('leader', language)}
           </div>
-          <div className="text-sm font-bold truncate" style={{ color: '#295be8' }}>
+          <div className="text-sm font-bold truncate" style={{ color: 'var(--nofx-accent)' }}>
             {leader?.trader_name || '-'}
           </div>
         </div>
         <div className="p-3 rounded-lg text-center" style={{ background: 'rgba(46, 139, 87, 0.05)' }}>
-          <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: '#707e92' }}>
+          <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: 'var(--text-tertiary)' }}>
             {t('leadPnL', language) || 'Lead PnL'}
           </div>
           <div className="text-sm font-bold mono"
-               style={{ color: (leader?.currentPnl || 0) >= 0 ? '#2E8B57' : '#D6433A' }}>
+               style={{ color: (leader?.currentPnl || 0) >= 0 ? 'var(--binance-green)' : 'var(--binance-red)' }}>
             {(leader?.currentPnl || 0) >= 0 ? '+' : ''}{(leader?.currentPnl || 0).toFixed(2)}%
           </div>
         </div>
-        <div className="p-3 rounded-lg text-center" style={{ background: 'rgba(25,36,52, 0.04)' }}>
-          <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: '#707e92' }}>
+        <div className="p-3 rounded-lg text-center" style={{ background: 'var(--panel-border)' }}>
+          <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: 'var(--text-tertiary)' }}>
             {t('currentGap', language)}
           </div>
-          <div className="text-sm font-bold mono" style={{ color: '#192434' }}>
+          <div className="text-sm font-bold mono" style={{ color: 'var(--text-primary)' }}>
             {gap}%
           </div>
         </div>
-        <div className="p-3 rounded-lg text-center" style={{ background: 'rgba(25,36,52, 0.04)' }}>
-          <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: '#707e92' }}>
+        <div className="p-3 rounded-lg text-center" style={{ background: 'var(--panel-border)' }}>
+          <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: 'var(--text-tertiary)' }}>
             {t('dataPoints', language)}
           </div>
-          <div className="text-sm font-bold mono" style={{ color: '#192434' }}>
+          <div className="text-sm font-bold mono" style={{ color: 'var(--text-primary)' }}>
             {displayData.length}
           </div>
         </div>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, memo } from 'react'
 import { useLanguage } from '../../contexts/LanguageContext'
+import { useTheme } from '../../contexts/ThemeContext'
 import { t } from '../../i18n/translations'
+import { chartPalette } from '../../lib/chartPalette'
 import { ChevronDown, TrendingUp, X } from 'lucide-react'
 
 // Supported exchanges list (futures format)
@@ -57,6 +59,8 @@ function TradingViewChartComponent({
   embedded = false,
 }: TradingViewChartProps) {
   const { language } = useLanguage()
+  const { theme } = useTheme()
+  const palette = chartPalette[theme]
   const containerRef = useRef<HTMLDivElement>(null)
   const [exchange, setExchange] = useState(defaultExchange)
   const [symbol, setSymbol] = useState(defaultSymbol)
@@ -126,12 +130,12 @@ function TradingViewChartComponent({
       symbol: getFullSymbol(),
       interval: timeInterval,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai',
-      theme: 'light',
+      theme,
       style: '1',
       locale: language === 'zh' ? 'zh_CN' : 'en',
       enable_publishing: false,
-      backgroundColor: 'rgba(241, 236, 226, 1)',
-      gridColor: 'rgba(25,36,52, 0.08)',
+      backgroundColor: palette.background,
+      gridColor: palette.grid,
       hide_top_toolbar: !showToolbar,
       hide_legend: false,
       save_image: false,
@@ -147,7 +151,7 @@ function TradingViewChartComponent({
         containerRef.current.innerHTML = ''
       }
     }
-  }, [exchange, symbol, timeInterval, language, showToolbar])
+  }, [exchange, symbol, timeInterval, language, showToolbar, theme, palette])
 
   // Handle custom trading pair input
   const handleCustomSymbolSubmit = () => {
@@ -169,19 +173,19 @@ function TradingViewChartComponent({
           ? 'fixed inset-0 z-50 rounded-none flex flex-col'
           : ''
         }`}
-      style={isFullscreen ? { background: '#f6f8fc' } : undefined}
+      style={isFullscreen ? { background: 'var(--background)' } : undefined}
     >
       {/* Header */}
       <div
         className="flex flex-wrap items-center gap-2 p-3 sm:p-4"
-        style={{ borderBottom: embedded ? 'none' : '1px solid rgba(25,36,52, 0.14)' }}
+        style={{ borderBottom: embedded ? 'none' : '1px solid var(--panel-border)' }}
       >
         {!embedded && (
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5" style={{ color: '#295be8' }} />
+            <TrendingUp className="w-5 h-5" style={{ color: 'var(--nofx-accent)' }} />
             <h3
               className="text-base sm:text-lg font-bold"
-              style={{ color: '#192434' }}
+              style={{ color: 'var(--text-primary)' }}
             >
               {t('marketChart', language)}
             </h3>
@@ -199,21 +203,21 @@ function TradingViewChartComponent({
               }}
               className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-sm font-medium transition-all"
               style={{
-                background: '#ffffff',
-                border: '1px solid rgba(25,36,52, 0.14)',
-                color: '#192434',
+                background: 'var(--panel-bg)',
+                border: '1px solid var(--panel-border)',
+                color: 'var(--text-primary)',
               }}
             >
               {EXCHANGES.find((e) => e.id === exchange)?.name || exchange}
-              <ChevronDown className="w-4 h-4" style={{ color: '#707e92' }} />
+              <ChevronDown className="w-4 h-4" style={{ color: 'var(--text-tertiary)' }} />
             </button>
 
             {showExchangeDropdown && (
               <div
                 className="absolute top-full left-0 mt-1 py-1 rounded-lg shadow-xl z-20 min-w-[120px]"
                 style={{
-                  background: '#ffffff',
-                  border: '1px solid rgba(25,36,52, 0.14)',
+                  background: 'var(--panel-bg)',
+                  border: '1px solid var(--panel-border)',
                 }}
               >
                 {EXCHANGES.map((ex) => (
@@ -225,7 +229,7 @@ function TradingViewChartComponent({
                     }}
                     className="w-full px-4 py-2 text-left text-sm transition-all hover:bg-opacity-50"
                     style={{
-                      color: exchange === ex.id ? '#295be8' : '#192434',
+                      color: exchange === ex.id ? 'var(--nofx-accent)' : 'var(--text-primary)',
                       background:
                         exchange === ex.id
                           ? 'rgba(41,91,232, 0.1)'
@@ -250,7 +254,7 @@ function TradingViewChartComponent({
               style={{
                 background: 'rgba(41,91,232, 0.1)',
                 border: '1px solid rgba(41,91,232, 0.3)',
-                color: '#295be8',
+                color: 'var(--nofx-accent)',
               }}
             >
               {symbol}
@@ -261,12 +265,12 @@ function TradingViewChartComponent({
               <div
                 className="absolute top-full left-0 mt-1 py-2 rounded-lg shadow-xl z-20 w-[280px]"
                 style={{
-                  background: '#ffffff',
-                  border: '1px solid rgba(25,36,52, 0.14)',
+                  background: 'var(--panel-bg)',
+                  border: '1px solid var(--panel-border)',
                 }}
               >
                 {/* Custom Input */}
-                <div className="px-3 pb-2" style={{ borderBottom: '1px solid rgba(25,36,52, 0.14)' }}>
+                <div className="px-3 pb-2" style={{ borderBottom: '1px solid var(--panel-border)' }}>
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -276,17 +280,17 @@ function TradingViewChartComponent({
                       placeholder={t('enterSymbol', language)}
                       className="flex-1 px-3 py-1.5 rounded-sm text-sm"
                       style={{
-                        background: '#f6f8fc',
-                        border: '1px solid rgba(25,36,52, 0.14)',
-                        color: '#192434',
+                        background: 'var(--background)',
+                        border: '1px solid var(--panel-border)',
+                        color: 'var(--text-primary)',
                       }}
                     />
                     <button
                       onClick={handleCustomSymbolSubmit}
                       className="px-3 py-1.5 rounded-sm text-sm font-medium"
                       style={{
-                        background: '#295be8',
-                        color: '#f6f8fc',
+                        background: 'var(--nofx-accent)',
+                        color: 'var(--on-accent)',
                       }}
                     >
                       OK
@@ -298,7 +302,7 @@ function TradingViewChartComponent({
                 <div className="px-2 pt-2">
                   <div
                     className="text-xs px-2 py-1 mb-1"
-                    style={{ color: '#707e92' }}
+                    style={{ color: 'var(--text-tertiary)' }}
                   >
                     {t('popularSymbols', language)}
                   </div>
@@ -312,11 +316,11 @@ function TradingViewChartComponent({
                         }}
                         className="px-2 py-1.5 rounded-sm text-xs font-medium transition-all"
                         style={{
-                          color: symbol === sym ? '#295be8' : '#192434',
+                          color: symbol === sym ? 'var(--nofx-accent)' : 'var(--text-primary)',
                           background:
                             symbol === sym
                               ? 'rgba(41,91,232, 0.1)'
-                              : 'rgba(25,36,52, 0.04)',
+                              : 'var(--panel-border)',
                         }}
                       >
                         {sym.replace('USDT', '')}
@@ -331,7 +335,7 @@ function TradingViewChartComponent({
           {/* Interval Selector */}
           <div
             className="flex gap-0.5 p-0.5 rounded-sm"
-            style={{ background: '#edf1f7', border: '1px solid rgba(25,36,52, 0.14)' }}
+            style={{ background: 'var(--panel-bg-hover)', border: '1px solid var(--panel-border)' }}
           >
             {INTERVALS.map((int) => (
               <button
@@ -339,8 +343,8 @@ function TradingViewChartComponent({
                 onClick={() => setTimeInterval(int.id)}
                 className="px-2 py-1 rounded-sm text-xs font-medium transition-all"
                 style={{
-                  background: timeInterval === int.id ? '#295be8' : 'transparent',
-                  color: timeInterval === int.id ? '#f6f8fc' : '#707e92',
+                  background: timeInterval === int.id ? 'var(--nofx-accent)' : 'transparent',
+                  color: timeInterval === int.id ? '#f6f8fc' : 'var(--text-tertiary)',
                 }}
               >
                 {int.label}
@@ -353,9 +357,9 @@ function TradingViewChartComponent({
             onClick={() => setIsFullscreen(!isFullscreen)}
             className="p-1.5 rounded-sm transition-all"
             style={{
-              background: isFullscreen ? '#295be8' : 'transparent',
-              color: isFullscreen ? '#f6f8fc' : '#707e92',
-              border: '1px solid rgba(25,36,52, 0.14)',
+              background: isFullscreen ? 'var(--nofx-accent)' : 'transparent',
+              color: isFullscreen ? '#f6f8fc' : 'var(--text-tertiary)',
+              border: '1px solid var(--panel-border)',
             }}
             title={isFullscreen ? t('exitFullscreen', language) : t('fullscreen', language)}
           >
@@ -375,7 +379,7 @@ function TradingViewChartComponent({
         ref={containerRef}
         style={{
           height: isFullscreen ? 'calc(100vh - 65px)' : height,
-          background: '#f6f8fc',
+          background: 'var(--background)',
           overflow: 'hidden',
         }}
       />

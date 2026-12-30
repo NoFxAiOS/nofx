@@ -1,5 +1,7 @@
 # 🚀 [BOUNTY] Integrate Hyperliquid Exchange Support
 
+**Language:** [English](bounty-hyperliquid.md) | [中文](bounty-hyperliquid.zh-CN.md)
+
 ## 💰 Bounty Reward
 **To be discussed** - Open to proposals from contributors
 

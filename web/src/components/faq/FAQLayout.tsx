@@ -117,7 +117,7 @@ export function FAQLayout() {
               href="https://github.com/NoFxAiOS/nofx"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-[rgba(25,36,52,0.14)] bg-nofx-bg-deeper px-5 py-2.5 font-sans text-xs font-bold tracking-normal text-nofx-text hover:border-nofx-gold/40"
+              className="rounded-lg border border-[var(--panel-border)] bg-nofx-bg-deeper px-5 py-2.5 font-sans text-xs font-bold tracking-normal text-nofx-text hover:border-nofx-gold/40"
             >
               GitHub
             </a>

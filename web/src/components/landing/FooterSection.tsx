@@ -55,8 +55,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
   return (
     <footer
       style={{
-        background: '#f6f8fc',
-        borderTop: '1px solid rgba(25,36,52, 0.14)',
+        background: 'var(--background)',
+        borderTop: '1px solid var(--panel-border)',
       }}
     >
       <div className="max-w-6xl mx-auto px-4 py-8 md:py-12">
@@ -67,7 +67,7 @@ export default function FooterSection({ language }: FooterSectionProps) {
             <div className="flex items-center gap-3 mb-4">
               <BrandLogo />
             </div>
-            <p className="text-sm mb-6" style={{ color: '#707e92' }}>
+            <p className="text-sm mb-6" style={{ color: 'var(--text-tertiary)' }}>
               {t('futureStandardAI', language)}
             </p>
             {/* Social Icons */}
@@ -80,8 +80,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-lg flex items-center justify-center transition-all hover:scale-110"
                   style={{
-                    background: '#edf1f7',
-                    color: '#707e92',
+                    background: 'var(--panel-bg-hover)',
+                    color: 'var(--text-tertiary)',
                   }}
                   title={link.name}
                 >
@@ -95,7 +95,7 @@ export default function FooterSection({ language }: FooterSectionProps) {
           <div>
             <h4
               className="text-sm font-semibold mb-4"
-              style={{ color: '#192434' }}
+              style={{ color: 'var(--text-primary)' }}
             >
               {t('links', language)}
             </h4>
@@ -106,8 +106,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm transition-colors hover:text-[#295be8]"
-                    style={{ color: '#707e92' }}
+                    className="text-sm transition-colors hover:text-[var(--nofx-accent)]"
+                    style={{ color: 'var(--text-tertiary)' }}
                   >
                     {link.name}
                   </a>
@@ -120,7 +120,7 @@ export default function FooterSection({ language }: FooterSectionProps) {
           <div>
             <h4
               className="text-sm font-semibold mb-4"
-              style={{ color: '#192434' }}
+              style={{ color: 'var(--text-primary)' }}
             >
               {t('resources', language)}
             </h4>
@@ -131,8 +131,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm transition-colors hover:text-[#295be8] inline-flex items-center gap-1"
-                    style={{ color: '#707e92' }}
+                    className="text-sm transition-colors hover:text-[var(--nofx-accent)] inline-flex items-center gap-1"
+                    style={{ color: 'var(--text-tertiary)' }}
                   >
                     {link.name}
                     <ExternalLink className="w-3 h-3 opacity-50" />
@@ -146,7 +146,7 @@ export default function FooterSection({ language }: FooterSectionProps) {
           <div>
             <h4
               className="text-sm font-semibold mb-4"
-              style={{ color: '#192434' }}
+              style={{ color: 'var(--text-primary)' }}
             >
               {t('supporters', language)}
             </h4>
@@ -157,8 +157,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs border border-[rgba(25,36,52,0.14)] bg-nofx-bg-lighter rounded-sm px-3 py-1.5 transition-all hover:border-[#295be8] hover:text-[#295be8] hover:bg-[#295be8]/10"
-                  style={{ color: '#707e92' }}
+                  className="text-xs border border-[var(--panel-border)] bg-nofx-bg-lighter rounded-sm px-3 py-1.5 transition-all hover:border-[var(--nofx-accent)] hover:text-[var(--nofx-accent)] hover:bg-[var(--nofx-accent)]/10"
+                  style={{ color: 'var(--text-tertiary)' }}
                 >
                   {link.name}
                 </a>
@@ -171,8 +171,8 @@ export default function FooterSection({ language }: FooterSectionProps) {
         <div
           className="pt-6 text-center text-xs"
           style={{
-            color: '#707e92',
-            borderTop: '1px solid rgba(25,36,52, 0.14)',
+            color: 'var(--text-tertiary)',
+            borderTop: '1px solid var(--panel-border)',
           }}
         >
           <p className="mb-2">{t('footerTitle', language)}</p>

@@ -78,7 +78,7 @@ function LoadingScreen() {
   return (
     <div
       className="min-h-screen flex items-center justify-center"
-      style={{ background: '#f6f8fc' }}
+      style={{ background: 'var(--background)' }}
     >
       <div className="text-center">
         <img
@@ -86,7 +86,7 @@ function LoadingScreen() {
           alt="NoFx Logo"
           className="w-16 h-16 mx-auto mb-4 animate-pulse"
         />
-        <p style={{ color: '#192434' }}>{t('loading', language)}</p>
+        <p style={{ color: 'var(--text-primary)' }}>{t('loading', language)}</p>
       </div>
     </div>
   )
@@ -165,7 +165,7 @@ function AppChrome({
   return (
     <div
       className="nofx-shell min-h-screen"
-      style={{ background: '#f6f8fc', color: '#192434' }}
+      style={{ background: 'var(--background)', color: 'var(--text-primary)' }}
     >
       <HeaderBar
         isLoggedIn={!!user}

@@ -184,7 +184,7 @@ export function SetupPage() {
           </div>
 
           {/* Card */}
-          <div className="bg-nofx-bg-lighter backdrop-blur-2xl border border-[rgba(25,36,52,0.14)] rounded-2xl p-8 shadow-lg">
+          <div className="bg-nofx-bg-lighter backdrop-blur-2xl border border-[var(--panel-border)] rounded-2xl p-8 shadow-lg">
             <InsecureOriginWarning />
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email */}
@@ -196,7 +196,7 @@ export function SetupPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-nofx-bg-deeper border border-[rgba(25,36,52,0.14)] rounded-xl px-4 py-3 text-sm text-nofx-text placeholder-nofx-text-muted focus:outline-hidden focus:border-nofx-gold/60 focus:ring-1 focus:ring-nofx-gold/30 transition-all"
+                  className="w-full bg-nofx-bg-deeper border border-[var(--panel-border)] rounded-xl px-4 py-3 text-sm text-nofx-text placeholder-nofx-text-muted focus:outline-hidden focus:border-nofx-gold/60 focus:ring-1 focus:ring-nofx-gold/30 transition-all"
                   placeholder={l.emailPlaceholder}
                   required
                   autoFocus
@@ -213,7 +213,7 @@ export function SetupPage() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-nofx-bg-deeper border border-[rgba(25,36,52,0.14)] rounded-xl px-4 py-3 pr-11 text-sm text-nofx-text placeholder-nofx-text-muted focus:outline-hidden focus:border-nofx-gold/60 focus:ring-1 focus:ring-nofx-gold/30 transition-all"
+                    className="w-full bg-nofx-bg-deeper border border-[var(--panel-border)] rounded-xl px-4 py-3 pr-11 text-sm text-nofx-text placeholder-nofx-text-muted focus:outline-hidden focus:border-nofx-gold/60 focus:ring-1 focus:ring-nofx-gold/30 transition-all"
                     placeholder={l.passwordPlaceholder}
                     required
                   />
@@ -241,7 +241,7 @@ export function SetupPage() {
                     type="text"
                     value={setupToken}
                     onChange={(e) => setSetupToken(e.target.value)}
-                    className="w-full bg-nofx-bg-deeper border border-[rgba(25,36,52,0.14)] rounded-xl px-4 py-3 text-sm font-mono text-nofx-text placeholder-nofx-text-muted focus:outline-hidden focus:border-nofx-gold/60 focus:ring-1 focus:ring-nofx-gold/30 transition-all"
+                    className="w-full bg-nofx-bg-deeper border border-[var(--panel-border)] rounded-xl px-4 py-3 text-sm font-mono text-nofx-text placeholder-nofx-text-muted focus:outline-hidden focus:border-nofx-gold/60 focus:ring-1 focus:ring-nofx-gold/30 transition-all"
                     placeholder={l.setupTokenPlaceholder}
                     autoComplete="off"
                     spellCheck={false}

@@ -71,15 +71,15 @@ export default function FlowLanding() {
                   x2="0"
                   y2="1"
                 >
-                  <stop stopColor="#295be8" stopOpacity=".13" />
-                  <stop offset="1" stopColor="#295be8" stopOpacity="0" />
+                  <stop stopColor="var(--nofx-accent)" stopOpacity=".13" />
+                  <stop offset="1" stopColor="var(--nofx-accent)" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {[50, 100, 150, 200].map((y) => (
-                <path key={y} d={`M0 ${y}H600`} stroke="#edf1f7" />
+                <path key={y} d={`M0 ${y}H600`} stroke="var(--panel-bg-hover)" />
               ))}
               {[80, 180, 280, 380, 480].map((x) => (
-                <path key={x} d={`M${x} 0V260`} stroke="#edf1f7" />
+                <path key={x} d={`M${x} 0V260`} stroke="var(--panel-bg-hover)" />
               ))}
               <path
                 d="M0 214 30 200 52 210 80 185 105 190 133 156 154 169 182 128 203 137 229 98 250 119 274 108 300 145 326 129 352 142 378 100 398 115 425 77 449 94 471 59 494 81 520 66V260H0Z"
@@ -88,22 +88,22 @@ export default function FlowLanding() {
               <path
                 d="m0 214 30-14 22 10 28-25 25 5 28-34 21 13 28-41 21 9 26-39 21 21 24-11 26 37 26-16 26 13 26-42 20 15 27-38 24 17 22-35 23 22 26-15"
                 fill="none"
-                stroke="#295be8"
+                stroke="var(--nofx-accent)"
                 strokeWidth="2.5"
                 strokeLinejoin="round"
               />
-              <rect x="350" y="48" width="174" height="87" fill="#eaf7f1" />
-              <rect x="350" y="135" width="174" height="45" fill="#fdf0f0" />
-              <path d="M350 48H600" stroke="#258563" strokeDasharray="4 4" />
-              <text x="536" y="39" fill="#258563" fontSize="11">
+              <rect x="350" y="48" width="174" height="87" fill="var(--binance-green-bg)" />
+              <rect x="350" y="135" width="174" height="45" fill="var(--binance-red-bg)" />
+              <path d="M350 48H600" stroke="var(--binance-green)" strokeDasharray="4 4" />
+              <text x="536" y="39" fill="var(--binance-green)" fontSize="11">
                 Target
               </text>
-              <path d="M350 135H600" stroke="#295be8" />
-              <text x="536" y="126" fill="#295be8" fontSize="11">
+              <path d="M350 135H600" stroke="var(--nofx-accent)" />
+              <text x="536" y="126" fill="var(--nofx-accent)" fontSize="11">
                 Entry
               </text>
-              <path d="M350 180H600" stroke="#ca565e" strokeDasharray="4 4" />
-              <text x="536" y="198" fill="#ca565e" fontSize="11">
+              <path d="M350 180H600" stroke="var(--binance-red)" strokeDasharray="4 4" />
+              <text x="536" y="198" fill="var(--binance-red)" fontSize="11">
                 Stop
               </text>
             </svg>

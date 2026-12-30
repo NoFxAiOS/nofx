@@ -136,7 +136,7 @@ export function RegisterPage() {
         <div className="flex justify-between items-center mb-8">
           <button
             onClick={() => navigate('/')}
-            className="flex items-center gap-2 text-nofx-text-muted hover:text-nofx-text transition-colors group px-3 py-1.5 rounded-lg border border-transparent hover:border-[rgba(25,36,52,0.14)] bg-nofx-bg-deeper backdrop-blur-xs"
+            className="flex items-center gap-2 text-nofx-text-muted hover:text-nofx-text transition-colors group px-3 py-1.5 rounded-lg border border-transparent hover:border-[var(--panel-border)] bg-nofx-bg-deeper backdrop-blur-xs"
           >
             <span className="text-xs font-sans tracking-normal">
               Back to home
@@ -157,7 +157,7 @@ export function RegisterPage() {
           </p>
         </div>
 
-        <div className="bg-nofx-bg-lighter backdrop-blur-md border border-[rgba(25,36,52,0.14)] rounded-lg overflow-hidden shadow-lg relative group">
+        <div className="bg-nofx-bg-lighter backdrop-blur-md border border-[var(--panel-border)] rounded-lg overflow-hidden shadow-lg relative group">
           <div className="p-6 md:p-8 relative">
             <InsecureOriginWarning />
             <form onSubmit={handleRegister} className="space-y-5">
@@ -169,7 +169,7 @@ export function RegisterPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-nofx-bg border border-[rgba(25,36,52,0.14)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-sans"
+                  className="w-full bg-nofx-bg border border-[var(--panel-border)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-sans"
                   placeholder="you@example.com"
                   required
                 />
@@ -185,7 +185,7 @@ export function RegisterPage() {
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full bg-nofx-bg border border-[rgba(25,36,52,0.14)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-sans pr-10"
+                      className="w-full bg-nofx-bg border border-[var(--panel-border)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-sans pr-10"
                       placeholder="••••••••"
                       required
                     />
@@ -208,7 +208,7 @@ export function RegisterPage() {
                       type={showConfirmPassword ? 'text' : 'password'}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full bg-nofx-bg border border-[rgba(25,36,52,0.14)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-sans pr-10"
+                      className="w-full bg-nofx-bg border border-[var(--panel-border)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-sans pr-10"
                       placeholder="••••••••"
                       required
                     />
@@ -229,7 +229,7 @@ export function RegisterPage() {
                 </div>
               </div>
 
-              <div className="bg-nofx-bg-deeper p-3 rounded-lg border border-[rgba(25,36,52,0.14)]">
+              <div className="bg-nofx-bg-deeper p-3 rounded-lg border border-[var(--panel-border)]">
                 <div className="text-[10px] tracking-normal text-nofx-text-muted mb-2 font-bold flex items-center gap-2">
                   <div className="w-1 h-1 rounded-full bg-nofx-text-muted"></div>
                   Password requirements
@@ -275,7 +275,7 @@ export function RegisterPage() {
                     type="text"
                     value={setupToken}
                     onChange={(e) => setSetupToken(e.target.value)}
-                    className="w-full bg-nofx-bg border border-[rgba(25,36,52,0.14)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-mono"
+                    className="w-full bg-nofx-bg border border-[var(--panel-border)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-mono"
                     placeholder="Printed in the server log at startup"
                     autoComplete="off"
                     spellCheck={false}
@@ -304,7 +304,7 @@ export function RegisterPage() {
                         e.target.value.replace(/[^a-z0-9]/gi, '').toLowerCase()
                       )
                     }
-                    className="w-full bg-nofx-bg border border-[rgba(25,36,52,0.14)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-sans tracking-widest"
+                    className="w-full bg-nofx-bg border border-[var(--panel-border)] rounded-lg px-4 py-3 text-sm focus:border-nofx-gold focus:ring-1 focus:ring-nofx-gold/50 outline-hidden transition-all placeholder-nofx-text-muted text-nofx-text font-sans tracking-widest"
                     placeholder="XXXXXX"
                     maxLength={6}
                     required={betaMode}

@@ -13,7 +13,7 @@ export function RegistrationDisabled() {
   return (
     <div
       className="min-h-screen flex items-center justify-center"
-      style={{ background: '#f6f8fc', color: '#192434' }}
+      style={{ background: 'var(--background)', color: 'var(--text-primary)' }}
     >
       <div className="text-center max-w-md px-6">
         <img
@@ -29,7 +29,7 @@ export function RegistrationDisabled() {
         </p>
         <button
           className="mt-6 px-4 py-2 rounded-sm text-sm font-semibold transition-colors hover:opacity-90"
-          style={{ background: '#295be8', color: '#f6f8fc' }}
+          style={{ background: 'var(--nofx-accent)', color: 'var(--on-accent)' }}
           onClick={handleBackToLogin}
         >
           {t('backToLogin', language)}

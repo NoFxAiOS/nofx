@@ -22,7 +22,7 @@ export default function LoginModal({ onClose, language }: LoginModalProps) {
       <motion.div
         className="relative max-w-md w-full rounded-2xl p-8"
         style={{
-          background: '#ffffff',
+          background: 'var(--panel-bg)',
           border: '1px solid rgba(41,91,232, 0.2)',
         }}
         initial={{ scale: 0.9, y: 50 }}
@@ -33,7 +33,7 @@ export default function LoginModal({ onClose, language }: LoginModalProps) {
         <motion.button
           onClick={onClose}
           className="absolute top-4 right-4"
-          style={{ color: '#707e92' }}
+          style={{ color: 'var(--text-tertiary)' }}
           whileHover={{ scale: 1.1, rotate: 90 }}
           whileTap={{ scale: 0.9 }}
         >
@@ -41,11 +41,11 @@ export default function LoginModal({ onClose, language }: LoginModalProps) {
         </motion.button>
         <h2
           className="text-2xl font-bold mb-6"
-          style={{ color: '#192434' }}
+          style={{ color: 'var(--text-primary)' }}
         >
           {t('accessNofxPlatform', language)}
         </h2>
-        <p className="text-sm mb-6" style={{ color: '#707e92' }}>
+        <p className="text-sm mb-6" style={{ color: 'var(--text-tertiary)' }}>
           {t('loginRegisterPrompt', language)}
         </p>
         <div className="space-y-3">
@@ -56,7 +56,7 @@ export default function LoginModal({ onClose, language }: LoginModalProps) {
             }}
             className="block w-full px-6 py-3 rounded-lg font-semibold text-center"
             style={{
-              background: '#295be8',
+              background: 'var(--nofx-accent)',
               color: '#ffffff',
             }}
             whileHover={{

@@ -813,6 +813,10 @@ export const translations = {
       subtitle: 'GLOBAL STRATEGY DATABASE',
       description:
         'Discover, analyze, and clone high-performance trading algorithms',
+      openInNewTab: 'Open Vergex in a new tab',
+      embedBlockedTitle: 'This page cannot be embedded on this domain',
+      embedBlockedDescription:
+        'Vergex only allows itself to be embedded on nofxos.ai, localhost:3000 and 127.0.0.1:3000. Open it directly in a new tab to view the data.',
       search: 'SEARCH PARAMETERS...',
       all: 'ALL PROTOCOLS',
       popular: 'TRENDING',
@@ -1884,6 +1888,10 @@ export const translations = {
       title: '策略市场',
       subtitle: 'STRATEGY MARKETPLACE',
       description: '发现、学习并复用社区精英交易员的策略配置',
+      openInNewTab: '在新标签页中打开 Vergex',
+      embedBlockedTitle: '当前域名无法嵌入此页面',
+      embedBlockedDescription:
+        'Vergex 仅允许在 nofxos.ai、localhost:3000 和 127.0.0.1:3000 上嵌入。请在新标签页中直接打开以查看数据。',
       search: '搜索参数...',
       all: '全部协议',
       popular: '热门配置',
@@ -2939,6 +2947,10 @@ export const translations = {
       subtitle: 'DATABASE STRATEGI GLOBAL',
       description:
         'Temukan, analisis, dan kloning algoritma trading berperforma tinggi',
+      openInNewTab: 'Buka Vergex di tab baru',
+      embedBlockedTitle: 'Halaman ini tidak dapat disematkan di domain ini',
+      embedBlockedDescription:
+        'Vergex hanya mengizinkan penyematan di nofxos.ai, localhost:3000 dan 127.0.0.1:3000. Buka langsung di tab baru untuk melihat datanya.',
       search: 'CARI PARAMETER...',
       all: 'SEMUA PROTOKOL',
       popular: 'TREN',

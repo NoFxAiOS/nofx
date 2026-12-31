@@ -432,3 +432,101 @@ func BenchmarkParseOrderResponse(b *testing.B) {
 		json.Unmarshal([]byte(mockResponse), &apiResp)
 	}
 }
+
+// TestIsLighterStopOrder tests the stop order classifier
+func TestIsLighterStopOrder(t *testing.T) {
+	testCases := []struct {
+		name     string
+		order    OrderResponse
+		expected bool
+	}{
+		{
+			name: "Stop loss order (stop_loss)",
+			order: OrderResponse{
+				OrderID: "1",
+				Type:    "stop_loss",
+			},
+			expected: true,
+		},
+		{
+			name: "Stop loss order (stoploss)",
+			order: OrderResponse{
+				OrderID: "2",
+				Type:    "stoploss",
+			},
+			expected: true,
+		},
+		{
+			name: "Stop loss order (stop)",
+			order: OrderResponse{
+				OrderID: "3",
+				Type:    "stop",
+			},
+			expected: true,
+		},
+		{
+			name: "Stop loss order (sl)",
+			order: OrderResponse{
+				OrderID: "4",
+				Type:    "sl",
+			},
+			expected: true,
+		},
+		{
+			name: "Stop loss order (type 2)",
+			order: OrderResponse{
+				OrderID: "5",
+				Type:    "2",
+			},
+			expected: true,
+		},
+		{
+			name: "Take profit order (should NOT be stop)",
+			order: OrderResponse{
+				OrderID: "6",
+				Type:    "take_profit",
+			},
+			expected: false,
+		},
+		{
+			name: "Limit order (should NOT be stop)",
+			order: OrderResponse{
+				OrderID: "7",
+				Type:    "limit",
+			},
+			expected: false,
+		},
+		{
+			name: "Market order (should NOT be stop)",
+			order: OrderResponse{
+				OrderID: "8",
+				Type:    "market",
+			},
+			expected: false,
+		},
+		{
+			name: "Unknown order type (should NOT be stop)",
+			order: OrderResponse{
+				OrderID: "9",
+				Type:    "unknown",
+			},
+			expected: false,
+		},
+		{
+			name: "Empty order type (should NOT be stop)",
+			order: OrderResponse{
+				OrderID: "10",
+				Type:    "",
+			},
+			expected: false,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			result := isLighterStopOrder(tc.order)
+			assert.Equal(t, tc.expected, result, "Order type %s classification mismatch", tc.order.Type)
+		})
+	}
+}
+

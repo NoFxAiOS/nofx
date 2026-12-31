@@ -195,7 +195,14 @@ func isLighterTakeProfitOrder(order OrderResponse) bool {
 	return typ == "take_profit" || typ == "takeprofit" || typ == "tp" || typ == "4"
 }
 
-// CancelStopOrders Cancel stop-loss/take-profit orders for this symbol (implements Trader interface)
+// isLighterStopOrder classifies whether an order is a stop order (stop-loss)
+func isLighterStopOrder(order OrderResponse) bool {
+	typ := strings.ToLower(strings.TrimSpace(order.Type))
+	typ = strings.NewReplacer("-", "_", " ", "_").Replace(typ)
+	return typ == "stop_loss" || typ == "stoploss" || typ == "stop" || typ == "sl" || typ == "2"
+}
+
+// CancelStopOrders Cancel stop-loss orders for this symbol (implements Trader interface)
 func (t *LighterTraderV2) CancelStopOrders(symbol string) error {
 	if t.txClient == nil {
 		return fmt.Errorf("TxClient not initialized")
@@ -213,8 +220,10 @@ func (t *LighterTraderV2) CancelStopOrders(symbol string) error {
 
 	canceledCount := 0
 	for _, order := range orders {
-		// TODO: Check order type, only cancel stop orders
-		// For now, cancel all orders
+		// Only cancel stop orders
+		if !isLighterStopOrder(order) {
+			continue
+		}
 		if err := t.CancelOrder(symbol, order.OrderID); err != nil {
 			logger.Infof("⚠️  Failed to cancel order (ID: %s): %v", order.OrderID, err)
 		} else {

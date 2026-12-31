@@ -11,12 +11,17 @@ export async function copyWithToast(text: string, successMsg = 'Copied') {
       // Fallback: create temporary textarea for copy
       const el = document.createElement('textarea')
       el.value = text
+      el.readOnly = true
       el.style.position = 'fixed'
       el.style.left = '-9999px'
       document.body.appendChild(el)
+      el.setSelectionRange(0, el.value.length)
       el.select()
-      document.execCommand('copy')
+      const copySuccess = document.execCommand('copy')
       document.body.removeChild(el)
+      if (!copySuccess) {
+        throw new Error('Failed to copy text using execCommand')
+      }
     }
     notify.success(successMsg)
     return true

@@ -1,5 +1,7 @@
 # Remote access, HTTPS and first-run setup
 
+**Language:** [English](https.md) | [עברית](https.he.md)
+
 NOFX serves plain HTTP. Over plain HTTP, your login password, session token and exchange API keys are readable by anyone on the network path. All Compose files therefore publish the web UI and API on `127.0.0.1` only. Pick one of the two options below for remote access; do not publish ports 3000 or 8080 on a public interface.
 
 ## Option 1: SSH tunnel (no domain needed)

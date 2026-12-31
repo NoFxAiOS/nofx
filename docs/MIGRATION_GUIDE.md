@@ -1,5 +1,7 @@
 # 📦 Documentation Migration Guide
 
+**Languages:** [English](MIGRATION_GUIDE.md) | [עברית](MIGRATION_GUIDE.he.md)
+
 ## What Changed?
 
 NOFX documentation has been reorganized into a structured `docs/` directory for better organization and navigation.

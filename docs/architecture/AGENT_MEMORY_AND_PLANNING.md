@@ -1,5 +1,7 @@
 # NOFXi Agent Memory And Planning Design
 
+**Language:** [English](AGENT_MEMORY_AND_PLANNING.md) | [עברית](AGENT_MEMORY_AND_PLANNING.he.md)
+
 ## Purpose
 
 This document explains how the current NOFXi agent handles:

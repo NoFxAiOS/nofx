@@ -14,6 +14,7 @@
 |------|------|------|
 | [FAQ (中文)](faq.zh-CN.md) | 常见问题解答 | ✅ 可用 |
 | [FAQ (English)](faq.en.md) | Frequently asked questions | ✅ 可用 |
+| [问题报告指南（中文）](issue-reporting.zh-CN.md) | 日志脱敏与可复现问题报告 | ✅ 可用 |
 | 配置指南 | 高级设置和选项 | 🚧 即将推出 |
 | 交易策略 | AI 交易策略示例 | 🚧 即将推出 |
 

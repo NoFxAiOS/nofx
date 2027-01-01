@@ -1,5 +1,7 @@
 # x402 Streaming Payment Architecture
 
+**Language:** [English](X402_STREAMING_PAYMENT.md) | [繁體中文](X402_STREAMING_PAYMENT.zh-TW.md)
+
 ## Overview
 
 NOFX calls AI models (DeepSeek, GPT, Claude, etc.) through the claw402 gateway, using the [x402 protocol](https://github.com/coinbase/x402) to pay per request with USDC on Base L2.

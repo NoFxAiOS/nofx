@@ -22,7 +22,8 @@
   <a href="../ko/README.md">한국어</a> ·
   <a href="../ru/README.md">Русский</a> ·
   <a href="../uk/README.md">Українська</a> ·
-  <a href="README.md">Tiếng Việt</a>
+  <a href="README.md">Tiếng Việt</a> ·
+  <a href="../af/README.md">Afrikaans</a>
 </p>
 
 NOFX là hệ thống giao dịch mã nguồn mở chạy trên máy tính của bạn. Dùng **Frontier** để trao đổi ý tưởng giao dịch với AI, so sánh cách vào lệnh trên biểu đồ và tự phê duyệt lệnh. Dùng **Autopilot** để vận hành chiến lược liên tục. Cả hai cùng sử dụng các mô hình và tài khoản sàn mà bạn đã cấu hình.

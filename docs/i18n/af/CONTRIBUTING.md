@@ -11,7 +11,7 @@ Dankie vir jou belangstelling in bydraes tot NOFX! Hierdie dokument verskaf rigl
 - [Gedragskode](#gedragskode)
 - [Hoe kan ek bydra?](#hoe-kan-ek-bydra)
 - [Ontwikkelingswerkvloei](#ontwikkelingswerkvloei)
-- [PR-insindienriglyne](#pr-insindienriglyne)
+- [Riglyne vir die indiening van ’n PR](#pr-indiening)
 - [Koderiglyne](#koderiglyne)
 - [Commit-boodskapriglyne](#commit-boodskapriglyne)
 - [Hersieningsproses](#hersieningsproses)
@@ -19,18 +19,22 @@ Dankie vir jou belangstelling in bydraes tot NOFX! Hierdie dokument verskaf rigl
 
 ---
 
+<a id="gedragskode"></a>
+
 ## 📜 Gedragskode
 
 Hierdie projek volg die [Gedragskode](../../../CODE_OF_CONDUCT.md). Deur deel te neem, word van jou verwag om hierdie kode na te kom.
 
 ---
 
+<a id="hoe-kan-ek-bydra"></a>
+
 ## 🎯 Hoe kan ek bydra?
 
-### 1. Verslae foute 🐛
+### 1. Rapporteer foute 🐛
 
 - Gebruik die [Foutverslag-template](../../../.github/ISSUE_TEMPLATE/bug_report.md)
-- Gaan na of die fout reeds verslaan is
+- Gaan na of die fout reeds gerapporteer is
 - Sluit gedetailleerde reproduksiestappe in
 - Verskaf inligting oor die omgewing (OS, Go-weergawe, ens.)
 
@@ -47,7 +51,7 @@ Voordat jy 'n PR indien, kontroleer asseblief die volgende:
 #### ✅ **Aanvaarde bydraes**
 
 **Hoë prioriteit** (op lyn met die roeteplan):
-- 🔒 Sekuriteitsverbeterings (enkrripsie, verifikasie, RBAC)
+- 🔒 Sekuriteitsverbeterings (enkripsie, verifikasie, RBAC)
 - 🧠 KI-modelintegrasies (GPT-4, Claude, Gemini Pro)
 - 🔗 Beursintegrasies (OKX, Bybit, Lighter, EdgeX)
 - 📊 Handelsdata-API's (AI500, OI-analise, NetFlow)
@@ -57,10 +61,10 @@ Voordat jy 'n PR indien, kontroleer asseblief die volgende:
 - 📝 Dokumentasieverbeterings
 
 **Medium prioriteit:**
-- ✅ Testtoedekkingsverbeterings
-- 🌐 Internasionaalisering (nuwe taalsteun)
+- ✅ Verbeterings aan toetsdekking
+- 🌐 Internasionalisering (nuwe taalsteun)
 - 🔧 Bou/ontplooiings-gereedskap
-- 📈 Toetsigting- en logverbeterings
+- 📈 Verbeterings aan monitering en logboeke
 
 #### ❌ **Nie aanvaar nie** (sonder voorafgaande bespreking)
 
@@ -73,6 +77,8 @@ Voordat jy 'n PR indien, kontroleer asseblief die volgende:
 **⚠️ Belangrik:** Vir groot funksies, open asseblief 'n kwessie vir bespreking **voor** jy met die werk begin.
 
 ---
+
+<a id="ontwikkelingswerkvloei"></a>
 
 ## 🛠️ Ontwikkelingswerkvloei
 
@@ -101,7 +107,7 @@ git checkout -b feature/your-feature-name
 git checkout -b fix/your-bug-fix
 ```
 
-**Taknaamgeweestelling-konvensie:**
+**Riglyne vir takname:**
 - `feature/` - Nuwe funksies
 - `fix/` - Foutherstellings
 - `docs/` - Dokumentasie-opdaterings
@@ -174,7 +180,9 @@ git push origin feature/your-feature-name
 
 ---
 
-## 📝 PR-insindienriglyne
+<a id="pr-indiening"></a>
+
+## 📝 Riglyne vir die indiening van ’n PR
 
 ### Voor indiening
 
@@ -232,6 +240,8 @@ Hou PR's fokusvol en redelikerwys groot:
 - ❌ **Groot PR** (> 1000 reëls): Verdeel asseblief in kleiner PR's
 
 ---
+
+<a id="koderiglyne"></a>
 
 ## 💻 Koderiglyne
 
@@ -332,6 +342,8 @@ NOFX/
 
 ---
 
+<a id="commit-boodskapriglyne"></a>
+
 ## 📋 Commit-boodskapriglyne
 
 ### Vormaat
@@ -383,6 +395,8 @@ docs: update Docker deployment guide
 
 ---
 
+<a id="hersieningsproses"></a>
+
 ## 🔍 Hersieningsproses
 
 ### Tydlyn
@@ -406,7 +420,7 @@ Hersienaars sal kontroleer:
    - Passende fouthanteering?
 
 3. **Toetsing**
-   - Toereikende testtoedekking?
+   - Toereikende toetsdekking?
    - Toetse slaag in CI?
    - Handmatige toetsing gedokumenteer?
 
@@ -435,6 +449,8 @@ Hersienaars sal kontroleer:
 - Bewaarders voer die samevoeging uit (squash merge vir klein PR's, merge commit vir funksies)
 
 ---
+
+<a id="prysprogram"></a>
 
 ## 💰 Prysprogram
 
@@ -465,7 +481,7 @@ Hersienaars sal kontroleer:
 
 ---
 
-## 📚 Addisionele brone
+## 📚 Bykomende bronne
 
 - [Projekroeteplan](../../roadmap/README.md)
 - [Argitektuurdokumentasie](../../architecture/README.md)

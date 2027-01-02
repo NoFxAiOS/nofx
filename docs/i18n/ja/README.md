@@ -22,7 +22,8 @@
   <a href="../ko/README.md">한국어</a> ·
   <a href="../ru/README.md">Русский</a> ·
   <a href="../uk/README.md">Українська</a> ·
-  <a href="../vi/README.md">Tiếng Việt</a>
+  <a href="../vi/README.md">Tiếng Việt</a> ·
+  <a href="../af/README.md">Afrikaans</a>
 </p>
 
 NOFX は、自分のコンピューターで動かすオープンソースの取引システムです。**Frontier** では AI と取引のアイデアを検討し、チャート上でエントリー案を比較して、自分で注文を承認できます。**Autopilot** では戦略を継続的に実行できます。どちらも、設定済みのモデルと取引所口座を利用します。

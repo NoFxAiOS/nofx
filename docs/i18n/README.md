@@ -4,9 +4,9 @@ NOFX documentation is available in multiple languages.
 
 NOFX 文档提供多种语言版本。
 
-The six translated project READMEs follow the [English README](../../README.md): current branding, one-line installation, Frontier, Autopilot, first-use setup and upgrade instructions. Linked technical guides may still be in English.
+The seven translated project READMEs follow the [English README](../../README.md): current branding, one-line installation, Frontier, Autopilot, first-use setup and upgrade instructions. Linked technical guides may still be in English.
 
-六个翻译版项目 README 与[英文 README](../../README.md)同步：包含新版品牌、一行安装、Frontier、Autopilot、首次配置和升级说明。链接到的技术指南可能仍为英文。
+七个翻译版项目 README 与[英文 README](../../README.md)同步：包含新版品牌、一行安装、Frontier、Autopilot、首次配置和升级说明。链接到的技术指南可能仍为英文。
 
 ---
 
@@ -21,6 +21,7 @@ The six translated project READMEs follow the [English README](../../README.md):
 | 🇷🇺 **Russian (Русский)** | [README.md](ru/README.md) | ✅ Complete | Community |
 | 🇺🇦 **Ukrainian (Українська)** | [README.md](uk/README.md) | ✅ Complete | Community |
 | 🇻🇳 **Vietnamese (Tiếng Việt)** | [README.md](vi/README.md) | ✅ Complete | Community |
+| 🇿🇦 **Afrikaans** | [README.md](af/README.md) | ✅ Complete | Community |
 
 ---
 
@@ -62,6 +63,11 @@ The six translated project READMEs follow the [English README](../../README.md):
 - **Contributing:** [../../CONTRIBUTING.md](../../CONTRIBUTING.md)
 - **Security:** [../../SECURITY.md](../../SECURITY.md)
 
+### Afrikaans 🇿🇦
+- **Main README:** [af/README.md](af/README.md)
+- **Contributing:** [af/CONTRIBUTING.md](af/CONTRIBUTING.md)
+- **Security:** [../../SECURITY.md](../../SECURITY.md)
+
 ---
 
 ## 🤝 Help with Translations / 帮助翻译
@@ -71,7 +77,7 @@ The six translated project READMEs follow the [English README](../../README.md):
 We welcome translation contributions! / 我们欢迎翻译贡献！
 
 **What needs translation? / 需要翻译什么？**
-- ✅ Main README (complete for 7 languages)
+- ✅ Main README (complete for 8 languages)
 - 🚧 Deployment guides (partial)
 - 📋 User guides (needed)
 - 📋 Contributing guide (needed for RU/UK)
@@ -121,6 +127,7 @@ faq.zh-CN.md                 → Chinese FAQ
 - `ru` - Russian
 - `uk` - Ukrainian
 - `vi` - Vietnamese
+- `af` - Afrikaans
 
 ### Quality Standards / 质量标准
 
@@ -194,6 +201,7 @@ For project READMEs, keep the one-line installer near the top and outside collap
 | 🇨🇳 Chinese | Community | Active |
 | 🇷🇺 Russian | Community | Active |
 | 🇺🇦 Ukrainian | Community | Active |
+| 🇿🇦 Afrikaans | Community | Active |
 
 **Want to join the team? / 想加入团队？**
 - Contact on [Telegram](https://t.me/nofx_dev_community)

@@ -93,21 +93,24 @@ docker compose config --services
 ### 2.2 按时间窗口截取
 
 ```bash
-# 只看某个时间段（容器时区，见 1.4）
-docker compose logs nofx --since "2026-06-01T10:00:00" --until "2026-06-01T10:30:00" > /tmp/nofx-window.log
+# 在同一个终端中执行以下命令，原始日志仅保存在私有临时目录。
+log_dir=$(mktemp -d) || exit 1
+# 明确写出时区偏移量。下面以上海时间为例，请按实际情况调整。
+docker compose logs nofx --since "2026-06-01T10:00:00+08:00" --until "2026-06-01T10:30:00+08:00" > "$log_dir/window.log"
 
 # 只看尾部若干行
-docker compose logs nofx --tail=200 > /tmp/nofx-tail.log
+docker compose logs nofx --tail=200 > "$log_dir/tail.log"
 ```
 
 ### 2.3 先定位错误行，再截取邻域
 
 ```bash
 # 找出错误所在行号
-docker compose logs nofx --tail=2000 | grep -n -i "error\|panic\|fatal" | tail
+docker compose logs --no-color --tail=2000 nofx > "$log_dir/raw.log"
+grep -n -i "error\|panic\|fatal" "$log_dir/raw.log" | tail
 
 # 按行号截取错误前后各约 50 行（示例：错误在第 1200 行）
-docker compose logs nofx --tail=2000 | sed -n '1150,1250p' > /tmp/nofx-excerpt.log
+sed -n '1150,1250p' "$log_dir/raw.log" > "$log_dir/excerpt.log"
 ```
 
 前端容器（`nofx-frontend`）的日志在多数问题里用处不大，但如果故障表现为页面 502／代理错误，可以同样方式截取：`docker compose logs nofx-frontend --tail=100`。使用生产或稳定版 Compose 配置时，服务集合可能不同，一律以 `docker compose config --services` 的输出为准。
@@ -117,7 +120,8 @@ docker compose logs nofx --tail=2000 | sed -n '1150,1250p' > /tmp/nofx-excerpt.l
 源码安装时日志输出到标准输出。建议运行时同时落盘，再用同样的 `grep`/`sed` 方法截取：
 
 ```bash
-./nofx 2>&1 | tee /tmp/nofx.log
+log_dir=$(mktemp -d) || exit 1
+./nofx 2>&1 | tee "$log_dir/raw.log"
 ```
 
 ---
@@ -141,10 +145,10 @@ NOFX 的日志器**不会自动打码**敏感字段，粘贴前必须自己检�
 
 **替换约定：** 统一使用 `<占位符>` 形式，让维护者一眼看出哪里被脱敏了。地址类可保留首尾片段以便核对格式。
 
-**发布前最后检查：** 对最终文本全文搜索以下特征，确认没有漏网之鱼：
+**发布前最后检查：** 先在本地编辑 `excerpt.log`，逐项脱敏。以下检查只能发现部分常见格式；不要上传原始文件或检查输出。
 
 ```bash
-grep -nE "0x[0-9a-fA-F]{20,}|sk-|Bearer |-----BEGIN|eyJ[A-Za-z0-9_-]{10,}" /tmp/nofx-excerpt.log
+grep -nE "0x[0-9a-fA-F]{20,}|sk-|Bearer |-----BEGIN|eyJ[A-Za-z0-9_-]{10,}" "$log_dir/excerpt.log"
 ```
 
 （`eyJ…` 是 JWT 的常见前缀。）也可以把脱敏后的文本与原始片段并排对比一遍。
